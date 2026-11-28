@@ -1069,7 +1069,7 @@ const KokoroLocal = {
     this.w.onmessage = e => {
       const m = e.data || {};
       if (m.type === "progress") { this.files[m.file] = [m.loaded, m.total]; const v = Object.values(this.files); this.pct = Math.round(100 * v.reduce((a, x) => a + x[0], 0) / Math.max(1, v.reduce((a, x) => a + x[1], 0))); this.tick(); }
-      else if (m.type === "ready") { this.state = "ready"; this.pct = 100; this.tick(); this.url("Hi.", guideId(), 1); setTimeout(() => { try { Tutor.prefetch(); } catch (e) { } }, 1500); }
+      else if (m.type === "ready") { this.state = "ready"; this.pct = 100; this.tick(); }
       else if (m.type === "error") { this.state = "error"; this.err = m.error; this.tick(); this.retry(); }
       else if (m.type === "audio") {
         const f = this.wait[m.id]; delete this.wait[m.id]; if (!f) return;
@@ -1090,7 +1090,7 @@ const KokoroLocal = {
   },
   ready() { return this.state === "ready" && this.on(); },
   kv(who) { const p = personOf(who) || {}; return p.kv || (p.female ? (p.gb ? "bf_emma" : "af_heart") : (p.gb ? "bm_george" : "am_michael")); },
-  ids: {},
+  ids: {}, want: {},
   disk(k) { return "https://kokoro.local/v1/" + encodeURIComponent(k); },
   async fromDisk(k) { try { if (!self.caches) return null; const c = await caches.open("fluent365-kokoro"); const r = await c.match(this.disk(k)); return r ? URL.createObjectURL(await r.blob()) : null; } catch (e) { return null; } },
   async toDisk(k, blob) { try { if (!self.caches || !blob) return; const c = await caches.open("fluent365-kokoro"); await c.put(this.disk(k), new Response(blob, { headers: { "Content-Type": blob.type || "audio/wav" } })); } catch (e) { } },
@@ -1101,11 +1101,11 @@ const KokoroLocal = {
     if (!this.cache[k]) {
       this.cache[k] = this.fromDisk(k).then(u => u || new Promise(res => {
         const id = ++this.n; this.ids[k] = id;
-        this.wait[id] = b => { delete this.ids[k]; if (b) this.toDisk(k, b); res(b ? URL.createObjectURL(b) : null); };
+        this.wait[id] = b => { delete this.ids[k]; if (b) this.toDisk(k, b); if (!urgent && !this.want[k]) { res(null); return; } delete this.want[k]; res(b ? URL.createObjectURL(b) : null); };
         setTimeout(() => { if (this.wait[id]) { delete this.wait[id]; delete this.ids[k]; res(null); } }, urgent ? 45000 : 300000);
         this.w.postMessage({ type: "say", id, text, voice: this.kv(who), speed, urgent });
       })).then(u => { if (!u) delete this.cache[k]; return u; });
-    } else if (urgent && this.ids[k]) this.w.postMessage({ type: "bump", id: this.ids[k] });
+    } else if (urgent && this.ids[k]) { this.want[k] = 1; this.w.postMessage({ type: "bump", id: this.ids[k] }); }
     return this.cache[k];
   },
   // Découpe identique à speak(), pour préparer exactement les mêmes morceaux
@@ -1115,7 +1115,9 @@ const KokoroLocal = {
     return merged;
   },
   prefetch(texts, who, rate = 1) {
-    if (!this.ready()) return;
+    if (!this.ready() || (navigator.deviceMemory && navigator.deviceMemory < 4)) return;
+    if (Object.keys(this.ids).length >= 6) return;
+    texts = texts.filter(Boolean).slice(0, 6);
     const speed = Math.min(1.3, Math.max(0.7, rate || 1));
     texts.filter(Boolean).forEach(t => this.parts(fill(t)).forEach(x => this.url(x, who, speed, false)));
   },
@@ -1878,7 +1880,7 @@ function stepTest(m, stage, finish) {
 // ---------- Révisions espacées ----------
 function runReview(stage, ids, onEnd) {
   const my = runId; let q = shuffle(ids), n = 0, good = 0; const total = q.length;
-  try { const en = q.map(id => ITEM[id] && ITEM[id].en); KokoroLocal.prefetch(en, guideId(), 1); KokoroLocal.prefetch(q.filter(id => ITEM[id] && ITEM[id].type === "w").map(id => ITEM[id].en), guideId(), 0.9); } catch (e) { }
+  try { const en = q.map(id => ITEM[id] && ITEM[id].en); KokoroLocal.prefetch(en, guideId(), 1); } catch (e) { }
   const seenW = seenIds().map(id => ITEM[id]).filter(x => x.type === "w");
   const seenC = seenIds().map(id => ITEM[id]).filter(x => x.type === "c");
   const poolW = seenW.length >= 4 ? seenW : ALL_ITEMS.filter(x => x.type === "w" && x.m === "me");
@@ -3094,9 +3096,7 @@ Return only JSON:
   prefetch(p) {
     p = p || this.pack(); if (!this.full(p) || !KokoroLocal.ready()) return;
     const items = [...(p.chunks || []), ...(p.words || [])].map(x => x.en), fr = this.friend();
-    KokoroLocal.prefetch(items, guideId(), 1); KokoroLocal.prefetch(items, fr, 1);
-    KokoroLocal.prefetch((p.words || []).map(x => x.en), guideId(), 0.9);
-    KokoroLocal.prefetch(p.shadow || [], fr, 1);
+    KokoroLocal.prefetch(items, guideId(), 1);
   },
   // Longueur moyenne des phrases de l'apprenant : l'ami pousse vers un peu plus long
   lenAdd(text) {
