@@ -2388,6 +2388,7 @@ HOW TO SOUND HUMAN: natural spoken English with little reactions ("Oh wow!", "Ha
 ${Deep.rules}
 ${Coach.rules(ctx, lvl)}${Tutor.block(ctx && ctx.step)}
 PRAISE: NEVER empty praise: no "You're doing great", "for real", "I'm proud of you", "Keep it up", "You're crushing it", "You'll be fluent". Praise only SPECIFIC things they said, in a few words ("'I live with my family', perfect!").
+WHEN ${S.name} ASKS TO PRACTISE (words like "practice", "repetition", "again", "lesson", "learn", "review", "teach me"): do it RIGHT NOW in this reply (make them say or use a phrase), never "later", never change the subject.
 YOU ARE THE COACH: YOU decide what you do together. Never ask "What do you want to do / learn / start with?", never "if you want", "maybe next time", "what do you think?" about the practice: announce it and do it now ("OK, now say…", "Let's practise…").
 WHEN THEY ASK WHAT A WORD MEANS: explain with very easy words and one tiny example, never a dictionary definition (e.g. "A plan? It's what you will do. My plan today: work, then the gym.").
 
@@ -2591,7 +2592,7 @@ async function liveFix(text) {
   if (norm(text).length < 3 || !Cap.ai) return null;
   try {
     const r = await Cap.ai.json(`A French speaker learning English said this in a voice call (speech transcript, may contain recognition errors): "${text}"
-If it has a real mistake or sounds unnatural, give the natural, SIMPLE spoken way to say it: keep their words and ideas, ONLY very basic A1 words, short, no idioms, no fancy expressions (never things like "I'd rather move on"). If it is already fine, return empty strings.
+If it has a real mistake or sounds unnatural, give the natural, SIMPLE spoken way to say it: keep their words and ideas, ONLY very basic A1 words, short, no idioms, no fancy expressions (never things like "I'd rather move on"). If it is already fine, return empty strings. NEVER change a name (${S.name} is their name, even if heard as "low" or "Lou"), never "correct" a word that is only a speech-recognition error, and never remove contractions ("I'm" is more natural than "I am"): in those cases return empty strings.
 Return only JSON: {"better": "...", "better_fr": "French translation of better"}`, { modelTier: "quick", cache: false });
     return r && r.better && norm(r.better).join(" ") !== norm(text).join(" ") ? { better: String(r.better), fr: String(r.better_fr || "") } : null;
   } catch (e) { return null; }
@@ -2642,7 +2643,7 @@ function openChat(container, charKey, m, opts = {}) {
   const ch = whoOf(charKey), my = runId; const hist = [];
   let sess = [], si = 0, sTurns = 0;
   const step = () => sess[si] ? sess[si].d : null;
-  const script = () => sess.map((x, i) => `${i + 1}. ${x.d.split(":")[0]}`).join(" > ");
+  const script = () => "\n" + sess.map((x, i) => `STEP ${i + 1}. ${x.d}`).join("\n") + "\n";
   const stepTick = () => { // appelée à chaque phrase de l'apprenant
     if (!sess.length) return false;
     sTurns++;
@@ -2819,7 +2820,7 @@ function openChat(container, charKey, m, opts = {}) {
       onUserPartial: t => { csub("🙋 " + t); if (isOv) $("#ltext", container).textContent = t; },
       onUser: t => {
         hist.push({ who: "me", text: t }); const cm = { who: "me", text: t }; conv.msgs.push(cm); Tutor.said();
-        if (stepTick() && step() && LiveTalk.active()) LiveTalk.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `(Coach note from the app, not words from ${S.name}: in your next reply, react in a few words to what they said, then go straight to your NEXT STEP: ${step()})` }] }], turnComplete: false } })); const el = add("me", t); addSpoken(Math.max(2, Math.round(norm(t).length * 0.5))); save();
+        if (stepTick() && step() && LiveTalk.active()) LiveTalk.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `(Coach note from the app, not words from ${S.name}: in your next reply, react in a few words to what they said (no empty praise like "you're doing great / killing it / for real"), then go straight to your NEXT STEP, without asking if they want to: ${step()})` }] }], turnComplete: false } })); const el = add("me", t); addSpoken(Math.max(2, Math.round(norm(t).length * 0.5))); save();
         if (hist.slice(learnedTo).filter(x => x.who === "me").length >= 6) learnNow();
         liveFix(t).then(f => {
           if (!f || my !== runId) return;
@@ -3078,10 +3079,10 @@ Return only JSON:
     if (rv.length >= 2) st.push({ t: 2, d: `REVIEW: "Now a quick review!" Make ${S.name} say these old phrases themselves, one by one, with a question or a tiny situation for each (never translate): ${rv.map(x => `"${x}"`).join(", ")}.` });
     if (mode === "practice" && this.full(p) && p.game) st.push({ t: 4, d: `GAME TIME: "Let's play a little game!" ${p.game.rules} Keep it very simple and fun.` });
     if (mode === "lesson" && this.full(p)) {
-      st.push({ t: 2, d: `SAY IT WITH ME: "Say it with me!" Say one short sentence from today (${p.shadow.slice(0, 2).map(x => `"${x}"`).join(" or ")}) at a natural rhythm, they repeat it with you. Do it twice, with two sentences.` });
+      st.push({ t: 2, d: `SAY IT WITH ME: say "Say it with me!", then say ONE short sentence from today yourself (${p.shadow.slice(0, 2).map(x => `"${x}"`).join(" or ")}) at a natural rhythm, and they say it right after you. Then a second sentence the same way.` });
       if (p.game) st.push({ t: 4, d: `GAME TIME: "Let's play a little game!" ${p.game.rules} Keep it very simple and fun.` });
     }
-    st.push({ t: 8, d: `TALK: now chat freely about ${S.name}'s life, but create chances to reuse today's phrases. Push them to say MORE: ask "Why?", "Tell me more!", give the start of a sentence. When they make an important mistake, say the correct sentence and ask them to say it again ("Say it again: …").` });
+    st.push({ t: 8, d: `TALK: now chat freely about ${S.name}'s life, but create chances to reuse today's phrases. Push them to say MORE: ask "Why?", "Tell me more!", give the start of a sentence. When they make an important mistake, say the correct sentence and ask them to say it again ("Say it again: …"). Every 2 or 3 exchanges, slip in a mini practice: make them use one of today's phrases in a new situation. Your own stories: one short sentence max, never "Do you want to hear about it?": the talking is for ${S.name}.` });
     if (mode === "lesson" && this.full(p)) st.push({ t: 1, d: `WRAP-UP: in 2 short sentences, tell ${S.name} what they learned today (${p.chunks.map(x => `"${x.en}"`).join(", ")}). Tell them what to do next: listen to today's podcast and chant in their English Box, and that you will review it tomorrow. Then keep chatting with a new easy question.` });
     return st;
   },
