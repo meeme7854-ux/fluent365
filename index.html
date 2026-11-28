@@ -1626,7 +1626,7 @@ function stepRecognize(m, stage, finish) {
     choiceGrid($("#cg"), opts, async ok => {
       $("#after").innerHTML = `<div class="reveal"><span class="emo">${w[1]}</span><b>${esc(w[0])}</b></div>`;
       if (ok) { n++; firstTry.add(w[0]); } else { errors++; queue.push(w); }
-      await Voice.say(w[0], { rate: 0.9 }); await sleep(ok ? 400 : 900); next();
+      await Promise.race([Voice.say(w[0], { rate: 0.9 }).catch(() => { }), sleep(5000)]); await sleep(ok ? 400 : 900); next();
     }, "emo4");
   };
   next();
@@ -1652,7 +1652,7 @@ function stepChunks(m, stage, finish) {
       const c = q.shift();
       const opts = shuffle([c, ...pick(m.chunks.filter(x => x !== c), 2)]).map(x => ({ html: esc(x[0]), ok: x === c }));
       stage.innerHTML = `${progressBar(n, total)}<div class="ask"><p class="eyebrow">Que dis-tu pour…</p><p class="situ">« ${esc(c[1])} »</p></div><div id="cg"></div>`;
-      choiceGrid($("#cg"), opts, async ok => { if (ok) n++; else q.push(c); await Voice.say(c[0]); await sleep(500); next(); }, "text");
+      choiceGrid($("#cg"), opts, async ok => { if (ok) n++; else q.push(c); await Promise.race([Voice.say(c[0]).catch(() => { }), sleep(5000)]); await sleep(500); next(); }, "text");
     };
     next();
   };
@@ -1882,8 +1882,11 @@ function runReview(stage, ids, onEnd) {
     const re = $("#re"); if (re) re.onclick = () => Voice.say(it.en, { rate: 0.9 });
     choiceGrid($("#cg"), opts, async ok => {
       grade(it.id, ok); n++; if (ok) good++;
-      $("#after").innerHTML = `<div class="reveal">${it.e ? `<span class="emo">${it.e}</span>` : ""}<b>${esc(it.en)}</b></div>`;
-      await Voice.say(it.en); await sleep(ok ? 300 : 900); next();
+      $("#after").innerHTML = `<div class="reveal">${it.e ? `<span class="emo">${it.e}</span>` : ""}<b>${esc(it.en)}</b></div><button class="btn soft" id="nx" type="button">Suivant →</button>`;
+      let went = false; const go2 = () => { if (went) return; went = true; next(); };
+      $("#nx").onclick = () => { Voice.stop && Voice.stop(); go2(); };
+      // la voix ne doit jamais bloquer l'exercice (voix lente ou coupée)
+      await Promise.race([Voice.say(it.en).catch(() => { }), sleep(5000)]); await sleep(ok ? 300 : 900); go2();
     }, cls);
   };
   next();
