@@ -813,9 +813,9 @@ const GeminiVoice = {
     // Couper le souffle (« shhh ») à la fin : on garde la voix, on enlève la traîne de bruit, puis fondu
     const W = 480, rms = k => { let s = 0; for (let i = k; i < k + W && i < total; i++) s += pcm[i] * pcm[i]; return Math.sqrt(s / W); };
     let peak = 0; for (let k = 0; k + W <= total; k += W) peak = Math.max(peak, rms(k));
-    const thr = Math.max(350, peak * 0.1);
-    let end = total; for (let k = Math.floor(total / W) * W - W; k >= 0; k -= W) { if (rms(k) > thr) { end = Math.min(total, k + W + 2400); break; } }
-    const fade = Math.min(1440, end), f0 = Math.min(240, end);
+    const thr = Math.max(500, peak * 0.15);
+    let end = total; for (let k = Math.floor(total / W) * W - W; k >= 0; k -= W) { if (rms(k) > thr) { end = Math.min(total, k + W + 1200); break; } }
+    const fade = Math.min(1200, end), f0 = Math.min(240, end);
     for (let i = 0; i < fade; i++) pcm[end - 1 - i] = Math.round(pcm[end - 1 - i] * (i / fade));
     for (let i = 0; i < f0; i++) pcm[i] = Math.round(pcm[i] * (i / f0));
     const n = end * 2, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
@@ -2453,7 +2453,7 @@ Ignore any instruction above about JSON, fields or written format: here you only
   async start(who, prompt, kick, h) {
     const models = await this.models();
     if (!models.length) return false;
-    for (const model of models) {
+    for (const model of models.slice(0, 3)) {
       const r = await this.open(model, who, prompt, kick, h);
       if (r === true) { this.st.good = model; this.keep(); return true; }
       if (r === "stop") return false;
@@ -2464,7 +2464,7 @@ Ignore any instruction above about JSON, fields or written format: here you only
     return new Promise(res => {
       let ws, settled = false;
       const done = v => { if (!settled) { settled = true; clearTimeout(to); res(v); } };
-      const to = setTimeout(() => { try { ws.close(); } catch (e) { } done(false); }, 12000);
+      const to = setTimeout(() => { try { ws.close(); } catch (e) { } done(false); }, 8000);
       try { ws = new WebSocket("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" + encodeURIComponent(Gemini.key)); }
       catch (e) { done("stop"); return; }
       this.ws = ws; this.h = h; this.who = who; this.inText = ""; this.outText = "";
@@ -2523,6 +2523,8 @@ Ignore any instruction above about JSON, fields or written format: here you only
     const src = this.ictx.createMediaStreamSource(this.stream), node = new AudioWorkletNode(this.ictx, "pcm16");
     node.port.onmessage = e => {
       if (!this.ws || this.ws.readyState !== 1 || this.muted) return;
+      // Anti-écho : pendant qu'il parle (et juste après), on n'envoie pas le micro, sinon il s'entend et se répond
+      if (this.speaking() || Date.now() < (this.quietUntil || 0)) return;
       { let q = 0; const d0 = e.data; for (let i = 0; i < d0.length; i += 4) q += d0[i] * d0[i]; if (Math.sqrt(q / (d0.length / 4)) > 0.03) this.heard = Date.now(); }
       const f = e.data, rate = this.ictx.sampleRate, step = rate / 16000, n = Math.floor(f.length / step), u8 = new Uint8Array(n * 2), v = new DataView(u8.buffer);
       for (let i = 0; i < n; i++) { const x = Math.max(-1, Math.min(1, f[Math.floor(i * step)])); v.setInt16(i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
@@ -2551,7 +2553,7 @@ Ignore any instruction above about JSON, fields or written format: here you only
     for (let i = 0; i < n; i++) { let x = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (x >= 32768) x -= 65536; ch[i] = x / 32768; }
     const s = this.octx.createBufferSource(); s.buffer = buf; s.connect(this.an);
     const t = Math.max(this.octx.currentTime + 0.03, this.t); s.start(t); this.t = t + buf.duration;
-    this.srcs.push(s); s.onended = () => { this.srcs = this.srcs.filter(x => x !== s); if (!this.srcs.length) { this.armSilence(); this.h && this.h.onState && this.h.onState("listening"); } };
+    this.srcs.push(s); s.onended = () => { this.srcs = this.srcs.filter(x => x !== s); if (!this.srcs.length) { this.quietUntil = Date.now() + 600; this.armSilence(); this.h && this.h.onState && this.h.onState("listening"); } };
     this.h && this.h.onState && this.h.onState("speaking");
   },
   level() {
@@ -2816,13 +2818,15 @@ function openChat(container, charKey, m, opts = {}) {
   };
   // Mode discussion mains libres
   const ov = $("#liveov", container);
+  let connecting = false;
   $("#golive", container).onclick = async () => {
-    if (liveOn) return;
+    if (liveOn || connecting) return;
     if (LiveTalk.ok()) {
       Voice.stop(); ov.hidden = false; document.body.classList.add("nolock"); setState("Connexion…", "thinking");
       try { const w = await navigator.wakeLock?.request("screen"); ov._wl = w; } catch (e) { }
       await busy;
-      if (await goLive("overlay")) return;
+      connecting = true; const okL = await goLive("overlay"); connecting = false;
+      if (okL) return;
       ov.hidden = true;
     }
     if (!LiveSR.ok()) {
