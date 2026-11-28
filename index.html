@@ -2683,18 +2683,20 @@ function openChat(container, charKey, m, opts = {}) {
   const think = () => { const el = document.createElement("div"); el.className = "msg them typing"; el.textContent = "…"; lc.appendChild(el); lc.scrollTop = lc.scrollHeight; return el; };
   const setState = (t, cls) => { const s = $("#lstate", container); if (s) s.textContent = t; const o = $("#orb", container); if (o) o.className = "orb " + (cls || ""); };
   // Un tour de l'IA. Renvoie quand la réponse est dite (ou affichée).
+  let aiGen = 0; // passer en direct annule le tour écrit en cours (sinon il parle pendant « Connexion… »)
   const ai = async (mineEl) => {
-    const t = think(); csub("…");
+    const t = think(); csub("…"); const g = aiGen;
     try {
       let early = null, earlyText = "";
       const onReply = txt => {
-        if (my !== runId) return;
+        if (my !== runId || g !== aiGen) return;
         t.textContent = txt || "…"; csub(txt); lc.scrollTop = lc.scrollHeight;
         if (!early) { const f = txt.match(/^(.{12,160}?[.!?…]+["')\]]?)\s+\S/); if (f) { earlyText = f[1]; Avatar.mood(charKey, "talk"); early = sayAI(earlyText, charKey, "happy"); } }
       };
       const r = await aiTurn(charKey, m, hist, onReply, ctxNext);
       ctxNext = null;
       if (r.repeat_target) rep = rep && norm(rep.target).join(" ") === norm(r.repeat_target).join(" ") ? rep : { target: r.repeat_target, tries: 0 }; else rep = null;
+      if (g !== aiGen) { t.remove(); return; }
       if (my !== runId) return; t.remove();
       const last = hist[hist.length - 1];
       if (mineEl && last && last.who === "me") {
@@ -2772,7 +2774,8 @@ function openChat(container, charKey, m, opts = {}) {
     if (!LiveTalk.ok()) return false;
     const prompt = await aiTurn(charKey, m, hist, null, { promptOnly: true });
     const recent = hist.slice(-12).map(x => (x.who === "ai" ? ch.name : S.name) + ": " + x.text.replace(STUCK, "(stuck)")).join("\n");
-    const kick = hist.length ? `(The line was cut for a second. The conversation so far:\n${recent}\nContinue naturally from there, very briefly.)`
+    const kick = hist.length && !liveTries ? `(You were chatting by text and now you switch to a voice call together. The conversation so far:\n${recent}\nSay something short and natural to start the call, then continue.)`
+      : hist.length ? `(The line was cut for a second. The conversation so far:\n${recent}\nContinue naturally from there, very briefly.)`
       : m.game ? `(Say hi to ${S.name} in one short sentence, then explain today's game very simply and start it.)`
       : m.scene ? `(${S.name} is here in front of you. Start the scene with your first line, like a real ${m.scene.role}.)`
       : Tutor.convMode === "lesson" && !m.call ? `(Say hi to ${S.name} in one short sentence, then start today's little lesson as planned.)`
@@ -2822,9 +2825,8 @@ function openChat(container, charKey, m, opts = {}) {
   $("#golive", container).onclick = async () => {
     if (liveOn || connecting) return;
     if (LiveTalk.ok()) {
-      Voice.stop(); ov.hidden = false; document.body.classList.add("nolock"); setState("Connexion…", "thinking");
+      aiGen++; $$(".typing", container).forEach(x => x.remove()); Voice.stop(); ov.hidden = false; document.body.classList.add("nolock"); setState("Connexion…", "thinking");
       try { const w = await navigator.wakeLock?.request("screen"); ov._wl = w; } catch (e) { }
-      await busy;
       connecting = true; const okL = await goLive("overlay"); connecting = false;
       if (okL) return;
       ov.hidden = true;
