@@ -2144,7 +2144,7 @@ Return only JSON, in simple English except where French is asked:
 - "said_well": up to 3 things ${S.name} said well (their exact words, lightly cleaned).
 - "phrases": exactly 3 useful natural phrases ${S.name} WANTED to say or needed in this conversation, as [{"en": "...", "fr": "French translation"}].
 - "fluency": a score from 1 to 10 for how fluently they communicated, kind but honest.
-- "message": one short encouraging sentence from ${p.name} to ${S.name}, in their own style.
+- "message": one short sentence from ${p.name} to ${S.name}, like a real friend after a call, that names ONE specific thing they said well in this conversation, quoting their words (e.g. "Today you said 'Nice to meet you' really well!"). Only very basic A1 words, max 12 words, no empty praise ("great job", "keep it up", "your progress is showing", "confidence").
 - "challenge": one small speaking challenge for the next conversation, in simple English (e.g. "Tell Jake about your weekend using 'I went to…'").
 - "challenge_fr": French translation of the challenge.`, { modelTier: "quick", cache: false });
   } catch (e) { stage.innerHTML = `<div class="card center"><p>${esc(aiErrorText(e))}</p><button class="btn primary" id="rk" type="button">Continuer</button></div>`; $("#rk").onclick = () => go("parler"); return; }
@@ -2265,7 +2265,7 @@ const Alive = {
   block() {
     const L = [], t = today(), last = this.lastTalk();
     const dayN = Math.max(1, daysBetween(S.start, t) + 1);
-    L.push(`${S.name}'s big goal: speak English fluently in about three months (today is day ${dayN}). Believe in them. Sometimes encourage them, celebrate progress you notice, and motivate them if they seem down, like a real friend would (not like a coach).`);
+    L.push(`${S.name}'s big goal: speak English fluently in about three months (today is day ${dayN}). Believe in them. Sometimes celebrate a SPECIFIC progress you notice, and motivate them if they seem down, like a real friend and coach would.`);
     if (last) { const gap = daysBetween(last, t); if (gap >= 2) L.push(`You (the friends) haven't talked with ${S.name} for ${gap} days. Show you missed them, warmly and with humour, without making them feel guilty, and ask what happened in their life.`); }
     return L.join("\n");
   },
