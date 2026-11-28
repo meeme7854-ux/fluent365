@@ -2642,10 +2642,15 @@ function openChat(container, charKey, m, opts = {}) {
     $("#ctxt", container).onclick = () => container.classList.toggle("showtxt");
     $("#chang", container).onclick = () => { clearInterval(tick); endTalk(); };
   }
-  const onLeave = () => { removeEventListener("hashchange", onLeave); stopLive(); if (usedLive) liveLearn(charKey, hist); Deep.reflect(charKey, hist, conv); };
+  // Mémoire du direct : on apprend au fil de l'appel (toutes les 6 phrases, à la fin, ou si l'appli passe en arrière-plan)
+  let learnedTo = 0;
+  const learnNow = () => { if (!usedLive) return; const part = hist.slice(learnedTo); if (part.filter(x => x.who === "me").length < 2) return; learnedTo = hist.length; liveLearn(charKey, part); };
+  const onHide = () => { if (document.hidden && my === runId) { learnNow(); if (hist.filter(x => x.who === "me").length >= 8) Deep.reflect(charKey, hist, conv); } };
+  document.addEventListener("visibilitychange", onHide);
+  const onLeave = () => { removeEventListener("hashchange", onLeave); document.removeEventListener("visibilitychange", onHide); stopLive(); learnNow(); Deep.reflect(charKey, hist, conv); };
   const stopLive = () => { if (liveOn) { liveOn = false; LiveTalk.stop(); } };
   addEventListener("hashchange", onLeave);
-  const endTalk = () => { removeEventListener("hashchange", onLeave); stopLive(); if (usedLive) liveLearn(charKey, hist); runId++; Voice.stop(); container.classList.remove("callscreen", "oncall", "showtxt"); const st = $("#stage") || container; window.scrollTo(0, 0); showRecap(st, charKey, hist, m).then(() => Deep.reflect(charKey, hist, conv)); };
+  const endTalk = () => { removeEventListener("hashchange", onLeave); document.removeEventListener("visibilitychange", onHide); stopLive(); learnNow(); runId++; Voice.stop(); container.classList.remove("callscreen", "oncall", "showtxt"); const st = $("#stage") || container; window.scrollTo(0, 0); showRecap(st, charKey, hist, m).then(() => Deep.reflect(charKey, hist, conv)); };
   $("#endchat", container).onclick = endTalk;
   const csub = t => { const e = $("#csub", container); if (e) e.textContent = t; };
   const lc = $("#lc", container);
@@ -2763,6 +2768,7 @@ function openChat(container, charKey, m, opts = {}) {
       onUserPartial: t => { csub("🙋 " + t); if (isOv) $("#ltext", container).textContent = t; },
       onUser: t => {
         hist.push({ who: "me", text: t }); const cm = { who: "me", text: t }; conv.msgs.push(cm); const el = add("me", t); addSpoken(Math.max(2, Math.round(norm(t).length * 0.5))); save();
+        if (hist.slice(learnedTo).filter(x => x.who === "me").length >= 6) learnNow();
         liveFix(t).then(f => {
           if (!f || my !== runId) return;
           note(el, "better", `✨ Plus naturel : <b>${esc(f.better)}</b> <small>(ajouté à tes révisions)</small> `, f.better); Memory.addPhrase(f.better, f.fr); cm.fix = "Plus naturel : " + f.better; save();
@@ -2825,7 +2831,7 @@ function openChat(container, charKey, m, opts = {}) {
       await sleep(250);
     }
   };
-  $("#endlive", container).onclick = () => { stopLive(); live = false; LiveSR.stop(); Voice.stop(); ov.hidden = true; try { ov._wl && ov._wl.release(); } catch (e) { } };
+  $("#endlive", container).onclick = () => { stopLive(); learnNow(); live = false; LiveSR.stop(); Voice.stop(); ov.hidden = true; try { ov._wl && ov._wl.release(); } catch (e) { } };
   if (opts.first) {
     hist.push({ who: "ai", text: opts.first }); conv.msgs.push({ who: "ai", text: opts.first }); add("ai", opts.first, {}); csub(opts.first); save();
     busy = busy.then(() => sayAI(opts.first, charKey, "happy")).then(armIdle);
