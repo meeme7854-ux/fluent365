@@ -2627,6 +2627,7 @@ const LiveSR = {
 function openChat(container, charKey, m, opts = {}) {
   const ch = whoOf(charKey), my = runId; const hist = [];
   let busy = Promise.resolve(), live = false, rep = null, ctxNext = null, idleT = null, idleUsed = false, liveOn = false, usedLive = false, liveTries = 0;
+  try { Tutor.startConv(m.scene || m.game || opts.first ? "other" : "friend"); } catch (e) { }
   const conv = Memory.startConv(charKey, m.scene ? m.scene.title : m.game ? m.game.fr : m.id === "free" ? "sujet libre" : m.title);
   container.innerHTML = `<div class="chathead">${Avatar.html(charKey, 84, false)}<div><b>${ch.name}</b><small>${ch.desc} · ${m.scene ? "🎭 " + esc(m.scene.title) : m.game ? "🎮 " + esc(m.game.fr) : "Thème : " + (m.id === "free" ? "sujet libre" : esc(m.title))}</small></div></div>
     <button class="btn primary big livebtn" id="golive" type="button">🎧 Mode discussion (mains libres)</button>
@@ -2736,7 +2737,7 @@ function openChat(container, charKey, m, opts = {}) {
     }
     busy = busy.then(async () => {
       if (rep && text !== STUCK) { rep.tries++; ctxNext = { repeat: { target: rep.target, pct: scoreSpeech(rep.target, text).pct, tries: rep.tries } }; }
-      hist.push({ who: "me", text }); conv.msgs.push({ who: "me", text: text.replace(STUCK, "🤔 …") }); const el = add("me", text.replace(STUCK, "🤔 …"));
+      hist.push({ who: "me", text }); conv.msgs.push({ who: "me", text: text.replace(STUCK, "🤔 …") }); if (text !== STUCK) Tutor.said(); const el = add("me", text.replace(STUCK, "🤔 …"));
       addSpoken(Math.max(2, Math.round(norm(text).length * 0.5)));
       await ai(el);
     }).then(armIdle);
@@ -2772,6 +2773,7 @@ function openChat(container, charKey, m, opts = {}) {
     const kick = hist.length ? `(The line was cut for a second. The conversation so far:\n${recent}\nContinue naturally from there, very briefly.)`
       : m.game ? `(Say hi to ${S.name} in one short sentence, then explain today's game very simply and start it.)`
       : m.scene ? `(${S.name} is here in front of you. Start the scene with your first line, like a real ${m.scene.role}.)`
+      : Tutor.convMode === "lesson" && !m.call ? `(Say hi to ${S.name} in one short sentence, then start today's little lesson as planned.)`
       : m.call === "incoming" && m.reason ? `(YOU are calling ${S.name} because you remembered: "${m.reason.what}" (${m.reason.date}). They just picked up. Say hi and ask how it went, e.g. "${m.reason.ask}", with real interest.)`
       : m.call === "incoming" ? `(YOU are calling ${S.name} and they just picked up. Start like a real phone call, say why you call, then one easy question.)`
       : m.call === "outgoing" ? `(${S.name} is calling you and you just picked up. Answer like a real friend, with your mood of the moment.)`
@@ -2780,7 +2782,7 @@ function openChat(container, charKey, m, opts = {}) {
     const ok = await LiveTalk.start(charKey, prompt, kick, {
       onUserPartial: t => { csub("🙋 " + t); if (isOv) $("#ltext", container).textContent = t; },
       onUser: t => {
-        hist.push({ who: "me", text: t }); const cm = { who: "me", text: t }; conv.msgs.push(cm); const el = add("me", t); addSpoken(Math.max(2, Math.round(norm(t).length * 0.5))); save();
+        hist.push({ who: "me", text: t }); const cm = { who: "me", text: t }; conv.msgs.push(cm); Tutor.said(); const el = add("me", t); addSpoken(Math.max(2, Math.round(norm(t).length * 0.5))); save();
         if (hist.slice(learnedTo).filter(x => x.who === "me").length >= 6) learnNow();
         liveFix(t).then(f => {
           if (!f || my !== runId) return;
@@ -2885,6 +2887,49 @@ function viewTalk() {
 }
 
 
+// Fondations : de zéro, une marche après l'autre (on ne construit pas les murs sans fondation)
+const FOUNDATION = [
+  ["Hello! Who are you?", "Bonjour, qui es-tu ?", "Hi, I'm…, Nice to meet you, How are you? I'm fine, thank you"],
+  ["Sorry? Say it again", "Pardon ? Répète", "Sorry?, Can you repeat, please?, Slowly, please, I don't understand, What does … mean?"],
+  ["Where I'm from", "D'où je viens", "I'm from Senegal, I live in Dakar, Where are you from?"],
+  ["Numbers 0 to 20", "Les nombres de 0 à 20", "one to twenty, I'm … years old, my phone number is…"],
+  ["I am / I'm not", "Je suis / je ne suis pas", "I'm tired, I'm happy, I'm not hungry, Are you OK?"],
+  ["My family", "Ma famille", "my mother, my father, my brother, my sister, my wife/husband, my children"],
+  ["I have / I don't have", "J'ai / je n'ai pas", "I have two brothers, I don't have a car, Do you have…?"],
+  ["I like / I don't like", "J'aime / je n'aime pas", "I like football, I don't like rain, I love music, Do you like…?"],
+  ["Food and drinks", "Manger et boire", "I want…, I'd like…, I'm hungry, I'm thirsty, rice, fish, water, tea"],
+  ["Days of the week", "Les jours de la semaine", "Today is Monday, on Sunday I…, tomorrow, yesterday"],
+  ["Telling the time", "Dire l'heure", "What time is it?, It's three o'clock, half past, at eight"],
+  ["My day", "Ma journée", "I get up, I go to work, I eat, I go home, I sleep (present simple)"],
+  ["Little questions", "Les petites questions", "what, where, who, when, why, how: What's this? Where is…?"],
+  ["Things around me", "Les objets autour de moi", "This is my phone, it's black, colours, big, small"],
+  ["My home", "Ma maison", "There is…, There are…, kitchen, bedroom, my room is…"],
+  ["Numbers and prices", "Les nombres et les prix", "up to 100, How much is it?, It's 20 dollars, cheap, expensive"],
+  ["Shopping", "Faire des courses", "Can I have…?, I need…, I'm looking for…, That's all, thanks"],
+  ["Months and dates", "Les mois et les dates", "January…, My birthday is in…, the first of May"],
+  ["The weather", "La météo", "It's hot, It's raining, It's cold today, sunny, windy"],
+  ["How I feel", "Ce que je ressens", "I feel…, because…, I'm stressed, I'm excited, I'm bored"],
+  ["I can / I can't", "Je peux / je ne peux pas", "I can swim, I can't cook, Can you help me?"],
+  ["In town", "En ville", "Where is…?, Go straight, Turn left, It's near…, bank, shop, station"],
+  ["Getting around", "Se déplacer", "I take the bus, by car, on foot, How long does it take?"],
+  ["My job", "Mon travail", "I work in…, I'm a…, I start at…, my boss, my colleagues"],
+  ["Free time", "Mon temps libre", "In my free time I…, I play…, I watch…, at the weekend"],
+  ["Right now", "En ce moment", "What are you doing?, I'm eating, I'm working (present continuous)"],
+  ["Yesterday: was / were", "Hier : j'étais", "I was tired, It was good, Where were you?"],
+  ["Yesterday: I went, I ate", "Hier : je suis allé, j'ai mangé", "went, ate, saw, did, had, came, said (common past verbs)"],
+  ["My weekend story", "Raconter mon week-end", "Last weekend I…, first, then, after that, finally"],
+  ["Plans: I'm going to", "Mes projets", "I'm going to…, tomorrow, next week, this evening"],
+  ["Invitations", "Inviter, proposer", "Do you want to…?, Let's…, Sure!, Sorry, I can't, Maybe another day"],
+  ["On the phone", "Au téléphone", "Hello, it's…, Can I speak to…?, I'll call you back, Bye!"],
+  ["My body and health", "Mon corps et la santé", "I have a headache, My back hurts, I'm sick, Get well soon"],
+  ["At the restaurant", "Au restaurant", "A table for two, please, The menu, please, The bill, please"],
+  ["Comparing", "Comparer", "bigger, smaller, better, worse, the best, more… than"],
+  ["My opinion", "Mon avis", "I think…, I agree, I don't agree, In my opinion, Maybe"],
+  ["Experiences", "Mes expériences", "Have you ever…?, I've never…, I've been to…"],
+  ["Giving advice", "Donner des conseils", "You should…, You shouldn't…, Why don't you…?"],
+  ["Telling a story", "Raconter une histoire", "One day…, suddenly, then, so, because, in the end"],
+  ["Dreams and goals", "Mes rêves et objectifs", "I want to…, One day I'll…, My dream is to…, I hope…"]
+];
 // ---------- Coach invisible : le programme du jour décidé par tes amis + « My English Box » ----------
 // Méthodes prouvées : blocs tout faits (chunks), shadowing, révisions espacées, input compréhensible,
 // production poussée, 4-3-2 (Nation), jazz chants (rythme), répétition de tâches.
@@ -2892,16 +2937,29 @@ const Tutor = {
   get() { S.coach = S.coach || { days: {}, themes: [] }; return S.coach; },
   pack(d) { return this.get().days[d || today()] || null; },
   full(p) { return !!(p && p.theme); },
+  // Marche du jour : on avance seulement quand la précédente est acquise (révisée avec succès), sinon on consolide
+  unit() {
+    const C = this.get(); if (C.unit == null) C.unit = 0;
+    const last = Object.values(C.days).filter(p => p.unit != null && p.d < today()).sort((a, b) => a.d < b.d ? -1 : 1).slice(-1)[0];
+    if (last && last.unit === C.unit) {
+      const ids = [...(last.chunks || []), ...(last.words || [])].map(x => "x:" + norm(x.en).join("_").slice(0, 60)).filter(id => S.srs[id]);
+      const ok = ids.filter(id => S.srs[id].b >= 2).length;
+      const daysOn = Object.values(C.days).filter(p => p.unit === C.unit).length;
+      if ((ids.length && ok / ids.length >= 0.6) || daysOn >= 3) C.unit = Math.min(FOUNDATION.length - 1, C.unit + 1);
+    }
+    return C.unit;
+  },
   friend() { const c = Memory.get().convs.filter(x => CHARACTERS[x.who] && x.msgs.length > 1).slice(-1)[0]; return c ? c.who : "emma"; },
   busy: null,
   ensure() {
+    const cur = this.pack(); if (this.full(cur) && cur.unit == null && !cur.used) delete this.get().days[today()];
     if (this.full(this.pack()) || !Cap.ai) return Promise.resolve(this.pack());
     if (!this.busy) this.busy = this.make().catch(() => null).finally(() => { this.busy = null; });
     return this.busy;
   },
   async make() {
     const C = this.get(), M = Memory.get(), D = Deep.M(), who = this.friend(), cal = calendar();
-    const themes = C.themes.slice(-25);
+    const themes = C.themes.slice(-25), u = this.unit(), F = FOUNDATION[u], prevU = Object.values(C.days).filter(p => p.unit === u && p.d < today()).length;
     const doneMods = MODULES.filter(m => doneOf(m) >= STEP_COUNT).map(m => m.title);
     const r = await Cap.ai.json(`You are the private learning brain behind ${S.name}'s English-speaking friends (Emma, Jake, Mrs. Patel). ${S.name} is a French speaker who wants to SPEAK English fluently, fast (goal: about 3 months; today is day ${cal.dayN}). They understand more than they can say: SPEAKING is very hard for them, so everything must use VERY BASIC everyday words and short sentences (max 8-10 words).
 Use proven methods: prefabricated chunks (formulaic language), shadowing, spaced retrieval, comprehensible input just above their level, pushed output, 4/3/2 fluency practice, jazz chants for rhythm, task repetition.
@@ -2912,7 +2970,11 @@ Recurring mistakes: ${M.mistakes.slice(0, 6).map(x => `"${x.said}" -> "${x.corre
 Things they wanted to say but could not: ${(D.targets || []).filter(x => !x.ok).slice(-6).map(x => x.en).join("; ") || "-"}
 Speaking level: ${Friend.level()} of 5. Lessons finished: ${doneMods.join(", ") || "none yet"}.
 Themes of the last days (DO NOT repeat them; vary a lot): ${themes.join(", ") || "none yet"}.
-Choose TODAY'S theme yourself, the one that will help them SPEAK the most right now. Be varied and interesting: daily life, telling the time, days and months, numbers and prices, family, food, work, feelings, the body, directions, shopping, phone calls, small talk, weather, hobbies, plans, the weekend, travel, money, home, music, football… Sometimes revisit an old theme deeper. Start from the most basic things when their level is low.
+BUILD FROM THE FOUNDATION, step by step, like for a real beginner: never "walls" before the foundation.
+Foundation steps already built (reuse their words, do not teach them again): ${FOUNDATION.slice(0, u).map(f => f[0]).join("; ") || "none, this is the very first day"}.
+TODAY'S FOUNDATION STEP (${u + 1}/${FOUNDATION.length}): "${F[0]}", target language: ${F[2]}.
+${prevU ? `This is consolidation day ${prevU + 1} on this step: they have not mastered it yet. Use NEW examples, a different situation and different activities, and keep it even simpler.` : "This step is new for them: start very simply."}
+Inside this step, choose a fun, concrete angle from THEIR real life (their job, family, city…) so that it is varied and interesting. Only use words from today's step and previous steps, plus very few new basic words.
 Return only JSON:
 - "theme": short English title. "theme_fr": French title. "why_fr": one short warm sentence in French, from their friend, saying why this theme today ("Tu m'as dit que tu prends le bus tous les jours, alors…").
 - "chunks": exactly 3 very useful ready-made phrases for their real life on this theme, [{"en": "...", "fr": "..."}].
@@ -2927,7 +2989,7 @@ Return only JSON:
     const pair = x => x && x.en ? { en: String(x.en).slice(0, 120), fr: String(x.fr || "").slice(0, 120) } : null;
     const old = this.pack() || {};
     const p = {
-      d: today(), who, theme: String(r.theme).slice(0, 60), theme_fr: String(r.theme_fr || r.theme).slice(0, 60), why_fr: String(r.why_fr || "").slice(0, 240),
+      d: today(), unit: u, who, theme: String(r.theme).slice(0, 60), theme_fr: String(r.theme_fr || r.theme).slice(0, 60), why_fr: String(r.why_fr || "").slice(0, 240),
       chunks: arr(r.chunks, 3).map(pair).filter(Boolean), words: arr(r.words, 8).map(pair).filter(Boolean),
       shadow: arr(r.shadow, 6).map(s => String(s).slice(0, 120)).filter(Boolean),
       podcast: { title: String((r.podcast || {}).title || r.theme).slice(0, 80), lines: arr((r.podcast || {}).lines, 16).filter(l => l && l.text).map(l => ({ who: CHARACTERS[l.who] ? l.who : "emma", text: String(l.text).slice(0, 200) })) },
@@ -2946,6 +3008,14 @@ Return only JSON:
     const C = this.get(), d = today(); const p = C.days[d] || (C.days[d] = { d, talk: [] });
     p.talk = p.talk || []; if (!p.talk.some(x => x.en.toLowerCase() === String(en).toLowerCase())) p.talk.push({ en: String(en).slice(0, 140), fr: String(fr || "").slice(0, 140) });
   },
+  // Au début d'une conversation : 1re du jour = petite leçon, ensuite parfois une révision rapide
+  startConv(kind) {
+    const p = this.pack();
+    if (kind === "friend" && !this.full(p)) this.ensure();
+    this.convMode = kind !== "friend" ? null : !(p && p.taught) ? "lesson" : Math.random() < 0.35 && this.reviewEn(3).length >= 2 ? "review" : null;
+    this.convSaid = 0;
+  },
+  said() { this.convSaid = (this.convSaid || 0) + 1; const p = this.pack(); if (p) p.used = true; if (this.convMode === "lesson" && this.convSaid >= 4 && p && !p.taught) { p.taught = today(); save(); } },
   reviewEn(n = 6) { return dueIds().filter(id => /^x:/.test(id)).slice(0, n).map(id => ITEM[id] && ITEM[id].en).filter(Boolean); },
   block() {
     const p = this.pack(), rv = this.reviewEn(), L = [];
@@ -2957,6 +3027,8 @@ Return only JSON:
       if (p.game) L.push(`You can propose this little game once if the moment is right: ${p.game.rules}`);
       L.push(`You put a tiny podcast (Emma and Jake about "${p.theme}") and a chant in their "English Box" today: you may mention it once, naturally.`);
     }
+    if (this.convMode === "lesson" && this.full(p)) L.push(`START THIS CONVERSATION WITH A SHORT LESSON, like a friend who helps (if you have not done it yet in this conversation): after a quick hi, say something like "Before we chat, let's learn something new together!". Teach today's 3 phrases one by one: say the phrase slowly, show it in a tiny example from your own life, ask ${S.name} to say it, then ask a simple question where they must use it. Then quickly review 2 old phrases from the REVIEW list if there is one. Then say "Great job! Now let's talk!" and continue freely. Keep it fun and short (3 to 5 minutes), very basic English, never French.`);
+    else if (this.convMode === "review" && rv.length) L.push(`START THIS CONVERSATION WITH A QUICK REVIEW (if not done yet): after a quick hi, say "First, a quick review, then we chat!" and make ${S.name} say 2 or 3 of the REVIEW phrases below (ask a question or create a tiny situation for each, they say it, you react). Then "Perfect! Now tell me…" and chat freely.`);
     if (rv.length) L.push(`REVIEW TIME (spaced repetition): phrases ${S.name} learned before and should say again today. Ask questions or create situations where THEY must say them (never translate, never quiz like a teacher): ${rv.map(x => `"${x}"`).join(", ")}.`);
     return L.length ? "\n" + L.join("\n") : "";
   }
@@ -2993,7 +3065,7 @@ function viewBox() {
       ["past", "📅", "Jours précédents", `${Object.keys(Tutor.get().days).length - 1} jour(s)`]
     ];
     stage.innerHTML = `${isToday ? "" : `<button class="btn ghost" id="bt" type="button">← Aujourd'hui</button>`}
-      <section class="guide card">${Avatar.html(p.who || "emma", 56, false)}<div class="guidebody"><p class="eyebrow">${isToday ? "Aujourd'hui" : d} · préparé par ${w.name}</p><p><b>${esc(p.theme_fr || "")}</b>${p.theme ? ` <small class="muted">(${esc(p.theme)})</small>` : ""}</p>${p.why_fr ? `<p class="small">${esc(p.why_fr)}</p>` : ""}</div></section>
+      <section class="guide card">${Avatar.html(p.who || "emma", 56, false)}<div class="guidebody"><p class="eyebrow">${isToday ? "Aujourd'hui" : d} · préparé par ${w.name}${p.unit != null ? ` · fondation ${p.unit + 1}/${FOUNDATION.length}` : ""}</p><p><b>${esc(p.theme_fr || "")}</b>${p.theme ? ` <small class="muted">(${esc(p.theme)})</small>` : ""}</p>${p.why_fr ? `<p class="small">${esc(p.why_fr)}</p>` : ""}</div></section>
       <nav class="entries">${items.map(([k, ic, t, s]) => `<button class="entry" data-k="${k}" type="button"><span class="eic" aria-hidden="true">${ic}</span><b>${esc(t)}</b><small>${esc(s)}</small></button>`).join("")}</nav>`;
     const bt = $("#bt"); if (bt) bt.onclick = () => show(today());
     $$("[data-k]", stage).forEach(b => b.onclick = () => open(p, b.dataset.k, d));
