@@ -2644,7 +2644,7 @@ function openChat(container, charKey, m, opts = {}) {
   }
   // Mémoire du direct : on apprend au fil de l'appel (toutes les 6 phrases, à la fin, ou si l'appli passe en arrière-plan)
   let learnedTo = 0;
-  const learnNow = () => { if (!usedLive) return; const part = hist.slice(learnedTo); if (part.filter(x => x.who === "me").length < 2) return; learnedTo = hist.length; liveLearn(charKey, part); };
+  const learnNow = () => { if (!usedLive) return; const part = hist.slice(learnedTo); if (!part.some(x => x.who === "me") || hist.filter(x => x.who === "me").length < 2) return; learnedTo = hist.length; liveLearn(charKey, part); };
   const onHide = () => { if (document.hidden && my === runId) { learnNow(); if (hist.filter(x => x.who === "me").length >= 8) Deep.reflect(charKey, hist, conv); } };
   document.addEventListener("visibilitychange", onHide);
   const onLeave = () => { removeEventListener("hashchange", onLeave); document.removeEventListener("visibilitychange", onHide); stopLive(); learnNow(); Deep.reflect(charKey, hist, conv); };
