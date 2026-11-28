@@ -1059,11 +1059,24 @@ const Player = {
 
 // ---------- Voix Kokoro dans le téléphone (version site, https) ----------
 // Gratuite et illimitée : le modèle (~90 Mo) est téléchargé une fois puis gardé par le navigateur.
+const KGuard = {
+  K: "fluent365.kguard",
+  get() { try { return JSON.parse(localStorage.getItem(this.K) || "{}"); } catch (e) { return {}; } },
+  set(v) { try { localStorage.setItem(this.K, JSON.stringify(v)); } catch (e) { } },
+  off() { return !!this.get().off; },
+  alive(a) { const g = this.get(); g.alive = a ? Date.now() : 0; this.set(g); },
+  // au démarrage : un « alive » resté allumé = la page a planté pendant que Kokoro tournait
+  check() { const g = this.get(); if (g.alive && !g.off) { g.n = (g.n || 0) + 1; if (g.n >= 1) g.off = today(); } g.alive = 0; this.set(g); },
+  enable() { this.set({}); }
+};
+addEventListener("pagehide", () => KGuard.alive(0));
+document.addEventListener("visibilitychange", () => { if (document.hidden) KGuard.alive(0); else if (KokoroLocal.w) KGuard.alive(1); });
 const KokoroLocal = {
   w: null, state: "off", pct: 0, files: {}, n: 0, wait: {}, cache: {}, speed: null,
   on() { return STANDALONE && typeof Worker !== "undefined" && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !(S && S.voice === "browser"); },
   start() {
-    if (this.w || !this.on()) return;
+    if (this.w || !this.on() || KGuard.off()) return;
+    KGuard.alive(1);
     try { this.w = new Worker("vendor/kokoro-worker.js", { type: "module" }); } catch (e) { this.state = "error"; return; }
     this.state = "loading";
     this.w.onmessage = e => {
@@ -1086,7 +1099,8 @@ const KokoroLocal = {
   label() {
     return this.state === "ready" ? "Voix du téléphone : prête ✓ (illimitée)" + (this.speed ? ` · ${this.speed < 1 ? "rapide" : "un peu lente"}` : "")
       : this.state === "loading" ? `Voix du téléphone : téléchargement ${this.pct} % (une seule fois, ~90 Mo)`
-      : this.state === "error" ? "Voix du téléphone : pas disponible pour l'instant (nouvel essai bientôt)" : "Voix du téléphone : pas encore chargée";
+      : this.state === "error" ? "Voix du téléphone : pas disponible pour l'instant (nouvel essai bientôt)"
+      : KGuard.off() ? "Voix du téléphone : mise en pause (elle faisait planter la page sur ce téléphone)" : "Voix du téléphone : pas encore chargée";
   },
   ready() { return this.state === "ready" && this.on(); },
   kv(who) { const p = personOf(who) || {}; return p.kv || (p.female ? (p.gb ? "bf_emma" : "af_heart") : (p.gb ? "bm_george" : "am_michael")); },
@@ -1115,7 +1129,7 @@ const KokoroLocal = {
     return merged;
   },
   prefetch(texts, who, rate = 1) {
-    if (!this.ready() || (navigator.deviceMemory && navigator.deviceMemory < 4)) return;
+    return;
     if (Object.keys(this.ids).length >= 6) return;
     texts = texts.filter(Boolean).slice(0, 6);
     const speed = Math.min(1.3, Math.max(0.7, rate || 1));
@@ -3452,7 +3466,7 @@ function viewSettings() {
     <div class="settings">
       <label>Ton guide</label><div class="row">${Avatar.html(guideId(), 44, false)}<b>${personOf(guideId()).name}</b><button class="btn soft sm" id="sguide" type="button">Changer de voix</button></div>
       <label for="sname">Prénom</label><input id="sname" maxlength="24" value="${esc(S.name)}">
-      <label for="svoice">Voix</label><select id="svoice"><option value="auto">Voix réalistes (recommandé)</option>${KokoroLocal.on() || (S.voice === "kokoro") ? `<option value="kokoro">Voix du téléphone en priorité (illimitée)</option>` : ""}<option value="browser">Voix du navigateur uniquement</option></select>${KokoroLocal.on() ? `<small id="kstat">${KokoroLocal.label()}</small>` : ""}
+      <label for="svoice">Voix</label><select id="svoice"><option value="auto">Voix réalistes (recommandé)</option>${KokoroLocal.on() || (S.voice === "kokoro") ? `<option value="kokoro">Voix du téléphone en priorité (illimitée)</option>` : ""}<option value="browser">Voix du navigateur uniquement</option></select>${KokoroLocal.on() ? `<small id="kstat">${KokoroLocal.label()}</small>${KGuard.off() ? ` <button class="linkbtn" id="kon" type="button">Réessayer la voix du téléphone</button>` : ""}` : ""}
       <label for="sstart">Début du programme</label><input id="sstart" type="date" value="${S.start}">
     </div>
     ${!(window.claude && window.claude.use) ? `<div id="gset"><button class="btn soft sm" id="gopen" type="button">🤖 Partenaire IA : ${Gemini.key ? "activé ✓ (modifier la clé)" : "activer (gratuit)"}</button></div>` : ""}
@@ -3460,6 +3474,7 @@ function viewSettings() {
   </section>${STANDALONE ? backupHtml() : ""}`;
   if (STANDALONE) bindBackup(main);
   $("#svoice").value = S.voice || "auto";
+  const kon = $("#kon"); if (kon) kon.onclick = () => { KGuard.enable(); KokoroLocal.start(); kon.remove(); KokoroLocal.tick(); };
   const go2 = $("#gopen"); if (go2) go2.onclick = () => { const g = $("#gset"); g.innerHTML = geminiSetupHtml(); bindGeminiSetup(g, () => route()); };
   $("#sguide").onclick = () => viewPickGuide(() => { save(); go("accueil"); }, () => route());
   $("#ssave").onclick = () => { S.name = $("#sname").value.trim().replace(/[{}<>]/g, "") || S.name; S.voice = $("#svoice").value; if ($("#sstart").value) S.start = $("#sstart").value; save(); go("accueil"); };
@@ -3483,7 +3498,7 @@ function drawChart(el) {
 }
 
 // ---------- Démarrage ----------
-const boot = () => { if (!(window.claude && window.claude.use)) Gemini.attach(); route(); initCaps(); if (S && S.name) Clips.preload(); setTimeout(() => { if (!(navigator.connection && navigator.connection.saveData)) KokoroLocal.start(); }, 2500); };
+const boot = () => { try { KGuard.check(); } catch (e) { } if (!(window.claude && window.claude.use)) Gemini.attach(); route(); initCaps(); if (S && S.name) Clips.preload(); setTimeout(() => { if (!(navigator.connection && navigator.connection.saveData)) KokoroLocal.start(); }, 2500); };
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot); else boot();
 
 </script>
