@@ -370,6 +370,7 @@ details.bubble { padding: 8px 12px; font-size: .9rem; }
 .callname { font-family: var(--f-display); font-size: 1.8rem; margin: 4px 0 0; color: #fff; }
 .callsub { margin: 0; color: #b9cbd0; font-variant-numeric: tabular-nums; }
 .csub { margin: 6px 0 0; font-size: 1.2rem; line-height: 1.45; min-height: 3em; max-width: 520px; }
+.cfix { margin: 4px 0 0; font-size: .95rem; color: var(--signal); max-width: 520px; min-height: 1.3em; }
 .callbtns { display: flex; justify-content: center; align-items: center; gap: 64px; margin-top: 16px; }
 .callbtns.lbl { margin-top: 0; color: #b9cbd0; font-size: .9rem; gap: 76px; }
 .oncall .callbtns { gap: 16px; margin-top: 4px; }
@@ -1992,13 +1993,20 @@ function maybeIncomingCall() {
   S.calls = S.calls || {};
   if (S.calls.last === today()) return;
   const M = Memory.get(), lastConv = M.convs.filter(c => c.msgs.length > 1).slice(-1)[0];
+  // Un événement de ta vie vient d'avoir lieu : l'ami qui le sait t'appelle pour savoir comment ça s'est passé
+  const t = today(), ev = (M.events || []).filter(e => !e.done && !e.called && e.date && e.date <= t && daysBetween(e.date, t) <= 3).slice(-1)[0];
+  if (ev) {
+    const who = CHARACTERS[ev.who] ? ev.who : lastConv && CHARACTERS[lastConv.who] ? lastConv.who : Object.keys(CHARACTERS)[0];
+    setTimeout(() => { if (location.hash.replace("#", "") === "accueil" || location.hash === "") { ev.called = t; showIncoming(who, ev); } }, 2500);
+    return;
+  }
   if (lastConv && lastConv.d === today()) return;
   const keys = Object.keys(CHARACTERS), counts = keys.map(k => M.convs.filter(c => c.who === k && c.msgs.length > 2).length);
   const pick = Math.random() < 0.6 && lastConv ? lastConv.who : keys[Math.floor(Math.random() * keys.length)];
   if (Math.random() < 0.5) { S.calls.last = today(); save(); Alive.maybeMessage(pick); return; }
   setTimeout(() => { if (location.hash.replace("#", "") === "accueil" || location.hash === "") showIncoming(pick); }, 2500);
 }
-function showIncoming(who) {
+function showIncoming(who, ev) {
   if ($("#incall")) return;
   S.calls = S.calls || {}; S.calls.last = today(); save();
   const ch = CHARACTERS[who];
@@ -2010,11 +2018,11 @@ function showIncoming(who) {
   Avatar.mood(who, "happy"); Ring.start();
   const close = () => { Ring.stop(); ov.remove(); };
   $(".decline", ov).onclick = close;
-  $(".answer", ov).onclick = () => { close(); pendingCall = { who, incoming: true }; go("parler"); };
+  $(".answer", ov).onclick = () => { close(); if (ev) { ev.done = today(); save(); } pendingCall = { who, incoming: true, ev }; go("parler"); };
   setTimeout(() => { if (document.body.contains(ov)) close(); }, 30000);
 }
-function startCall(container, who, incoming) {
-  const m = Object.assign({}, FREE_TOPIC, { call: incoming ? "incoming" : "outgoing" });
+function startCall(container, who, incoming, ev) {
+  const m = Object.assign({}, FREE_TOPIC, { call: incoming ? "incoming" : "outgoing", reason: ev ? { what: ev.what, date: ev.date, ask: ev.ask } : null });
   openChat(container, who, m, { call: true });
 }
 
@@ -2161,7 +2169,7 @@ HOW YOU LISTEN AND THINK (very important):
       if (r.mood) { M.moods.push({ m: String(r.mood).slice(0, 20), why: String(r.mood_why || "").slice(0, 80), d: t }); if (M.moods.length > 30) M.moods.splice(0, M.moods.length - 30); }
       (Array.isArray(r.people) ? r.people : []).forEach(p => { if (!p || !p.name) return; const name = String(p.name).slice(0, 40), who = String(p.who || "").slice(0, 100); const x = M.people.find(q => q.name.toLowerCase() === name.toLowerCase()); if (x) x.who = who || x.who; else M.people.push({ name, who }); });
       if (M.people.length > 40) M.people.splice(0, M.people.length - 40);
-      (Array.isArray(r.events) ? r.events : []).forEach(e => { if (!e || !e.what) return; const date = /^\d{4}-\d{2}-\d{2}$/.test(e.date) ? e.date : t; if (M.events.some(x => x.date === date && x.what.toLowerCase() === String(e.what).toLowerCase().slice(0, 100))) return; M.events.push({ id: "e" + (Date.now() % 1e7) + M.events.length, what: String(e.what).slice(0, 100), date, ask: String(e.ask || "").slice(0, 100), done: false }); });
+      (Array.isArray(r.events) ? r.events : []).forEach(e => { if (!e || !e.what) return; const date = /^\d{4}-\d{2}-\d{2}$/.test(e.date) ? e.date : t; if (M.events.some(x => x.date === date && x.what.toLowerCase() === String(e.what).toLowerCase().slice(0, 100))) return; M.events.push({ id: "e" + (Date.now() % 1e7) + M.events.length, who: charKey, what: String(e.what).slice(0, 100), date, ask: String(e.ask || "").slice(0, 100), done: false }); });
       if (M.events.length > 40) M.events.splice(0, M.events.length - 40);
       (Array.isArray(r.lexicon) ? r.lexicon : []).forEach(w => { w = String(w || "").trim().slice(0, 30); if (w && !M.lex.includes(w)) M.lex.push(w); });
       if (M.lex.length > 60) M.lex.splice(0, M.lex.length - 60);
@@ -2304,19 +2312,21 @@ const Friend = {
   level() {
     const memo = Object.values(S.srs || {}).filter(x => x.b >= 4).length;
     const said = (Memory.get().convs || []).reduce((n, c) => n + c.msgs.filter(x => x.who === "me").length, 0);
-    const p = memo + said / 3;
-    const l = p < 60 ? 1 : p < 200 ? 2 : p < 500 ? 3 : p < 900 ? 4 : 5;
+    // Lo comprend plus qu'il ne parle : le niveau dépend surtout de ce qu'il arrive à DIRE
+    const p = said + memo / 10;
+    const l = p < 400 ? 1 : p < 1000 ? 2 : p < 2000 ? 3 : p < 3500 ? 4 : 5;
     return Math.max(1, l - (Coach.confusedRecently() >= 3 ? 1 : 0)); // plus simple si tu décroches souvent
   },
   levelRules(l) {
+    const basic = l <= 3 ? `\nVERY BASIC WORDS (most important rule): ${S.name} understands more than they can say, but SPEAKING is very hard for them. Use ONLY very basic, everyday words, the kind a 5-year-old knows (go, want, like, eat, work, home, family, good, bad, big, happy, tired, today, yesterday…). No idioms, no slang, no rare or fancy words, almost no phrasal verbs (only get up, go out, come back…). One idea per sentence. If you really need a harder word, say it again right after in simple words. Ask questions that ${S.name} can answer with very simple words, and give them easy words to reuse in your own sentence ("Do you like your job? I like my job. It is fun.").` : "";
     return [
       "",
-      "LEVEL 1 (total beginner): very short, very simple sentences (max 12 words per sentence, 1 or 2 sentences), mostly words they know, present tense, speak slowly and clearly. One simple question at a time, often a yes/no or either/or question (\"Coffee or tea?\").",
+      "LEVEL 1 (speaking beginner): very short, very simple sentences (max 8 words per sentence, 1 or 2 sentences), present tense, speak slowly and clearly. One simple question at a time, often a yes/no or either/or question (\"Coffee or tea?\").",
       "LEVEL 2 (beginner+): short simple sentences (max 15 words each, 2 sentences), common everyday words, some past and future, easy questions.",
       "LEVEL 3 (intermediate): normal friendly sentences (2-3 sentences), common expressions and phrasal verbs, open questions.",
       "LEVEL 4 (upper intermediate): natural native speech, idioms and slang sometimes, 2-4 sentences, opinions and debates.",
       "LEVEL 5 (advanced): speak exactly like a native friend, fast, rich, with humour, idioms and slang."
-    ][l];
+    ][l] + basic;
   },
   stage(charKey) {
     const n = (Memory.get().convs || []).filter(c => c.who === charKey && c.msgs.length > 2).length;
@@ -2370,7 +2380,7 @@ Return only JSON with these fields:
 - "mistake": if the LAST message had a real language mistake (not a recognition error), {"said": "their words", "correct": "correct words"}, else null.
 - "fr": French translation of your reply (only shown if they tap it).
 - "emo": your emotion, one of: happy, laugh, surprised, think, warm, sad.${Deep.fields.replace("${TODAY}", today())}${Coach.fields}
-${convo ? "Conversation so far:\n" + convo + "\n" : (m.call === "outgoing" ? `${S.name} is calling you on the phone and you just picked up. Answer like a real friend ("Hey ${S.name}! What's up?"), with your mood of the moment and what you were doing. If you remember something about them, ask about it naturally.\n` : m.call === "incoming" ? `YOU are calling ${S.name} on the phone right now because you felt like talking, or you have some news from your life to tell them. They just picked up. Start like a real phone call ("Hey! Is this a good time?"), say why you call, then one easy question.\n` : `Start the conversation like a real friend would, with your mood of the moment. If you remember something about them, ask about it naturally. Then one easy question.\n`)}Write your next turn.`;
+${convo ? "Conversation so far:\n" + convo + "\n" : (m.call === "outgoing" ? `${S.name} is calling you on the phone and you just picked up. Answer like a real friend ("Hey ${S.name}! What's up?"), with your mood of the moment and what you were doing. If you remember something about them, ask about it naturally.\n` : m.call === "incoming" && m.reason ? `YOU are calling ${S.name} on the phone right now because you remembered something in their life: "${m.reason.what}" (${m.reason.date}). You really want to know how it went. They just picked up. Start like a real phone call ("Hey! So… how was it?"), e.g. "${m.reason.ask}", then listen.\n` : m.call === "incoming" ? `YOU are calling ${S.name} on the phone right now because you felt like talking, or you have some news from your life to tell them. They just picked up. Start like a real phone call ("Hey! Is this a good time?"), say why you call, then one easy question.\n` : `Start the conversation like a real friend would, with your mood of the moment. If you remember something about them, ask about it naturally. Then one easy question.\n`)}Write your next turn.`;
   if (ctx && ctx.promptOnly) return prompt.split("\nReturn only JSON")[0].replace(/\n[^\n]*come from speech recognition[^\n]*/g, "");
   const r = await Cap.ai.json(prompt, { modelTier: "quick", cache: false, onReply, think: Alive.serious(history) }) || {};
   const emo = ["happy", "laugh", "surprised", "think", "warm", "sad"].includes(r.emo) ? r.emo : "happy";
@@ -2422,6 +2432,9 @@ ${PEOPLE[who] ? `Your accent and personality: ${PEOPLE[who].accent}.` : `Your vo
 If ${S.name} says a French word or a whole sentence in French, understand it and naturally give back the English. If they make a mistake, just say the correct version naturally in your answer (recast), never explain grammar.
 If they say "Sorry?", "What?" or seem lost, say it again more SLOWLY with simpler words. If they stay silent or say "euh…", help them warmly: give two choices or the start of the sentence so they finish it.
 If you hear noise or nothing clear, do not invent what they said: ask them to repeat.
+YOU HEAR THEIR REAL VOICE. Pronunciation: when a word is mispronounced so that it sounds like another word or is hard to understand, react like a real friend, short and playful ("A ship? Oh, a sheep! Haha"), say the word clearly once, then continue. Only when it matters for understanding, at most once every few turns, never a lesson.
+Mood: listen to HOW they speak (energy, tone, hesitations, sighs, laughs). If they sound tired, sad, stressed or happy, notice it naturally ("You sound tired today…") and adapt: softer and slower when they are down, more fun when they are happy.
+When you get a message in brackets like "(…)", it is a note about the situation, not words they said: follow it without mentioning it.
 Ignore any instruction above about JSON, fields or written format: here you only speak.`;
   },
   // Démarre la conversation. h = { onUser(text), onAi(text, final), onState(s), onEnd(reason) }
@@ -2478,7 +2491,7 @@ Ignore any instruction above about JSON, fields or written format: here you only
     const h = this.h || {}, sc = d.serverContent;
     if (d.goAway) { h.onEnd && h.onEnd("closed"); return; }
     if (!sc) return;
-    if (sc.inputTranscription && sc.inputTranscription.text) { this.inText += sc.inputTranscription.text; h.onUserPartial && h.onUserPartial(this.inText.trim()); }
+    if (sc.inputTranscription && sc.inputTranscription.text) { this.nudged = false; clearTimeout(this.silT); this.inText += sc.inputTranscription.text; h.onUserPartial && h.onUserPartial(this.inText.trim()); }
     const parts = (sc.modelTurn && sc.modelTurn.parts) || [];
     if (parts.length || (sc.outputTranscription && sc.outputTranscription.text)) this.flushUser();
     parts.forEach(p => { if (p.inlineData && p.inlineData.data && /audio/.test(p.inlineData.mimeType || "audio")) this.play(p.inlineData.data); });
@@ -2498,6 +2511,7 @@ Ignore any instruction above about JSON, fields or written format: here you only
     const src = this.ictx.createMediaStreamSource(this.stream), node = new AudioWorkletNode(this.ictx, "pcm16");
     node.port.onmessage = e => {
       if (!this.ws || this.ws.readyState !== 1 || this.muted) return;
+      { let q = 0; const d0 = e.data; for (let i = 0; i < d0.length; i += 4) q += d0[i] * d0[i]; if (Math.sqrt(q / (d0.length / 4)) > 0.03) this.heard = Date.now(); }
       const f = e.data, rate = this.ictx.sampleRate, step = rate / 16000, n = Math.floor(f.length / step), u8 = new Uint8Array(n * 2), v = new DataView(u8.buffer);
       for (let i = 0; i < n; i++) { const x = Math.max(-1, Math.min(1, f[Math.floor(i * step)])); v.setInt16(i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
       let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
@@ -2506,6 +2520,17 @@ Ignore any instruction above about JSON, fields or written format: here you only
     src.connect(node); this.node = node; this.src = src;
   },
   // Voix de l'ami : PCM 24 kHz joué à la suite, coupé si tu l'interromps
+  // Après que l'ami a parlé : si tu restes silencieux, il t'aide (une fois par tour)
+  armSilence() {
+    clearTimeout(this.silT);
+    if (this.nudged || !this.ws) return;
+    const t0 = Date.now();
+    this.silT = setTimeout(() => {
+      if (!this.ws || this.ws.readyState !== 1 || this.speaking() || (this.heard || 0) > t0 || this.inText) return;
+      this.nudged = true;
+      this.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `(${S.name} has been silent for 8 seconds, probably stuck or looking for words. Help them warmly and very simply: say "Take your time…", or give two easy choices, or the start of the sentence so they finish it.)` }] }], turnComplete: true } }));
+    }, 8000);
+  },
   play(b64) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!this.octx) { this.octx = new AC(); this.an = this.octx.createAnalyser(); this.an.fftSize = 512; this.an.connect(this.octx.destination); this.abuf = new Uint8Array(512); this.srcs = []; this.t = 0; }
@@ -2514,7 +2539,7 @@ Ignore any instruction above about JSON, fields or written format: here you only
     for (let i = 0; i < n; i++) { let x = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (x >= 32768) x -= 65536; ch[i] = x / 32768; }
     const s = this.octx.createBufferSource(); s.buffer = buf; s.connect(this.an);
     const t = Math.max(this.octx.currentTime + 0.03, this.t); s.start(t); this.t = t + buf.duration;
-    this.srcs.push(s); s.onended = () => { this.srcs = this.srcs.filter(x => x !== s); if (!this.srcs.length) this.h && this.h.onState && this.h.onState("listening"); };
+    this.srcs.push(s); s.onended = () => { this.srcs = this.srcs.filter(x => x !== s); if (!this.srcs.length) { this.armSilence(); this.h && this.h.onState && this.h.onState("listening"); } };
     this.h && this.h.onState && this.h.onState("speaking");
   },
   level() {
@@ -2532,10 +2557,19 @@ Ignore any instruction above about JSON, fields or written format: here you only
     try { this.ictx && this.ictx.close(); } catch (e) { }
     this.node = this.src = this.stream = this.ictx = null;
   },
-  stop() { const ws = this.ws; this.ws = null; this.flushUser(); this.flushAi(true); this.cleanup(); try { ws && ws.close(); } catch (e) { } this.h = null; },
+  stop() { clearTimeout(this.silT); this.nudged = false; const ws = this.ws; this.ws = null; this.flushUser(); this.flushAi(true); this.cleanup(); try { ws && ws.close(); } catch (e) { } this.h = null; },
   active() { return !!(this.ws && this.ws.readyState === 1); }
 };
 // Après une conversation en direct : on garde ce qu'il a appris (comme en mode écrit)
+async function liveFix(text) {
+  if (norm(text).length < 3 || !Cap.ai) return null;
+  try {
+    const r = await Cap.ai.json(`A French speaker learning English said this in a voice call (speech transcript, may contain recognition errors): "${text}"
+If it has a real mistake or sounds unnatural, give the natural, SIMPLE spoken way to say it (keep their words and ideas, very basic words). If it is already fine, return empty strings.
+Return only JSON: {"better": "...", "better_fr": "French translation of better"}`, { modelTier: "quick", cache: false });
+    return r && r.better && norm(r.better).join(" ") !== norm(text).join(" ") ? { better: String(r.better), fr: String(r.better_fr || "") } : null;
+  } catch (e) { return null; }
+}
 async function liveLearn(who, hist) {
   const mine = hist.filter(h => h.who === "me");
   if (mine.length < 2 || !Cap.ai) return;
@@ -2547,9 +2581,12 @@ Return only JSON:
 - "facts": NEW short facts about ${S.name}'s life learned in this call, written in French ("travaille comme mécanicien"). [] if none.
 - "mistakes": up to 4 real language mistakes ${S.name} made, as [{"said": "their words", "correct": "correct words"}]. Not transcription errors.
 - "words": French words they used with the English for them, as [{"fr": "...", "en": "..."}]. [] if none.
-- "my_news": if ${p.name} told something NEW about their own life, one short English sentence, else "".`, { modelTier: "quick", cache: false });
+- "my_news": if ${p.name} told something NEW about their own life, one short English sentence, else "".
+- "events": future or recent events in ${S.name}'s life mentioned in the call, like [{"what": "job interview", "date": "YYYY-MM-DD (best guess, today is ${today()})", "ask": "So, how was your interview?"}]. [] if none.
+- "people": people in ${S.name}'s life mentioned, like [{"name": "Awa", "who": "their sister, a nurse"}]. [] if none.`, { modelTier: "quick", cache: false });
     if (!r) return;
     Memory.learn({ facts: r.facts });
+    try { Deep.absorb(who, { events: r.events, people: r.people }, [{ who: "me", text: "" }]); } catch (e) { }
     (Array.isArray(r.mistakes) ? r.mistakes : []).slice(0, 4).forEach(x => Memory.learn({ mistake: x }));
     (Array.isArray(r.words) ? r.words : []).slice(0, 5).forEach(w => { if (w && w.en && w.fr) Memory.addPhrase(String(w.en), String(w.fr)); });
     if (r.my_news && CHARACTERS[who]) { const M = Memory.get(); M.life = M.life || {}; const L = (M.life[who] = M.life[who] || []); L.push(String(r.my_news).slice(0, 160) + " (" + today() + ")"); if (L.length > 30) L.splice(0, L.length - 30); }
@@ -2599,7 +2636,7 @@ function openChat(container, charKey, m, opts = {}) {
     </div>`;
   if (opts.call) {
     container.classList.add("callscreen", "oncall");
-    container.insertAdjacentHTML("afterbegin", `<div class="callbox ctop">${Avatar.html(charKey, 170, false)}<h2 class="callname">${ch.name}</h2><p class="callsub" id="ctime">Connexion…</p>${m.scene ? `<p class="mission">🎯 ${esc(m.scene.mission_fr)}</p>` : ""}<p class="csub" id="csub"></p>
+    container.insertAdjacentHTML("afterbegin", `<div class="callbox ctop">${Avatar.html(charKey, 170, false)}<h2 class="callname">${ch.name}</h2><p class="callsub" id="ctime">Connexion…</p>${m.scene ? `<p class="mission">🎯 ${esc(m.scene.mission_fr)}</p>` : ""}<p class="csub" id="csub"></p><p class="cfix" id="cfix"></p>
       <div class="callbtns"><button class="btn soft sm" id="ctxt" type="button">💬 Texte</button><button class="cbtn decline sm" id="chang" type="button" aria-label="Raccrocher">✕</button></div></div>`);
     const t0 = Date.now(), tick = setInterval(() => { const e = $("#ctime", container); if (!e || my !== runId) { clearInterval(tick); return; } const x = Math.floor((Date.now() - t0) / 1000); e.textContent = Math.floor(x / 60) + ":" + String(x % 60).padStart(2, "0"); }, 1000);
     $("#ctxt", container).onclick = () => container.classList.toggle("showtxt");
@@ -2717,13 +2754,22 @@ function openChat(container, charKey, m, opts = {}) {
     const recent = hist.slice(-12).map(x => (x.who === "ai" ? ch.name : S.name) + ": " + x.text.replace(STUCK, "(stuck)")).join("\n");
     const kick = hist.length ? `(The line was cut for a second. The conversation so far:\n${recent}\nContinue naturally from there, very briefly.)`
       : m.scene ? `(${S.name} is here in front of you. Start the scene with your first line, like a real ${m.scene.role}.)`
+      : m.call === "incoming" && m.reason ? `(YOU are calling ${S.name} because you remembered: "${m.reason.what}" (${m.reason.date}). They just picked up. Say hi and ask how it went, e.g. "${m.reason.ask}", with real interest.)`
       : m.call === "incoming" ? `(YOU are calling ${S.name} and they just picked up. Start like a real phone call, say why you call, then one easy question.)`
       : m.call === "outgoing" ? `(${S.name} is calling you and you just picked up. Answer like a real friend, with your mood of the moment.)`
       : `(Start the conversation like a real friend, with your mood of the moment. If you remember something about ${S.name}, ask about it. Then one easy question.)`;
     const isOv = mode === "overlay";
     const ok = await LiveTalk.start(charKey, prompt, kick, {
       onUserPartial: t => { csub("🙋 " + t); if (isOv) $("#ltext", container).textContent = t; },
-      onUser: t => { hist.push({ who: "me", text: t }); conv.msgs.push({ who: "me", text: t }); add("me", t); addSpoken(Math.max(2, Math.round(norm(t).length * 0.5))); save(); },
+      onUser: t => {
+        hist.push({ who: "me", text: t }); const cm = { who: "me", text: t }; conv.msgs.push(cm); const el = add("me", t); addSpoken(Math.max(2, Math.round(norm(t).length * 0.5))); save();
+        liveFix(t).then(f => {
+          if (!f || my !== runId) return;
+          note(el, "better", `✨ Plus naturel : <b>${esc(f.better)}</b> <small>(ajouté à tes révisions)</small> `, f.better); Memory.addPhrase(f.better, f.fr); cm.fix = "Plus naturel : " + f.better; save();
+          const cf = $("#cfix", container); if (cf) cf.textContent = "✨ " + f.better;
+          if (isOv) $("#lfix", container).textContent = "✨ " + f.better;
+        });
+      },
       onAi: (t, fin) => {
         csub(t); if (isOv) $("#ltext", container).textContent = t;
         if (fin) { hist.push({ who: "ai", text: t }); conv.msgs.push({ who: "ai", text: t }); add("ai", t, {}); save(); }
@@ -2816,7 +2862,7 @@ function viewTalk() {
     $(".pickers", stage).hidden = true; openChat($("#room"), k, m);
   };
   $("#callb").onclick = () => { const k = $("#pc .on").dataset.k; $(".pickers", stage).hidden = true; startCall($("#room"), k, false); };
-  if (pendingCall) { const pc = pendingCall; pendingCall = null; $(".pickers", stage).hidden = true; if (pc.first) openChat($("#room"), pc.who, FREE_TOPIC, { first: pc.first }); else startCall($("#room"), pc.who, pc.incoming); }
+  if (pendingCall) { const pc = pendingCall; pendingCall = null; $(".pickers", stage).hidden = true; if (pc.first) openChat($("#room"), pc.who, FREE_TOPIC, { first: pc.first }); else startCall($("#room"), pc.who, pc.incoming, pc.ev); }
 }
 
 // ---------- Défi du jour ----------
