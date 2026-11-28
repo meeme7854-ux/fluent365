@@ -407,6 +407,16 @@ p.ok { color: var(--good, #1a8a4a); font-weight: 700; } p.bad { color: var(--bad
 .inmsg { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; margin: 0 0 12px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid #22b35e; border-radius: var(--r); padding: 10px 12px; font: inherit; color: var(--ink); cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
 .inbody { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .inbody small { color: var(--muted); }
+button.entry { font: inherit; text-align: left; cursor: pointer; }
+.blist { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 14px; }
+.bitem { display: flex; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; }
+.bitem span { display: flex; flex-direction: column; }
+.bitem small { color: var(--muted, #888); }
+.podcast { display: flex; flex-direction: column; gap: 6px; max-height: 58vh; overflow-y: auto; margin: 8px 0 12px; }
+.pline { margin: 0; padding: 8px 12px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); transition: background .2s; }
+.pline.on { background: var(--accent-soft); border-color: var(--accent); }
+.podcast.blur .pline { color: transparent; text-shadow: 0 0 9px rgba(127,127,127,.7); }
+.chant .pline { font-size: 1.15rem; text-align: center; }
 </style>
 <div id="app"></div>
 <script>
@@ -1308,7 +1318,7 @@ function completeStep(m, i) {
 }
 
 // ---------- Routage ----------
-const VIEWS = { accueil: viewAccueil, parcours: viewParcours, programme: viewProgramme, defi: viewDaily, revisions: viewReview, parler: viewTalk, tableau: viewDash, calendrier: viewCalendar, vocabulaire: viewVocab, reglages: viewSettings };
+const VIEWS = { accueil: viewAccueil, parcours: viewParcours, programme: viewProgramme, defi: viewDaily, revisions: viewReview, parler: viewTalk, tableau: viewDash, calendrier: viewCalendar, vocabulaire: viewVocab, reglages: viewSettings, box: viewBox };
 let runId = 0;
 function route() {
   try { registerCustom(); } catch (e) { }
@@ -1322,6 +1332,7 @@ function route() {
   if (v === "accueil") {
     try { Alive.showCard(); } catch (e) { }
     try { maybeIncomingCall(); } catch (e) { }
+    try { if (!Tutor.full(Tutor.pack())) setTimeout(() => Tutor.ensure().then(p => { if (Tutor.full(p) && location.hash.replace("#", "") in { "": 1, accueil: 1 }) { const e = document.querySelector('a.entry[href="#box"] small'); if (e) e.textContent = p.theme_fr; } }), 4000); } catch (e) { }
     try {
       const used = Object.keys(S.days || {}).length;
       if (used >= 3 && (!S.lastBackup || daysBetween(S.lastBackup, today()) >= 7)) {
@@ -1405,6 +1416,7 @@ function viewAccueil() {
     ["defi", "⚡", "Défi du jour", totalSteps() < 2 ? "🔒 après 2 étapes" : `${chalN}/4 · 15 min`, chalN < 4 && totalSteps() >= 2 ? "hot" : ""],
     ["revisions", "🔁", "Révisions", due ? `${due} à revoir` : "à jour ✓", due ? "hot" : ""],
     ["parler", "💬", "Parler", "Emma, Jake, Mrs. Patel", ""],
+    ...(Cap.ai ? [(() => { const bp = Tutor.pack(); return ["box", "⭐", "My English Box", Tutor.full(bp) ? bp.theme_fr : "le programme du jour de tes amis", Tutor.full(bp) && !bp.seen ? "hot" : ""]; })()] : []),
     ["tableau", "📊", "Tableau de bord", `${memoIds().length} mots mémorisés`, ""],
     ["calendrier", "📅", "Calendrier", cal.status[0], ""],
     ["vocabulaire", "📚", "Vocabulaire", `${seenIds().length} mots et blocs`, ""],
@@ -1639,8 +1651,8 @@ function stepChunks(m, stage, finish) {
 }
 
 // ---------- Shadowing (réutilisable) ----------
-function runShadow(stage, sentences, passes, onEnd) {
-  let p = 0, i = 0, scores = [];
+function runShadow(stage, sentences, passes, onEnd, sayFn) {
+  let p = 0, i = 0, scores = []; const say = sayFn || ((t, r) => Voice.say(t, { rate: r }));
   const draw = () => {
     const sp = passes[p], s = sentences[i];
     stage.innerHTML = `<div class="passes">${passes.map((x, k) => `<span class="pass ${k < p ? "done" : k === p ? "cur" : ""}">${k < p ? "✓ " : ""}${x.label}</span>`).join("")}</div>
@@ -1649,13 +1661,13 @@ function runShadow(stage, sentences, passes, onEnd) {
         <div class="row center"><button class="btn primary" id="lis">🔊 Écouter (${sp.label.toLowerCase()})</button><button class="btn soft" id="lis2">🐢 Mot à mot</button></div>
         <div id="rep"></div></div>
       <div class="stepfoot"><span class="muted">Écoute, puis répète tout de suite en copiant le rythme.</span><button class="btn primary" id="nx" disabled>Suivant →</button></div>`;
-    $("#lis").onclick = () => Voice.say(s, { rate: sp.rate });
+    $("#lis").onclick = () => say(s, sp.rate);
     $("#lis2").onclick = async () => { for (const w of norm(s)) { if (!(await Voice.say(w, { rate: 0.8 }))) break; await sleep(150); } };
     $("#rep").appendChild(repeatBlock(s, pct => { if (pct != null) scores.push(pct); $("#nx").disabled = false; }));
     $("#nx").onclick = () => {
       i++; if (i >= sentences.length) { i = 0; p++; }
       if (p >= passes.length) { const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null; onEnd(avg); return; }
-      draw(); Voice.say(sentences[i], { rate: passes[p].rate });
+      draw(); say(sentences[i], passes[p].rate);
     };
   };
   draw();
@@ -1928,7 +1940,7 @@ const Memory = {
     en = String(en || "").trim(); if (!en) return null;
     if (!S.custom) S.custom = {};
     const id = "x:" + norm(en).join("_").slice(0, 60);
-    if (!S.custom[id]) { S.custom[id] = { en, fr: fr || "Phrase de ta conversation" }; registerCustom(); learn([id]); }
+    if (!S.custom[id]) { S.custom[id] = { en, fr: fr || "Phrase de ta conversation" }; registerCustom(); learn([id]); try { Tutor.addTalk(en, fr); } catch (e) { } }
     return id;
   }
 };
@@ -2365,7 +2377,7 @@ ABOUT ${S.name}: a French speaker learning English by total immersion, like a ch
 ${Friend.levelRules(lvl)}
 HOW TO SOUND HUMAN: natural spoken English with little reactions ("Oh wow!", "Haha!", "No way!", "Aw…", "Really?"), light hesitations ("Hmm…", "Well…", "you know"), expressive punctuation (! ? …), laughs when funny, emotions that fit (happy, tired, excited, sad). Share your own opinions and stories, sometimes disagree, joke. Call them by their name sometimes. Never sound like a robot or a textbook. Never use lists or emojis.
 ${Deep.rules}
-${Coach.rules(ctx, lvl)}
+${Coach.rules(ctx, lvl)}${Tutor.block()}
 
 ${S.name}'s messages come from speech recognition, so a mispronounced word can appear as a wrong similar-sounding word ("sheep" for "ship"). Answer what they MEANT.
 Return only JSON with these fields:
@@ -2758,6 +2770,7 @@ function openChat(container, charKey, m, opts = {}) {
     const prompt = await aiTurn(charKey, m, hist, null, { promptOnly: true });
     const recent = hist.slice(-12).map(x => (x.who === "ai" ? ch.name : S.name) + ": " + x.text.replace(STUCK, "(stuck)")).join("\n");
     const kick = hist.length ? `(The line was cut for a second. The conversation so far:\n${recent}\nContinue naturally from there, very briefly.)`
+      : m.game ? `(Say hi to ${S.name} in one short sentence, then explain today's game very simply and start it.)`
       : m.scene ? `(${S.name} is here in front of you. Start the scene with your first line, like a real ${m.scene.role}.)`
       : m.call === "incoming" && m.reason ? `(YOU are calling ${S.name} because you remembered: "${m.reason.what}" (${m.reason.date}). They just picked up. Say hi and ask how it went, e.g. "${m.reason.ask}", with real interest.)`
       : m.call === "incoming" ? `(YOU are calling ${S.name} and they just picked up. Start like a real phone call, say why you call, then one easy question.)`
@@ -2868,7 +2881,175 @@ function viewTalk() {
     $(".pickers", stage).hidden = true; openChat($("#room"), k, m);
   };
   $("#callb").onclick = () => { const k = $("#pc .on").dataset.k; $(".pickers", stage).hidden = true; startCall($("#room"), k, false); };
-  if (pendingCall) { const pc = pendingCall; pendingCall = null; $(".pickers", stage).hidden = true; if (pc.first) openChat($("#room"), pc.who, FREE_TOPIC, { first: pc.first }); else startCall($("#room"), pc.who, pc.incoming, pc.ev); }
+  if (pendingCall) { const pc = pendingCall; pendingCall = null; $(".pickers", stage).hidden = true; if (pc.game) openChat($("#room"), pc.who, Object.assign({}, FREE_TOPIC, { id: "game", game: pc.game }), { call: true }); else if (pc.first) openChat($("#room"), pc.who, FREE_TOPIC, { first: pc.first }); else startCall($("#room"), pc.who, pc.incoming, pc.ev); }
+}
+
+
+// ---------- Coach invisible : le programme du jour décidé par tes amis + « My English Box » ----------
+// Méthodes prouvées : blocs tout faits (chunks), shadowing, révisions espacées, input compréhensible,
+// production poussée, 4-3-2 (Nation), jazz chants (rythme), répétition de tâches.
+const Tutor = {
+  get() { S.coach = S.coach || { days: {}, themes: [] }; return S.coach; },
+  pack(d) { return this.get().days[d || today()] || null; },
+  full(p) { return !!(p && p.theme); },
+  friend() { const c = Memory.get().convs.filter(x => CHARACTERS[x.who] && x.msgs.length > 1).slice(-1)[0]; return c ? c.who : "emma"; },
+  busy: null,
+  ensure() {
+    if (this.full(this.pack()) || !Cap.ai) return Promise.resolve(this.pack());
+    if (!this.busy) this.busy = this.make().catch(() => null).finally(() => { this.busy = null; });
+    return this.busy;
+  },
+  async make() {
+    const C = this.get(), M = Memory.get(), D = Deep.M(), who = this.friend(), cal = calendar();
+    const themes = C.themes.slice(-25);
+    const doneMods = MODULES.filter(m => doneOf(m) >= STEP_COUNT).map(m => m.title);
+    const r = await Cap.ai.json(`You are the private learning brain behind ${S.name}'s English-speaking friends (Emma, Jake, Mrs. Patel). ${S.name} is a French speaker who wants to SPEAK English fluently, fast (goal: about 3 months; today is day ${cal.dayN}). They understand more than they can say: SPEAKING is very hard for them, so everything must use VERY BASIC everyday words and short sentences (max 8-10 words).
+Use proven methods: prefabricated chunks (formulaic language), shadowing, spaced retrieval, comprehensible input just above their level, pushed output, 4/3/2 fluency practice, jazz chants for rhythm, task repetition.
+What you know about ${S.name}:
+${D.portrait || "(no portrait yet)"}
+Facts: ${M.facts.slice(-15).map(f => f.t).join("; ") || "-"}
+Recurring mistakes: ${M.mistakes.slice(0, 6).map(x => `"${x.said}" -> "${x.correct}"`).join("; ") || "-"}
+Things they wanted to say but could not: ${(D.targets || []).filter(x => !x.ok).slice(-6).map(x => x.en).join("; ") || "-"}
+Speaking level: ${Friend.level()} of 5. Lessons finished: ${doneMods.join(", ") || "none yet"}.
+Themes of the last days (DO NOT repeat them; vary a lot): ${themes.join(", ") || "none yet"}.
+Choose TODAY'S theme yourself, the one that will help them SPEAK the most right now. Be varied and interesting: daily life, telling the time, days and months, numbers and prices, family, food, work, feelings, the body, directions, shopping, phone calls, small talk, weather, hobbies, plans, the weekend, travel, money, home, music, football… Sometimes revisit an old theme deeper. Start from the most basic things when their level is low.
+Return only JSON:
+- "theme": short English title. "theme_fr": French title. "why_fr": one short warm sentence in French, from their friend, saying why this theme today ("Tu m'as dit que tu prends le bus tous les jours, alors…").
+- "chunks": exactly 3 very useful ready-made phrases for their real life on this theme, [{"en": "...", "fr": "..."}].
+- "words": exactly 6 basic words or tiny expressions, [{"en": "...", "fr": "..."}].
+- "shadow": exactly 5 short natural spoken sentences (max 8 words) using the chunks and words.
+- "podcast": {"title": "...", "lines": [{"who": "emma" or "jake", "text": "..."}]}: a fun 10 to 14 line chat between Emma and Jake about the theme, very simple English, reusing the chunks and words, a bit of humour, mentioning ${S.name} once kindly.
+- "chant": {"title": "...", "lines": [...]}: a jazz chant of 6 to 8 short rhythmic, rhyming lines using the chunks.
+- "game": {"title_fr": "short French title", "rules": "instructions (English) for the friend to lead a short speaking game in a call on this theme, e.g. a 4/3/2 story, a quiz, a role-play"}.
+- "talk_goals": exactly 2 short English instructions for the friends: what to make ${S.name} say in conversation today.`, { modelTier: "quick", cache: false, think: true });
+    if (!r || !r.theme) return null;
+    const arr = (x, n) => (Array.isArray(x) ? x : []).slice(0, n);
+    const pair = x => x && x.en ? { en: String(x.en).slice(0, 120), fr: String(x.fr || "").slice(0, 120) } : null;
+    const old = this.pack() || {};
+    const p = {
+      d: today(), who, theme: String(r.theme).slice(0, 60), theme_fr: String(r.theme_fr || r.theme).slice(0, 60), why_fr: String(r.why_fr || "").slice(0, 240),
+      chunks: arr(r.chunks, 3).map(pair).filter(Boolean), words: arr(r.words, 8).map(pair).filter(Boolean),
+      shadow: arr(r.shadow, 6).map(s => String(s).slice(0, 120)).filter(Boolean),
+      podcast: { title: String((r.podcast || {}).title || r.theme).slice(0, 80), lines: arr((r.podcast || {}).lines, 16).filter(l => l && l.text).map(l => ({ who: CHARACTERS[l.who] ? l.who : "emma", text: String(l.text).slice(0, 200) })) },
+      chant: { title: String((r.chant || {}).title || r.theme).slice(0, 80), lines: arr((r.chant || {}).lines, 10).map(s => String(s).slice(0, 100)).filter(Boolean) },
+      game: r.game && r.game.rules ? { fr: String(r.game.title_fr || "Jeu du jour").slice(0, 60), rules: String(r.game.rules).slice(0, 500) } : null,
+      goals: arr(r.talk_goals, 3).map(s => String(s).slice(0, 160)), talk: old.talk || [], seen: false
+    };
+    C.days[p.d] = p; C.themes.push(p.theme); if (C.themes.length > 60) C.themes.splice(0, C.themes.length - 60);
+    const ks = Object.keys(C.days).sort(); if (ks.length > 120) ks.slice(0, ks.length - 120).forEach(k => delete C.days[k]);
+    this.silent = true; try { [...p.chunks, ...p.words].forEach(x => Memory.addPhrase(x.en, x.fr)); } finally { this.silent = false; }
+    save(); return p;
+  },
+  // Ce que l'ami t'apprend en discussion s'ajoute aussi à la boîte du jour
+  addTalk(en, fr) {
+    if (this.silent) return;
+    const C = this.get(), d = today(); const p = C.days[d] || (C.days[d] = { d, talk: [] });
+    p.talk = p.talk || []; if (!p.talk.some(x => x.en.toLowerCase() === String(en).toLowerCase())) p.talk.push({ en: String(en).slice(0, 140), fr: String(fr || "").slice(0, 140) });
+  },
+  reviewEn(n = 6) { return dueIds().filter(id => /^x:/.test(id)).slice(0, n).map(id => ITEM[id] && ITEM[id].en).filter(Boolean); },
+  block() {
+    const p = this.pack(), rv = this.reviewEn(), L = [];
+    if (this.full(p)) {
+      L.push(`TODAY, as their friend-coach, you chose the theme "${p.theme}". Bring it in naturally when it fits (follow ${S.name}'s lead first, never force it, change topic like real friends do).`);
+      L.push(`Useful phrases for today: create real chances for ${S.name} to SAY them: ${p.chunks.map(x => `"${x.en}"`).join(", ")}.`);
+      if (p.goals.length) L.push(`Speaking goals today: ${p.goals.join(" ")}`);
+      L.push(`Shadowing: at most once per conversation, when the mood is good, say "Say it with me!" and one short sentence (e.g. "${p.shadow[0] || p.chunks[0].en}"), let them repeat it with you, react warmly and continue.`);
+      if (p.game) L.push(`You can propose this little game once if the moment is right: ${p.game.rules}`);
+      L.push(`You put a tiny podcast (Emma and Jake about "${p.theme}") and a chant in their "English Box" today: you may mention it once, naturally.`);
+    }
+    if (rv.length) L.push(`REVIEW TIME (spaced repetition): phrases ${S.name} learned before and should say again today. Ask questions or create situations where THEY must say them (never translate, never quiz like a teacher): ${rv.map(x => `"${x}"`).join(", ")}.`);
+    return L.length ? "\n" + L.join("\n") : "";
+  }
+};
+// Voix pour la boîte : voix du téléphone si prête, sinon voix Google, sinon navigateur
+function boxSay(text, who, rate = 1) {
+  if (KokoroLocal.ready() || !(STANDALONE && Gemini.key) || (S && S.voice === "browser")) return Voice.say(text, { who, rate });
+  return sayAI(text, who, "happy", rate < 0.9);
+}
+function viewBox() {
+  const main = $("#main");
+  main.innerHTML = `<h1 class="vt">⭐ My English Box</h1><div id="stage" class="stage"></div>`;
+  const stage = $("#stage");
+  if (!Cap.ai) { stage.innerHTML = geminiSetupHtml(); bindGeminiSetup(stage, () => route()); return; }
+  const my = runId;
+  const show = d => {
+    const p = Tutor.pack(d);
+    if (!Tutor.full(p) && d === today()) {
+      const w = CHARACTERS[Tutor.friend()];
+      stage.innerHTML = `<div class="card center">${Avatar.html(Tutor.friend(), 84, false)}<p>${w.name} prépare ta boîte du jour…</p><p class="muted small">Le thème, tes phrases, un mini-podcast et une comptine, choisis pour toi.</p></div>`;
+      Tutor.ensure().then(q => { if (my !== runId) return; if (Tutor.full(q)) show(d); else stage.innerHTML = `<div class="card center"><p>Ta boîte n'a pas pu être préparée (connexion ou limite Google). Réessaie dans un moment.</p><button class="btn primary" id="rt">Réessayer</button></div>${p && p.talk && p.talk.length ? "" : ""}`, $("#rt") && ($("#rt").onclick = () => show(d)); });
+      return;
+    }
+    if (d === today() && p) { p.seen = true; save(); }
+    const due = dueIds().length, w = CHARACTERS[p.who] || CHARACTERS.emma, isToday = d === today();
+    const items = [
+      ["words", "📝", "Mots et phrases", `${(p.chunks || []).length + (p.words || []).length} à apprendre`],
+      ["shadow", "🗣️", "Shadowing", `${(p.shadow || []).length} phrases, 3 vitesses`],
+      ["podcast", "🎧", "Mini-podcast", "Emma et Jake"],
+      ["chant", "🎵", "Comptine", "à dire en rythme"],
+      ...(p.game ? [["game", "🎮", p.game.fr, `en appel avec ${w.name}`]] : []),
+      ["talk", "💬", "De tes discussions", `${(p.talk || []).length} phrases`],
+      ...(isToday ? [["rev", "🔁", "Révisions", due ? `${due} à revoir` : "à jour ✓"]] : []),
+      ["past", "📅", "Jours précédents", `${Object.keys(Tutor.get().days).length - 1} jour(s)`]
+    ];
+    stage.innerHTML = `${isToday ? "" : `<button class="btn ghost" id="bt" type="button">← Aujourd'hui</button>`}
+      <section class="guide card">${Avatar.html(p.who || "emma", 56, false)}<div class="guidebody"><p class="eyebrow">${isToday ? "Aujourd'hui" : d} · préparé par ${w.name}</p><p><b>${esc(p.theme_fr || "")}</b>${p.theme ? ` <small class="muted">(${esc(p.theme)})</small>` : ""}</p>${p.why_fr ? `<p class="small">${esc(p.why_fr)}</p>` : ""}</div></section>
+      <nav class="entries">${items.map(([k, ic, t, s]) => `<button class="entry" data-k="${k}" type="button"><span class="eic" aria-hidden="true">${ic}</span><b>${esc(t)}</b><small>${esc(s)}</small></button>`).join("")}</nav>`;
+    const bt = $("#bt"); if (bt) bt.onclick = () => show(today());
+    $$("[data-k]", stage).forEach(b => b.onclick = () => open(p, b.dataset.k, d));
+  };
+  const sub = (title, back) => { stage.innerHTML = `<button class="btn ghost" id="bk" type="button">← Ma boîte</button><h2>${title}</h2><div id="sub" class="stage"></div>`; $("#bk").onclick = () => { runId++; Voice.stop(); back(); }; return $("#sub"); };
+  const list = (arr, who) => `<div class="blist">${arr.map(x => `<div class="bitem"><button class="spk" type="button" data-say="${esc(x.en)}" aria-label="Écouter">🔊</button><span><b>${esc(x.en)}</b>${x.fr ? `<small>${esc(x.fr)}</small>` : ""}</span></div>`).join("")}</div>`;
+  const bindList = (root, who) => $$(".spk", root).forEach(b => b.onclick = () => boxSay(b.dataset.say, who, 0.9));
+  const idsOf = arr => arr.map(x => "x:" + norm(x.en).join("_").slice(0, 60)).filter(id => ITEM[id]);
+  const open = (p, k, d) => {
+    runId++; const back = () => show(d), who = p.who || "emma";
+    if (k === "past") {
+      const s = sub("📅 Jours précédents", back), days = Object.keys(Tutor.get().days).sort().reverse().filter(x => x !== today()).slice(0, 12);
+      s.innerHTML = days.length ? `<nav class="entries">${days.map(x => { const q = Tutor.pack(x); return `<button class="entry" data-d="${x}" type="button"><span class="eic">📦</span><b>${esc(q.theme_fr || "Discussions")}</b><small>${x}</small></button>`; }).join("")}</nav>` : `<p class="muted">Pas encore d'autres jours. Ta boîte se remplit jour après jour.</p>`;
+      $$("[data-d]", s).forEach(b => b.onclick = () => show(b.dataset.d)); return;
+    }
+    if (k === "words") {
+      const all = [...(p.chunks || []), ...(p.words || [])], s = sub("📝 Mots et phrases", back);
+      s.innerHTML = list(all, who) + `<button class="btn primary" id="tr" type="button">Je m'entraîne</button>`; bindList(s, who);
+      $("#tr").onclick = () => { const ids = idsOf(all); if (ids.length) runReview(s, ids, (g, n) => { s.innerHTML = `<div class="card center"><h2>${g}/${n}</h2><p>Bravo ! Ces phrases reviendront dans tes révisions au bon moment.</p></div>`; renderShellBadge && renderShellBadge(); }); };
+      return;
+    }
+    if (k === "talk") {
+      const s = sub("💬 De tes discussions", back);
+      s.innerHTML = (p.talk || []).length ? list(p.talk, who) : `<p class="muted">Les phrases « plus naturelles » et les mots que ton ami te donne en discussion arrivent ici.</p>`; bindList(s, who); return;
+    }
+    if (k === "shadow") { const s = sub("🗣️ Shadowing", back); runShadow(s, p.shadow, SPEEDS, avg => { s.innerHTML = `<div class="card center"><h2>Bravo !</h2>${avg != null ? `<p>Score moyen : <b>${avg}%</b></p>` : ""}</div>`; }, (t, r) => boxSay(t, who, r)); return; }
+    if (k === "rev") { go("revisions"); return; }
+    if (k === "game") { pendingCall = { who, game: p.game }; go("parler"); return; }
+    if (k === "podcast") {
+      const s = sub("🎧 " + esc(p.podcast.title), back), L = p.podcast.lines, mine = runId;
+      s.innerHTML = `<div class="podcast">${L.map((l, i) => `<p class="pline" data-i="${i}"><b>${CHARACTERS[l.who].emoji} ${CHARACTERS[l.who].name}</b> ${esc(l.text)}</p>`).join("")}</div><div class="row"><button class="btn primary" id="pp" type="button">▶️ Écouter</button><button class="btn soft" id="ph" type="button">🙈 Cacher le texte</button></div>`;
+      const pod = $(".podcast", s);
+      $("#ph").onclick = () => { pod.classList.toggle("blur"); $("#ph").textContent = pod.classList.contains("blur") ? "👀 Montrer le texte" : "🙈 Cacher le texte"; };
+      $("#pp").onclick = async () => {
+        for (let i = 0; i < L.length && mine === runId; i++) {
+          $$(".pline", s).forEach(x => x.classList.toggle("on", +x.dataset.i === i)); const el = $(`.pline[data-i="${i}"]`, s); el && el.scrollIntoView({ block: "nearest" });
+          if ((await boxSay(L[i].text, L[i].who, 0.95)) === false) break; await sleep(250);
+        }
+      };
+      return;
+    }
+    if (k === "chant") {
+      const s = sub("🎵 " + esc(p.chant.title), back), L = p.chant.lines, mine = runId;
+      s.innerHTML = `<div class="podcast chant">${L.map((l, i) => `<p class="pline" data-i="${i}">${esc(l)}</p>`).join("")}</div><div class="row"><button class="btn primary" id="cl" type="button">▶️ Écouter</button><button class="btn soft" id="cy" type="button">🎙️ À toi (répète après)</button></div><p class="muted small">Tape dans tes mains sur le rythme. Écoute une fois, puis répète chaque ligne juste après.</p>`;
+      const run = async you => {
+        for (let round = 0; round < (you ? 2 : 1); round++) for (let i = 0; i < L.length && mine === runId; i++) {
+          $$(".pline", s).forEach(x => x.classList.toggle("on", +x.dataset.i === i));
+          if ((await boxSay(L[i], who, 0.95)) === false) return;
+          await sleep(you ? 600 + norm(L[i]).length * 420 : 200);
+        }
+        $$(".pline", s).forEach(x => x.classList.remove("on"));
+      };
+      $("#cl").onclick = () => run(false); $("#cy").onclick = () => run(true);
+    }
+  };
+  show(today());
 }
 
 // ---------- Défi du jour ----------
