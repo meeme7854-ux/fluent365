@@ -1059,30 +1059,17 @@ const Player = {
 
 // ---------- Voix Kokoro dans le téléphone (version site, https) ----------
 // Gratuite et illimitée : le modèle (~90 Mo) est téléchargé une fois puis gardé par le navigateur.
-const KGuard = {
-  K: "fluent365.kguard",
-  get() { try { return JSON.parse(localStorage.getItem(this.K) || "{}"); } catch (e) { return {}; } },
-  set(v) { try { localStorage.setItem(this.K, JSON.stringify(v)); } catch (e) { } },
-  off() { return !!this.get().off; },
-  alive(a) { const g = this.get(); g.alive = a ? Date.now() : 0; this.set(g); },
-  // au démarrage : un « alive » resté allumé = la page a planté pendant que Kokoro tournait
-  check() { const g = this.get(); if (g.alive && !g.off) { g.n = (g.n || 0) + 1; if (g.n >= 1) g.off = today(); } g.alive = 0; this.set(g); },
-  enable() { this.set({}); }
-};
-addEventListener("pagehide", () => KGuard.alive(0));
-document.addEventListener("visibilitychange", () => { if (document.hidden) KGuard.alive(0); else if (KokoroLocal.w) KGuard.alive(1); });
 const KokoroLocal = {
   w: null, state: "off", pct: 0, files: {}, n: 0, wait: {}, cache: {}, speed: null,
   on() { return STANDALONE && typeof Worker !== "undefined" && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !(S && S.voice === "browser"); },
   start() {
-    if (this.w || !this.on() || KGuard.off()) return;
-    KGuard.alive(1);
+    if (this.w || !this.on()) return;
     try { this.w = new Worker("vendor/kokoro-worker.js", { type: "module" }); } catch (e) { this.state = "error"; return; }
     this.state = "loading";
     this.w.onmessage = e => {
       const m = e.data || {};
       if (m.type === "progress") { this.files[m.file] = [m.loaded, m.total]; const v = Object.values(this.files); this.pct = Math.round(100 * v.reduce((a, x) => a + x[0], 0) / Math.max(1, v.reduce((a, x) => a + x[1], 0))); this.tick(); }
-      else if (m.type === "ready") { this.state = "ready"; this.pct = 100; this.tick(); }
+      else if (m.type === "ready") { this.state = "ready"; this.pct = 100; this.tick(); this.url("Hi.", guideId(), 1); setTimeout(() => { try { Tutor.prefetch(); } catch (e) { } }, 1500); }
       else if (m.type === "error") { this.state = "error"; this.err = m.error; this.tick(); this.retry(); }
       else if (m.type === "audio") {
         const f = this.wait[m.id]; delete this.wait[m.id]; if (!f) return;
@@ -1099,12 +1086,11 @@ const KokoroLocal = {
   label() {
     return this.state === "ready" ? "Voix du téléphone : prête ✓ (illimitée)" + (this.speed ? ` · ${this.speed < 1 ? "rapide" : "un peu lente"}` : "")
       : this.state === "loading" ? `Voix du téléphone : téléchargement ${this.pct} % (une seule fois, ~90 Mo)`
-      : this.state === "error" ? "Voix du téléphone : pas disponible pour l'instant (nouvel essai bientôt)"
-      : KGuard.off() ? "Voix du téléphone : mise en pause (elle faisait planter la page sur ce téléphone)" : "Voix du téléphone : pas encore chargée";
+      : this.state === "error" ? "Voix du téléphone : pas disponible pour l'instant (nouvel essai bientôt)" : "Voix du téléphone : pas encore chargée";
   },
   ready() { return this.state === "ready" && this.on(); },
   kv(who) { const p = personOf(who) || {}; return p.kv || (p.female ? (p.gb ? "bf_emma" : "af_heart") : (p.gb ? "bm_george" : "am_michael")); },
-  ids: {}, want: {},
+  ids: {},
   disk(k) { return "https://kokoro.local/v1/" + encodeURIComponent(k); },
   async fromDisk(k) { try { if (!self.caches) return null; const c = await caches.open("fluent365-kokoro"); const r = await c.match(this.disk(k)); return r ? URL.createObjectURL(await r.blob()) : null; } catch (e) { return null; } },
   async toDisk(k, blob) { try { if (!self.caches || !blob) return; const c = await caches.open("fluent365-kokoro"); await c.put(this.disk(k), new Response(blob, { headers: { "Content-Type": blob.type || "audio/wav" } })); } catch (e) { } },
@@ -1115,11 +1101,11 @@ const KokoroLocal = {
     if (!this.cache[k]) {
       this.cache[k] = this.fromDisk(k).then(u => u || new Promise(res => {
         const id = ++this.n; this.ids[k] = id;
-        this.wait[id] = b => { delete this.ids[k]; if (b) this.toDisk(k, b); if (!urgent && !this.want[k]) { res(null); return; } delete this.want[k]; res(b ? URL.createObjectURL(b) : null); };
+        this.wait[id] = b => { delete this.ids[k]; if (b) this.toDisk(k, b); res(b ? URL.createObjectURL(b) : null); };
         setTimeout(() => { if (this.wait[id]) { delete this.wait[id]; delete this.ids[k]; res(null); } }, urgent ? 45000 : 300000);
         this.w.postMessage({ type: "say", id, text, voice: this.kv(who), speed, urgent });
       })).then(u => { if (!u) delete this.cache[k]; return u; });
-    } else if (urgent && this.ids[k]) { this.want[k] = 1; this.w.postMessage({ type: "bump", id: this.ids[k] }); }
+    } else if (urgent && this.ids[k]) this.w.postMessage({ type: "bump", id: this.ids[k] });
     return this.cache[k];
   },
   // Découpe identique à speak(), pour préparer exactement les mêmes morceaux
@@ -1129,9 +1115,7 @@ const KokoroLocal = {
     return merged;
   },
   prefetch(texts, who, rate = 1) {
-    return;
-    if (Object.keys(this.ids).length >= 6) return;
-    texts = texts.filter(Boolean).slice(0, 6);
+    if (!this.ready()) return;
     const speed = Math.min(1.3, Math.max(0.7, rate || 1));
     texts.filter(Boolean).forEach(t => this.parts(fill(t)).forEach(x => this.url(x, who, speed, false)));
   },
@@ -1553,7 +1537,7 @@ function repeatBlock(target, onDone, opts = {}) {
   const box = document.createElement("div"); box.className = "repeat needs-mic-refresh";
   const draw = () => {
     box.innerHTML = Cap.dict
-      ? `<button class="btn mic" type="button">🎙️ ${opts.label || "Répéter"}</button><div class="heard" aria-live="polite"></div><button class="linkbtn selfok" type="button" hidden>Je l'ai dit à voix haute, continuer sans vérifier</button>`
+      ? `<button class="btn mic" type="button">🎙️ ${opts.label || "Répéter"}</button><div class="heard" aria-live="polite"></div>`
       : `<p class="muted small">🎤 Touche le champ, puis le micro de ton clavier, et dis la phrase.</p>
          <div class="kbd"><input class="kin" type="text" placeholder="Parle avec le micro du clavier…" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn primary kok" type="button">Vérifier</button></div>
          <div class="heard" aria-live="polite"></div><button class="linkbtn selfok" type="button">Je l'ai dit à voix haute, continuer sans vérifier</button>`;
@@ -1567,7 +1551,7 @@ function repeatBlock(target, onDone, opts = {}) {
       heard.textContent = "";
       Mic.listen(opts.maxMs || est, t => { heard.textContent = t; }).then(said => {
         mb.classList.remove("live"); mb.textContent = "🎙️ " + (opts.label || "Répéter");
-        if (!said) { heard.textContent = "Je n'ai rien entendu. Réessaie, un peu plus fort."; const so2 = $(".selfok", box); if (so2) so2.hidden = false; return; }
+        if (!said) { heard.textContent = "Je n'ai rien entendu. Réessaie, un peu plus fort."; return; }
         const r = scoreHtml(target, said); heard.innerHTML = r.html; onDone(r.pct, said);
       }).catch(e => {
         mb.classList.remove("live"); mb.textContent = "🎙️ " + (opts.label || "Répéter");
@@ -1774,7 +1758,7 @@ function stepTalk(m, stage, finish) {
   let listened = false;
   $("#play").onclick = async () => {
     for (let i = 0; i < m.dialogue.length && my === runId; i++) {
-      const el = $$(".msg", stage)[i]; if (!el || !$("#play", stage)) return; el.classList.add("play");
+      const el = $$(".msg", stage)[i]; el.classList.add("play");
       el.scrollIntoView({ block: "nearest", behavior: "smooth" });
       const ok = await Voice.say(m.dialogue[i][1], { who: vOf(m.dialogue[i][0]), emo: emoOf(i) }); el.classList.remove("play"); if (!ok) return; await sleep(350);
     }
@@ -1826,13 +1810,11 @@ function stepSong(m, stage, finish) {
   upd();
   const hl = (i, cls) => lines.forEach((l, k) => { l.classList.toggle("on", k === i); l.classList.toggle("you", k === i && cls === "you"); });
   $("#sing").onclick = async () => {
-    Voice.stop(); beat.stop(); await sleep(80);
     beat.start();
     for (let i = 0; i < lines.length && my === runId; i++) { hl(i); if (!(await Voice.say(m.song.lines[i], { rate: 0.95 }))) { beat.stop(); hl(-1); return; } await sleep(250); }
     beat.stop(); hl(-1); listened = true; upd();
   };
   $("#rec").onclick = async () => {
-    Voice.stop(); beat.stop(); await sleep(80);
     beat.start();
     for (let i = 0; i < lines.length && my === runId; i++) {
       hl(i); if (!(await Voice.say(m.song.lines[i], { rate: 0.95 }))) { beat.stop(); hl(-1); return; }
@@ -1894,7 +1876,7 @@ function stepTest(m, stage, finish) {
 // ---------- Révisions espacées ----------
 function runReview(stage, ids, onEnd) {
   const my = runId; let q = shuffle(ids), n = 0, good = 0; const total = q.length;
-  try { const en = q.map(id => ITEM[id] && ITEM[id].en); KokoroLocal.prefetch(en, guideId(), 1); } catch (e) { }
+  try { const en = q.map(id => ITEM[id] && ITEM[id].en); KokoroLocal.prefetch(en, guideId(), 1); KokoroLocal.prefetch(q.filter(id => ITEM[id] && ITEM[id].type === "w").map(id => ITEM[id].en), guideId(), 0.9); } catch (e) { }
   const seenW = seenIds().map(id => ITEM[id]).filter(x => x.type === "w");
   const seenC = seenIds().map(id => ITEM[id]).filter(x => x.type === "c");
   const poolW = seenW.length >= 4 ? seenW : ALL_ITEMS.filter(x => x.type === "w" && x.m === "me");
@@ -1935,9 +1917,9 @@ function viewReview() {
     <div id="stage" class="stage"></div>`;
   const stage = $("#stage");
   if (!seen) { stage.innerHTML = `<div class="card center"><p>Aucun mot à réviser pour l'instant. Les mots arrivent ici après l'étape « Reconnaître » du premier module.</p><button class="btn primary" id="gp">Aller au parcours</button></div>`; $("#gp").onclick = () => go("parcours"); return; }
-  const start = ids => runReview(stage, ids, (g, n) => { stage.innerHTML = `<div class="done card"><div class="tick">✓</div><h2>${g}/${n} justes</h2><p>Les mots ratés reviennent aujourd'hui, les autres plus tard.</p><button class="btn primary" id="hb">Parcours</button></div>`; $("#hb").onclick = () => go("parcours"); renderShellBadge(); });
   if (!due.length) { stage.innerHTML = `<div class="card center"><h2>Tout est à jour ✓</h2><p>Rien à réviser aujourd'hui. Prochaine révision : ${nextDueLabel()}.</p><button class="btn soft" id="extra">Réviser 10 mots quand même</button></div>`; $("#extra").onclick = () => start(pick(seenIds(), 10)); return; }
   stage.innerHTML = `<div class="card center"><h2>${due.length} à réviser</h2><p>Environ ${Math.max(1, Math.round(due.length * 8 / 60))} min.</p><button class="btn primary" id="go">Commencer</button></div>`;
+  const start = ids => runReview(stage, ids, (g, n) => { stage.innerHTML = `<div class="done card"><div class="tick">✓</div><h2>${g}/${n} justes</h2><p>Les mots ratés reviennent aujourd'hui, les autres plus tard.</p><button class="btn primary" id="hb">Parcours</button></div>`; $("#hb").onclick = () => go("parcours"); renderShellBadge(); });
   $("#go").onclick = () => start(due.slice(0, 40));
 }
 function renderShellBadge() { const t = $$(".tab")[2]; if (t) { const d = dueIds().length; t.innerHTML = "Révisions" + (d ? ` <span class="badge">${d}</span>` : ""); } }
@@ -3110,7 +3092,9 @@ Return only JSON:
   prefetch(p) {
     p = p || this.pack(); if (!this.full(p) || !KokoroLocal.ready()) return;
     const items = [...(p.chunks || []), ...(p.words || [])].map(x => x.en), fr = this.friend();
-    KokoroLocal.prefetch(items, guideId(), 1);
+    KokoroLocal.prefetch(items, guideId(), 1); KokoroLocal.prefetch(items, fr, 1);
+    KokoroLocal.prefetch((p.words || []).map(x => x.en), guideId(), 0.9);
+    KokoroLocal.prefetch(p.shadow || [], fr, 1);
   },
   // Longueur moyenne des phrases de l'apprenant : l'ami pousse vers un peu plus long
   lenAdd(text) {
@@ -3466,7 +3450,7 @@ function viewSettings() {
     <div class="settings">
       <label>Ton guide</label><div class="row">${Avatar.html(guideId(), 44, false)}<b>${personOf(guideId()).name}</b><button class="btn soft sm" id="sguide" type="button">Changer de voix</button></div>
       <label for="sname">Prénom</label><input id="sname" maxlength="24" value="${esc(S.name)}">
-      <label for="svoice">Voix</label><select id="svoice"><option value="auto">Voix réalistes (recommandé)</option>${KokoroLocal.on() || (S.voice === "kokoro") ? `<option value="kokoro">Voix du téléphone en priorité (illimitée)</option>` : ""}<option value="browser">Voix du navigateur uniquement</option></select>${KokoroLocal.on() ? `<small id="kstat">${KokoroLocal.label()}</small>${KGuard.off() ? ` <button class="linkbtn" id="kon" type="button">Réessayer la voix du téléphone</button>` : ""}` : ""}
+      <label for="svoice">Voix</label><select id="svoice"><option value="auto">Voix réalistes (recommandé)</option>${KokoroLocal.on() || (S.voice === "kokoro") ? `<option value="kokoro">Voix du téléphone en priorité (illimitée)</option>` : ""}<option value="browser">Voix du navigateur uniquement</option></select>${KokoroLocal.on() ? `<small id="kstat">${KokoroLocal.label()}</small>` : ""}
       <label for="sstart">Début du programme</label><input id="sstart" type="date" value="${S.start}">
     </div>
     ${!(window.claude && window.claude.use) ? `<div id="gset"><button class="btn soft sm" id="gopen" type="button">🤖 Partenaire IA : ${Gemini.key ? "activé ✓ (modifier la clé)" : "activer (gratuit)"}</button></div>` : ""}
@@ -3474,7 +3458,6 @@ function viewSettings() {
   </section>${STANDALONE ? backupHtml() : ""}`;
   if (STANDALONE) bindBackup(main);
   $("#svoice").value = S.voice || "auto";
-  const kon = $("#kon"); if (kon) kon.onclick = () => { KGuard.enable(); KokoroLocal.start(); kon.remove(); KokoroLocal.tick(); };
   const go2 = $("#gopen"); if (go2) go2.onclick = () => { const g = $("#gset"); g.innerHTML = geminiSetupHtml(); bindGeminiSetup(g, () => route()); };
   $("#sguide").onclick = () => viewPickGuide(() => { save(); go("accueil"); }, () => route());
   $("#ssave").onclick = () => { S.name = $("#sname").value.trim().replace(/[{}<>]/g, "") || S.name; S.voice = $("#svoice").value; if ($("#sstart").value) S.start = $("#sstart").value; save(); go("accueil"); };
@@ -3498,7 +3481,7 @@ function drawChart(el) {
 }
 
 // ---------- Démarrage ----------
-const boot = () => { try { KGuard.check(); } catch (e) { } if (!(window.claude && window.claude.use)) Gemini.attach(); route(); initCaps(); if (S && S.name) Clips.preload(); setTimeout(() => { if (!(navigator.connection && navigator.connection.saveData)) KokoroLocal.start(); }, 2500); };
+const boot = () => { if (!(window.claude && window.claude.use)) Gemini.attach(); route(); initCaps(); if (S && S.name) Clips.preload(); setTimeout(() => { if (!(navigator.connection && navigator.connection.saveData)) KokoroLocal.start(); }, 2500); };
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot); else boot();
 
 </script>
