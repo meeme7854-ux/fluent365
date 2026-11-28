@@ -1886,8 +1886,9 @@ const Memory = {
   promptBlock(charKey) {
     const M = this.get(), lines = [];
     if (M.facts.length) lines.push(`What you remember about ${S.name} from previous conversations (bring it up naturally, like a friend who remembers, e.g. ask how something went):\n- ` + M.facts.slice(-25).map(f => f.t).join("\n- "));
-    const last = M.convs.filter(c => c.who === charKey && c.msgs.length > 1).slice(-1)[0];
-    if (last) lines.push(`Last time you talked with ${S.name} (${last.d}), it ended like this:\n` + last.msgs.slice(-6).map(x => (x.who === "ai" ? CHARACTERS[charKey].name : S.name) + ": " + x.text).join("\n"));
+    const last = M.convs.filter(c => c.who === charKey && c.msgs.length > 1 && c.id !== this.cur).slice(-1)[0];
+    const ago = last ? Math.round((Date.now() - last.id) / 60000) : 0, agoTxt = ago < 90 ? ago + " minutes ago" : ago < 36 * 60 ? Math.round(ago / 60) + " hours ago" : Math.round(ago / 1440) + " days ago";
+    if (last) lines.push(`Your PREVIOUS conversation with ${S.name} was ${agoTxt} (${last.d}). It is OVER: this is a NEW conversation, at a new moment. Do not answer those old messages and do not repeat them; at most refer to them naturally ("How was your sleep?"). It ended like this:\n` + last.msgs.slice(-6).map(x => (x.who === "ai" ? CHARACTERS[charKey].name : S.name) + ": " + x.text).join("\n"));
     const mk = M.mistakes.slice().sort((a, b) => b.n - a.n).slice(0, 6);
     if (mk.length) lines.push(`${S.name}'s recurring mistakes. Gently create chances to practise the correct form (never lecture), and praise them when they get it right:\n- ` + mk.map(x => `"${x.said}" -> "${x.correct}"`).join("\n- "));
     if (M.challenge && M.challenge.t) lines.push(`${S.name}'s speaking challenge from their last conversation: "${M.challenge.t}". Give them a natural chance to do it, and celebrate if they do.`);
@@ -1911,7 +1912,7 @@ const Memory = {
     }
     save();
   },
-  startConv(who, topic) { const M = this.get(); const c = { id: Date.now(), d: today(), who, topic, msgs: [] }; M.convs.push(c); if (M.convs.length > 30) M.convs = M.convs.slice(-30); return c; },
+  startConv(who, topic) { const M = this.get(); const c = { id: Date.now(), d: today(), who, topic, msgs: [] }; this.cur = c.id; M.convs.push(c); if (M.convs.length > 30) M.convs = M.convs.slice(-30); return c; },
   addPhrase(en, fr) {
     en = String(en || "").trim(); if (!en) return null;
     if (!S.custom) S.custom = {};
