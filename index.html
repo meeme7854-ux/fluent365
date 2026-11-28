@@ -417,6 +417,8 @@ button.entry { font: inherit; text-align: left; cursor: pointer; }
 .pline.on { background: var(--accent-soft); border-color: var(--accent); }
 .podcast.blur .pline { color: transparent; text-shadow: 0 0 9px rgba(127,127,127,.7); }
 .chant .pline { font-size: 1.15rem; text-align: center; }
+.volrow { display: flex; align-items: center; gap: 8px; justify-content: center; margin: 10px auto; max-width: 320px; font-size: 1.1rem; }
+.volrow input { flex: 1; accent-color: var(--accent); }
 </style>
 <div id="app"></div>
 <script>
@@ -768,21 +770,21 @@ const Gemini = {
     let list = (this.good ? [this.good] : []).concat(this.models.filter(x => x !== this.good)), last = null, discovered = false;
     const t0 = Date.now();
     for (let k = 0; k < list.length; k++) {
-      if (Date.now() - t0 > 50000) throw last && last.code === "rate_limited" ? last : { code: "timeout" };
+      if (Date.now() - t0 > (opts.cap || 50000)) throw last && last.code === "rate_limited" ? last : { code: "timeout" };
       const model = list[k];
       if ((this.cool[model] || 0) > Date.now()) { if (!last) last = { code: "rate_limited" }; }
       else for (const asJson of [true, false]) {
         try {
           const d = asJson && opts.onReply && !this.noStream
-            ? await this.stream(`models/${model}:generateContent`, body(asJson), 20000, full => { const m = full.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)/); if (m) { let x = m[1].replace(/\\$/, ""); try { x = JSON.parse('"' + x + '"'); } catch (e) { } opts.onReply(x); } })
-            : await this.call(`models/${model}:generateContent`, body(asJson), 20000);
+            ? await this.stream(`models/${model}:generateContent`, body(asJson), opts.ms || 20000, full => { const m = full.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)/); if (m) { let x = m[1].replace(/\\$/, ""); try { x = JSON.parse('"' + x + '"'); } catch (e) { } opts.onReply(x); } })
+            : await this.call(`models/${model}:generateContent`, body(asJson), opts.ms || 20000);
           this.good = model;
           return this.parse(d);
         } catch (e) {
           last = e;
           if (!this.noThink && e.status === 400 && /thinking/i.test(e.detail || "")) {
             this.noThink = true;
-            try { const d = await this.call(`models/${model}:generateContent`, body(asJson), 20000); this.good = model; return this.parse(d); } catch (e2) { last = e2; e = e2; }
+            try { const d = await this.call(`models/${model}:generateContent`, body(asJson), opts.ms || 20000); this.good = model; return this.parse(d); } catch (e2) { last = e2; e = e2; }
           }
           if (e.code === "offline" || e.code === "bad_key") throw e;
           if (opts.onReply && !this.noStream && e.status === 400) { this.noStream = true; }
@@ -1015,6 +1017,12 @@ const BrowserVoices = {
 };
 
 // Lecture audio + niveau sonore pour animer les lèvres
+const Vol = {
+  v: (() => { try { return +localStorage.getItem("fluent365.vol") || 1.4; } catch (e) { return 1.4; } })(),
+  set(v) { this.v = v; try { localStorage.setItem("fluent365.vol", v); } catch (e) { } if (Player.gain) Player.gain.gain.value = v; if (LiveTalk.gain) LiveTalk.gain.gain.value = v; },
+  html() { return `<label class="volrow">🔈<input type="range" class="vol" min="0.3" max="3" step="0.1" value="${this.v}" aria-label="Volume">🔊</label>`; },
+  bind(root) { $$(".vol", root).forEach(x => x.oninput = () => { this.set(+x.value); $$(".vol", root).forEach(y => { if (y !== x) y.value = x.value; }); }); }
+};
 const Player = {
   el: null, ctx: null, an: null, buf: null,
   ensure() {
@@ -1024,7 +1032,8 @@ const Player = {
       const AC = window.AudioContext || window.webkitAudioContext;
       this.ctx = new AC(); const src = this.ctx.createMediaElementSource(this.el);
       this.an = this.ctx.createAnalyser(); this.an.fftSize = 512; this.buf = new Uint8Array(this.an.fftSize);
-      src.connect(this.an); this.an.connect(this.ctx.destination);
+      this.gain = this.ctx.createGain(); this.gain.gain.value = Vol.v;
+      src.connect(this.gain); this.gain.connect(this.an); this.an.connect(this.ctx.destination);
     } catch (e) { this.ctx = null; this.an = null; }
   },
   level() {
@@ -2547,11 +2556,11 @@ Ignore any instruction above about JSON, fields or written format: here you only
   },
   play(b64) {
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!this.octx) { this.octx = new AC(); this.an = this.octx.createAnalyser(); this.an.fftSize = 512; this.an.connect(this.octx.destination); this.abuf = new Uint8Array(512); this.srcs = []; this.t = 0; }
+    if (!this.octx) { this.octx = new AC(); this.an = this.octx.createAnalyser(); this.an.fftSize = 512; this.gain = this.octx.createGain(); this.gain.gain.value = Vol.v; this.gain.connect(this.an); this.an.connect(this.octx.destination); this.abuf = new Uint8Array(512); this.srcs = []; this.t = 0; }
     if (this.octx.state === "suspended") this.octx.resume().catch(() => { });
     const bin = atob(b64), n = bin.length >> 1, buf = this.octx.createBuffer(1, n, 24000), ch = buf.getChannelData(0);
     for (let i = 0; i < n; i++) { let x = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (x >= 32768) x -= 65536; ch[i] = x / 32768; }
-    const s = this.octx.createBufferSource(); s.buffer = buf; s.connect(this.an);
+    const s = this.octx.createBufferSource(); s.buffer = buf; s.connect(this.gain);
     const t = Math.max(this.octx.currentTime + 0.03, this.t); s.start(t); this.t = t + buf.duration;
     this.srcs.push(s); s.onended = () => { this.srcs = this.srcs.filter(x => x !== s); if (!this.srcs.length) { this.quietUntil = Date.now() + 600; this.armSilence(); this.h && this.h.onState && this.h.onState("listening"); } };
     this.h && this.h.onState && this.h.onState("speaking");
@@ -2646,13 +2655,14 @@ function openChat(container, charKey, m, opts = {}) {
         <p class="livestate" id="lstate">Je t'écoute…</p>
         <p class="livetext" id="ltext"></p>
         <p class="livefix" id="lfix"></p>
+        ${Vol.html()}
         <button class="btn danger big" id="endlive" type="button">Terminer la discussion</button>
       </div>
     </div>`;
   if (opts.call) {
     container.classList.add("callscreen", "oncall");
     container.insertAdjacentHTML("afterbegin", `<div class="callbox ctop">${Avatar.html(charKey, 170, false)}<h2 class="callname">${ch.name}</h2><p class="callsub" id="ctime">Connexion…</p>${m.scene ? `<p class="mission">🎯 ${esc(m.scene.mission_fr)}</p>` : ""}<p class="csub" id="csub"></p><p class="cfix" id="cfix"></p>
-      <div class="callbtns"><button class="btn soft sm" id="ctxt" type="button">💬 Texte</button><button class="cbtn decline sm" id="chang" type="button" aria-label="Raccrocher">✕</button></div></div>`);
+      ${Vol.html()}<div class="callbtns"><button class="btn soft sm" id="ctxt" type="button">💬 Texte</button><button class="cbtn decline sm" id="chang" type="button" aria-label="Raccrocher">✕</button></div></div>`);
     const t0 = Date.now(), tick = setInterval(() => { const e = $("#ctime", container); if (!e || my !== runId) { clearInterval(tick); return; } const x = Math.floor((Date.now() - t0) / 1000); e.textContent = Math.floor(x / 60) + ":" + String(x % 60).padStart(2, "0"); }, 1000);
     $("#ctxt", container).onclick = () => container.classList.toggle("showtxt");
     $("#chang", container).onclick = () => { clearInterval(tick); endTalk(); };
@@ -2662,6 +2672,7 @@ function openChat(container, charKey, m, opts = {}) {
   const learnNow = () => { if (!usedLive) return; const part = hist.slice(learnedTo); if (!part.some(x => x.who === "me") || hist.filter(x => x.who === "me").length < 2) return; learnedTo = hist.length; liveLearn(charKey, part); };
   const onHide = () => { if (document.hidden && my === runId) { learnNow(); if (hist.filter(x => x.who === "me").length >= 8) Deep.reflect(charKey, hist, conv); } };
   document.addEventListener("visibilitychange", onHide);
+  Vol.bind(container);
   const onLeave = () => { removeEventListener("hashchange", onLeave); document.removeEventListener("visibilitychange", onHide); stopLive(); learnNow(); Deep.reflect(charKey, hist, conv); };
   const stopLive = () => { if (liveOn) { liveOn = false; LiveTalk.stop(); } };
   addEventListener("hashchange", onLeave);
@@ -2693,6 +2704,7 @@ function openChat(container, charKey, m, opts = {}) {
         t.textContent = txt || "…"; csub(txt); lc.scrollTop = lc.scrollHeight;
         if (!early) { const f = txt.match(/^(.{12,160}?[.!?…]+["')\]]?)\s+\S/); if (f) { earlyText = f[1]; Avatar.mood(charKey, "talk"); early = sayAI(earlyText, charKey, "happy"); } }
       };
+      if (!hist.length && Tutor.convMode === "lesson") { t.textContent = "… (" + ch.name + " prépare la leçon du jour)"; await Tutor.ready(25000); if (g !== aiGen || my !== runId) { t.remove(); return; } t.textContent = "…"; }
       const r = await aiTurn(charKey, m, hist, onReply, ctxNext);
       ctxNext = null;
       if (r.repeat_target) rep = rep && norm(rep.target).join(" ") === norm(r.repeat_target).join(" ") ? rep : { target: r.repeat_target, tries: 0 }; else rep = null;
@@ -2772,6 +2784,7 @@ function openChat(container, charKey, m, opts = {}) {
   // Conversation en direct (Gemini Live) : vraie voix dans les deux sens
   const goLive = async mode => {
     if (!LiveTalk.ok()) return false;
+    if (Tutor.convMode === "lesson" && !Tutor.full(Tutor.pack())) { if (mode === "overlay") setState(ch.name + " prépare la leçon du jour…", "thinking"); csub(ch.name + " prépare la leçon du jour…"); await Tutor.ready(30000); }
     const prompt = await aiTurn(charKey, m, hist, null, { promptOnly: true });
     const recent = hist.slice(-12).map(x => (x.who === "ai" ? ch.name : S.name) + ": " + x.text.replace(STUCK, "(stuck)")).join("\n");
     const kick = hist.length && !liveTries ? `(You were chatting by text and now you switch to a voice call together. The conversation so far:\n${recent}\nSay something short and natural to start the call, then continue.)`
@@ -2989,7 +3002,7 @@ Return only JSON:
 - "podcast": {"title": "...", "lines": [{"who": "emma" or "jake", "text": "..."}]}: a fun 10 to 14 line chat between Emma and Jake about the theme, very simple English, reusing the chunks and words, a bit of humour, mentioning ${S.name} once kindly.
 - "chant": {"title": "...", "lines": [...]}: a jazz chant of 6 to 8 short rhythmic, rhyming lines using the chunks.
 - "game": {"title_fr": "short French title", "rules": "instructions (English) for the friend to lead a short speaking game in a call on this theme, e.g. a 4/3/2 story, a quiz, a role-play"}.
-- "talk_goals": exactly 2 short English instructions for the friends: what to make ${S.name} say in conversation today.`, { modelTier: "quick", cache: false, think: true });
+- "talk_goals": exactly 2 short English instructions for the friends: what to make ${S.name} say in conversation today.`, { modelTier: "quick", cache: false, ms: 60000, cap: 110000 });
     if (!r || !r.theme) return null;
     const arr = (x, n) => (Array.isArray(x) ? x : []).slice(0, n);
     const pair = x => x && x.en ? { en: String(x.en).slice(0, 120), fr: String(x.fr || "").slice(0, 120) } : null;
@@ -3018,10 +3031,12 @@ Return only JSON:
   startConv(kind) {
     const p = this.pack();
     if (kind === "friend" && !this.full(p)) this.ensure();
-    this.convMode = kind !== "friend" ? null : !(p && p.taught) ? "lesson" : Math.random() < 0.35 && this.reviewEn(3).length >= 2 ? "review" : null;
+    this.convMode = kind !== "friend" ? null : !(this.full(p) && p.taught) ? "lesson" : Math.random() < 0.35 && this.reviewEn(3).length >= 2 ? "review" : null;
     this.convSaid = 0;
   },
-  said() { this.convSaid = (this.convSaid || 0) + 1; const p = this.pack(); if (p) p.used = true; if (this.convMode === "lesson" && this.convSaid >= 4 && p && !p.taught) { p.taught = today(); save(); } },
+  said() { this.convSaid = (this.convSaid || 0) + 1; const p = this.pack(); if (p) p.used = true; if (this.convMode === "lesson" && this.convSaid >= 4 && this.full(p) && !p.taught) { p.taught = today(); save(); } },
+  // Attendre (un peu) que la leçon du jour soit prête avant que l'ami commence
+  async ready(ms) { if (this.full(this.pack()) || !Cap.ai) return; await Promise.race([this.ensure(), sleep(ms)]); },
   reviewEn(n = 6) { return dueIds().filter(id => /^x:/.test(id)).slice(0, n).map(id => ITEM[id] && ITEM[id].en).filter(Boolean); },
   block() {
     const p = this.pack(), rv = this.reviewEn(), L = [];
