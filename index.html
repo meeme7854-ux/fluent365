@@ -2154,9 +2154,17 @@ Return only JSON, in simple English except where French is asked:
   const good = (Array.isArray(r && r.said_well) ? r.said_well : []).slice(0, 3);
   const fl = Math.max(1, Math.min(10, Math.round(+(r && r.fluency) || 5)));
   if (r && r.challenge) { const M = Memory.get(); M.challenge = { t: String(r.challenge).slice(0, 200), d: today() }; save(); }
+  let testHtml = "";
+  if (Tutor.convMode === "test" && !m.scene) {
+    const C = Tutor.get(), T = C.tests = C.tests || [], prev = T[T.length - 1];
+    const words = mine.map(h => norm(h.text)), len = +(words.reduce((a, w) => a + w.length, 0) / Math.max(1, words.length)).toFixed(1), voc = new Set([].concat(...words)).size;
+    const cur = { d: today(), fl, len, voc }; T.push(cur); Tutor.convMode = "practice"; save();
+    const cmp = (a, b, u) => prev ? ` <small class="muted">(le mois dernier : ${b}${u})</small>` : "";
+    testHtml = `<h3>📈 Ton test du mois</h3><ul class="memlist"><li><span>Fluidité : <b>${fl}/10</b>${cmp(fl, prev && prev.fl, "/10")}</span></li><li><span>Longueur de tes phrases : <b>${len} mots</b> en moyenne${cmp(len, prev && prev.len, " mots")}</span></li><li><span>Mots différents utilisés : <b>${voc}</b>${cmp(voc, prev && prev.voc, "")}</span></li></ul>${prev ? "" : `<p class="muted small">C'est ton point de départ. Le prochain test, dans 30 jours, te montrera tes progrès.</p>`}`;
+  }
   stage.innerHTML = `<div class="card recap"><p class="eyebrow">Bilan ${m.scene ? "de la scène" : "de l'appel"}</p>
       <div class="row">${Avatar.html(who, 64, false)}<p class="rmsg">« ${esc(String(r && r.message || "Great talk!"))} »</p></div>
-      <p class="fluency"><b>Fluidité : ${fl}/10</b><span class="bar"><i style="width:${fl * 10}%"></i></span></p>
+      <p class="fluency"><b>Fluidité : ${fl}/10</b><span class="bar"><i style="width:${fl * 10}%"></i></span></p>${testHtml}
       ${good.length ? `<h3>👍 Tu as bien dit</h3><ul class="memlist">${good.map(g => `<li><span>${esc(String(g))}</span></li>`).join("")}</ul>` : ""}
       ${phrases.length ? `<h3>✨ Tes 3 phrases à retenir <small class="muted">(ajoutées à tes révisions)</small></h3><ul class="memlist">${phrases.map(x => `<li><span><b>${esc(String(x.en))}</b><br><small class="muted">${esc(String(x.fr || ""))}</small></span><button class="spk2" data-say="${esc(String(x.en))}" type="button">🔊</button></li>`).join("")}</ul>` : ""}
       ${r && r.challenge ? `<h3>🎯 Ton défi pour la prochaine fois</h3><p><b>${esc(String(r.challenge))}</b><br><small class="muted">${esc(String(r.challenge_fr || ""))}</small></p>` : ""}
@@ -2478,7 +2486,7 @@ ${PEOPLE[who] ? `Your accent and personality: ${PEOPLE[who].accent}.` : `Your vo
 If ${S.name} says a French word or a whole sentence in French, understand it and naturally give back the English. If they make a mistake, just say the correct version naturally in your answer (recast), never explain grammar.
 If they say "Sorry?", "What?" or seem lost, say it again more SLOWLY with simpler words. If they stay silent or say "euh…", help them warmly: give two choices or the start of the sentence so they finish it.
 If you hear noise or nothing clear, do not invent what they said: ask them to repeat.
-YOU HEAR THEIR REAL VOICE. Pronunciation: when a word is mispronounced so that it sounds like another word or is hard to understand, react like a real friend, short and playful ("A ship? Oh, a sheep! Haha"), say the word clearly once, then continue. Only when it matters for understanding, at most once every few turns, never a lesson.
+YOU HEAR THEIR REAL VOICE. Pronunciation: when a word is mispronounced so that it sounds like another word or is hard to understand, react like a real friend, short and playful ("A ship? Oh, a sheep! Haha"), say the word clearly once, then continue. ALSO, as their pronunciation coach, about once every 3 or 4 exchanges, when a sound is clearly wrong (th, h, r, short/long vowels like ship/sheep, word stress): name the sound and give ONE tiny physical tip in very basic English ("For 'th', put your tongue between your teeth: th… think"), say the word slowly, they repeat it twice, then continue the conversation. Never more than one sound at a time.
 Mood: listen to HOW they speak (energy, tone, hesitations, sighs, laughs). If they sound tired, sad, stressed or happy, notice it naturally ("You sound tired today…") and adapt: softer and slower when they are down, more fun when they are happy.
 When you get a message in brackets like "(…)", it is a note about the situation, not words they said: follow it without mentioning it.
 Ignore any instruction above about JSON, fields or written format: here you only speak.`;
@@ -2631,9 +2639,11 @@ Return only JSON:
 - "words": French words they used with the English for them, as [{"fr": "...", "en": "..."}]. [] if none.
 - "my_news": if ${p.name} told something NEW about their own life, one short English sentence, else "".
 - "events": future or recent events in ${S.name}'s life mentioned in the call, like [{"what": "job interview", "date": "YYYY-MM-DD (best guess, today is ${today()})", "ask": "So, how was your interview?"}]. [] if none.
-- "people": people in ${S.name}'s life mentioned, like [{"name": "Awa", "who": "their sister, a nurse"}]. [] if none.`, { modelTier: "quick", cache: false });
+- "people": people in ${S.name}'s life mentioned, like [{"name": "Awa", "who": "their sister, a nurse"}]. [] if none.
+- "sounds": up to 2 English sounds ${S.name} seems to struggle with, guessed from words the transcript got wrong or that ${p.name} had to correct, like [{"s": "th", "ex": "think"}]. [] if unsure.`, { modelTier: "quick", cache: false });
     if (!r) return;
     Memory.learn({ facts: r.facts });
+    try { const C = Tutor.get(), so = C.sounds = C.sounds || []; (Array.isArray(r.sounds) ? r.sounds : []).slice(0, 2).forEach(x => { if (x && x.s) { const i = so.findIndex(y => y.s === String(x.s)); if (i >= 0) so.splice(i, 1); so.push({ s: String(x.s).slice(0, 12), ex: String(x.ex || "").slice(0, 20) }); } }); if (so.length > 4) so.splice(0, so.length - 4); } catch (e) { }
     try { Deep.absorb(who, { events: r.events, people: r.people }, [{ who: "me", text: "" }]); } catch (e) { }
     (Array.isArray(r.mistakes) ? r.mistakes : []).slice(0, 4).forEach(x => Memory.learn({ mistake: x }));
     (Array.isArray(r.words) ? r.words : []).slice(0, 5).forEach(w => { if (w && w.en && w.fr) Memory.addPhrase(String(w.en), String(w.fr)); });
@@ -2669,7 +2679,7 @@ function openChat(container, charKey, m, opts = {}) {
     if (!sess.length) return false;
     sTurns++;
     let moved = false;
-    if (sess[si] && sTurns >= sess[si].t && si < sess.length - 1) { if (sess[si].done && Tutor.convMode === "lesson") Tutor.lessonDone(); si++; sTurns = 0; moved = true; }
+    if (sess[si] && sTurns >= sess[si].t && si < sess.length - 1) { if (sess[si].done === "week") { Tutor.get().weekDone = today(); save(); } else if (sess[si].done && Tutor.convMode === "lesson") Tutor.lessonDone(); si++; sTurns = 0; moved = true; }
     return moved;
   };
   let busy = Promise.resolve(), live = false, rep = null, ctxNext = null, idleT = null, idleUsed = false, liveOn = false, usedLive = false, liveTries = 0;
@@ -2784,14 +2794,14 @@ function openChat(container, charKey, m, opts = {}) {
     text = text.trim(); if (!text) return busy;
     clearTimeout(idleT); if (text !== STUCK) idleUsed = false;
     if (liveOn && LiveTalk.active()) {
-      hist.push({ who: "me", text }); conv.msgs.push({ who: "me", text }); add("me", text); addSpoken(Math.max(2, Math.round(norm(text).length * 0.5))); save(); Tutor.said();
+      hist.push({ who: "me", text }); conv.msgs.push({ who: "me", text }); add("me", text); addSpoken(Math.max(2, Math.round(norm(text).length * 0.5))); save(); Tutor.said(text);
       if (stepTick() && step()) text += `\n(Coach note from the app: your NEXT STEP now is: ${step()})`;
       LiveTalk.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text }] }], turnComplete: true } }));
       return busy;
     }
     busy = busy.then(async () => {
       if (rep && text !== STUCK) { rep.tries++; ctxNext = { repeat: { target: rep.target, pct: scoreSpeech(rep.target, text).pct, tries: rep.tries } }; }
-      hist.push({ who: "me", text }); conv.msgs.push({ who: "me", text: text.replace(STUCK, "🤔 …") }); if (text !== STUCK) { Tutor.said(); stepTick(); } const el = add("me", text.replace(STUCK, "🤔 …"));
+      hist.push({ who: "me", text }); conv.msgs.push({ who: "me", text: text.replace(STUCK, "🤔 …") }); if (text !== STUCK) { Tutor.said(text); stepTick(); } const el = add("me", text.replace(STUCK, "🤔 …"));
       addSpoken(Math.max(2, Math.round(norm(text).length * 0.5)));
       await ai(el);
     }).then(armIdle);
@@ -2840,7 +2850,7 @@ function openChat(container, charKey, m, opts = {}) {
     const ok = await LiveTalk.start(charKey, prompt, kick, {
       onUserPartial: t => { csub("🙋 " + t); if (isOv) $("#ltext", container).textContent = t; },
       onUser: t => {
-        hist.push({ who: "me", text: t }); const cm = { who: "me", text: t }; conv.msgs.push(cm); Tutor.said();
+        hist.push({ who: "me", text: t }); const cm = { who: "me", text: t }; conv.msgs.push(cm); Tutor.said(t);
         if (stepTick() && step() && LiveTalk.active()) LiveTalk.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `(Coach note from the app, not words from ${S.name}: in your next reply, react in a few words to what they said (no empty praise like "you're doing great / killing it / for real"), then go straight to your NEXT STEP, without asking if they want to: ${step()})` }] }], turnComplete: false } })); const el = add("me", t); addSpoken(Math.max(2, Math.round(norm(t).length * 0.5))); save();
         if (hist.slice(learnedTo).filter(x => x.who === "me").length >= 6) learnNow();
         liveFix(t).then(f => {
@@ -3072,10 +3082,11 @@ Return only JSON:
   startConv(kind) {
     const p = this.pack();
     if (kind === "friend" && !this.full(p)) this.ensure();
-    this.convMode = kind !== "friend" ? null : !(this.full(p) && p.taught && p.tv === 2) ? "lesson" : "practice";
+    this.lenClose(); this.convId = Date.now();
+    this.convMode = kind !== "friend" ? null : this.testDue() ? "test" : this.weekDue() ? "week" : !(this.full(p) && p.taught && p.tv === 2) ? "lesson" : "practice";
     this.convSaid = 0;
   },
-  said() { this.convSaid = (this.convSaid || 0) + 1; const p = this.pack(); if (p) p.used = true; },
+  said(text) { if (text) this.lenAdd(text); this.convSaid = (this.convSaid || 0) + 1; const p = this.pack(); if (p) p.used = true; },
   lessonDone() { const p = this.pack(); if (this.full(p) && !(p.taught && p.tv === 2)) { p.taught = today(); p.tv = 2; save(); } },
   // Prépare à l'avance la voix Kokoro des mots/phrases du jour (gardée pour toujours dans le téléphone)
   prefetch(p) {
@@ -3085,13 +3096,46 @@ Return only JSON:
     KokoroLocal.prefetch((p.words || []).map(x => x.en), guideId(), 0.9);
     KokoroLocal.prefetch(p.shadow || [], fr, 1);
   },
+  // Longueur moyenne des phrases de l'apprenant : l'ami pousse vers un peu plus long
+  lenAdd(text) {
+    const n = norm(text).length; if (!n) return;
+    const L = this.get().len || (this.get().len = { cur: null, hist: [] });
+    if (!L.cur || L.cur.id !== this.convId) L.cur = { id: this.convId, n: 0, w: 0, voc: [] };
+    L.cur.n++; L.cur.w += n; norm(text).forEach(x => { if (L.cur.voc.length < 400 && !L.cur.voc.includes(x)) L.cur.voc.push(x); });
+  },
+  lenClose() { const L = this.get().len; if (!L) return; if (L.cur && L.cur.n >= 3) { L.hist.push({ d: today(), avg: +(L.cur.w / L.cur.n).toFixed(1) }); if (L.hist.length > 30) L.hist.shift(); } L.cur = null; },
+  lenAvg() { const L = this.get().len; if (!L) return null; const h = L.hist.slice(-3).map(x => x.avg); if (L.cur && L.cur.n >= 2) h.push(L.cur.w / L.cur.n); return h.length ? h.reduce((a, b) => a + b, 0) / h.length : null; },
+  lenTarget() { const a = this.lenAvg(); return a == null ? 5 : Math.min(15, Math.max(4, Math.round(a) + 2)); },
+  dayN() { return Math.max(1, daysBetween(S.start, today()) + 1); },
+  // Phrases de la semaine (pour l'appel de révision du dimanche)
+  weekPhrases() {
+    const C = this.get(), out = [];
+    Object.values(C.days).filter(p => p && p.d && daysBetween(p.d, today()) >= 0 && daysBetween(p.d, today()) < 7).forEach(p => [...(p.chunks || []), ...(p.talk || [])].forEach(x => { if (x && x.en && !out.some(y => y.toLowerCase() === x.en.toLowerCase())) out.push(x.en); }));
+    return shuffle(out).slice(0, 10);
+  },
+  testDue() { const T = this.get().tests || []; return T.length ? daysBetween(T[T.length - 1].d, today()) >= 30 : this.dayN() >= 3; },
+  weekDue() { return new Date().getDay() === 0 && this.get().weekDone !== today() && this.weekPhrases().length >= 3; },
   // Attendre (un peu) que la leçon du jour soit prête avant que l'ami commence
   async ready(ms) { if (this.full(this.pack()) || !Cap.ai) return; await Promise.race([this.ensure(), sleep(ms)]); },
   // Séance guidée : l'appli tient le plan et dit à l'ami quelle est l'étape du moment
   plan(mode) {
     const p = this.pack(), rv = this.reviewEn(4), st = [];
     if (!mode) return [];
+    if (mode === "test") {
+      st.push({ t: 1, d: `ANNOUNCE THE MONTHLY TEST, warmly: "Today, a little test of the month! Just to see your progress. No stress, just talk with me." Then ask the first question.` });
+      st.push({ t: 7, d: `MONTHLY TEST: ask 7 open questions, ONE at a time, from easy to harder: your day today, your family, your work or studies, what you did last weekend, your plans for next week, something you love and why, your dream. Do NOT correct, do NOT teach, do NOT give the start of sentences: just listen, react in 2 or 3 words, and ask the next question. If they are totally stuck, say "No problem!" and ask the next one.`, done: "test" });
+      st.push({ t: 1, d: `END OF THE TEST: thank them in one simple sentence, tell them their results are in the recap ("bilan") when they finish the call, then chat normally.` });
+      st.push({ t: 8, d: `TALK: chat freely and kindly about ${S.name}'s life. Push them to say MORE ("Why?", "Tell me more!").` });
+      return st;
+    }
     st.push({ t: 2, d: `WARM-UP: greet ${S.name} warmly and ask ONE easy question about their day. Keep it to 1 or 2 exchanges.` });
+    if (mode === "week") {
+      const wk = this.weekPhrases();
+      st.push({ t: 8, done: "week", d: `SUNDAY REVIEW: announce "It's Sunday: review time! Let's review all your phrases of the week." Then make ${S.name} SAY and USE these phrases, one by one, each with a question or a tiny situation (never translate; if they forget, give the first word): ${wk.map(x => `"${x}"`).join(", ")}.` });
+      st.push({ t: 6, d: `TALK: chat about ${S.name}'s week and next week. Create chances to reuse this week's phrases. Push them to say MORE.` });
+      st.push({ t: 1, d: `WRAP-UP: in 2 short sentences, tell ${S.name} which phrases of the week they now say well, and that a new week of lessons starts tomorrow. Then keep chatting with a new easy question.` });
+      return st;
+    }
     if (mode === "lesson" && !this.full(p)) {
       const F = FOUNDATION[this.unit()];
       st.push({ t: 6, d: `ANNOUNCE THE LESSON clearly: "OK! Before we chat, let's learn something new together!" Today's basics: "${F[0]}" (${F[2]}). Teach 3 very short, very useful phrases for it, ONE AT A TIME: say it slowly, they repeat ("Your turn! Say: …"), then a simple question where they must use it.`, done: 1 });
@@ -3119,6 +3163,12 @@ Return only JSON:
   block(step) {
     const p = this.pack(), rv = this.reviewEn(), L = [];
     if (step) L.push(`>>> RIGHT NOW, YOUR STEP AS THEIR COACH (follow it in this turn; the app will tell you when to move on): ${step}`);
+    if (this.convMode && this.convMode !== "test") {
+      const a = this.lenAvg(), tg = this.lenTarget();
+      L.push(`LONGER SENTENCES: ${a == null ? `${S.name} often answers with very short sentences.` : `${S.name}'s answers are about ${Math.round(a)} words long.`} Goal now: answers of about ${tg} words. When they answer with only 1 to 3 words, help them make a full sentence: give the start ("Say it in a full sentence: I like… because…") and let them finish it. When they reach the goal, notice it in a few words ("Nice, a long sentence!").`);
+      const so = this.get().sounds || [];
+      if (so.length) L.push(`SOUNDS TO WORK ON (pronunciation): ${so.map(x => `${x.s} (as in "${x.ex}")`).join(", ")}. When one of these sounds comes up and is not right, coach it (see the pronunciation rule).`);
+    }
     if (this.full(p)) {
       L.push(`TODAY, as their friend-coach, you chose the theme "${p.theme}". Bring it in naturally when it fits (follow ${S.name}'s lead first, never force it, change topic like real friends do).`);
       L.push(`Useful phrases for today: create real chances for ${S.name} to SAY them: ${p.chunks.map(x => `"${x.en}"`).join(", ")}.`);
