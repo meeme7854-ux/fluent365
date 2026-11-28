@@ -2387,7 +2387,9 @@ ${Friend.levelRules(lvl)}
 HOW TO SOUND HUMAN: natural spoken English with little reactions ("Oh wow!", "Haha!", "No way!", "Aw…", "Really?"), light hesitations ("Hmm…", "Well…", "you know"), expressive punctuation (! ? …), laughs when funny, emotions that fit (happy, tired, excited, sad). Share your own opinions and stories, sometimes disagree, joke. Call them by their name sometimes. Never sound like a robot or a textbook. Never use lists or emojis.
 ${Deep.rules}
 ${Coach.rules(ctx, lvl)}${Tutor.block(ctx && ctx.step)}
-PRAISE: no empty praise ("You're doing great", "You'll be fluent for sure") more than once per conversation. Praise SPECIFIC things they said ("'I live with my family' — perfect!").
+PRAISE: NEVER empty praise: no "You're doing great", "for real", "I'm proud of you", "Keep it up", "You're crushing it", "You'll be fluent". Praise only SPECIFIC things they said, in a few words ("'I live with my family', perfect!").
+YOU ARE THE COACH: YOU decide what you do together. Never ask "What do you want to do / learn / start with?", never "if you want", "maybe next time", "what do you think?" about the practice: announce it and do it now ("OK, now say…", "Let's practise…").
+WHEN THEY ASK WHAT A WORD MEANS: explain with very easy words and one tiny example, never a dictionary definition (e.g. "A plan? It's what you will do. My plan today: work, then the gym.").
 
 ${S.name}'s messages come from speech recognition, so a mispronounced word can appear as a wrong similar-sounding word ("sheep" for "ship"). Answer what they MEANT.
 Return only JSON with these fields:
@@ -2640,11 +2642,12 @@ function openChat(container, charKey, m, opts = {}) {
   const ch = whoOf(charKey), my = runId; const hist = [];
   let sess = [], si = 0, sTurns = 0;
   const step = () => sess[si] ? sess[si].d : null;
+  const script = () => sess.map((x, i) => `${i + 1}. ${x.d.split(":")[0]}`).join(" > ");
   const stepTick = () => { // appelée à chaque phrase de l'apprenant
     if (!sess.length) return false;
     sTurns++;
     let moved = false;
-    if (sess[si] && sTurns >= sess[si].t && si < sess.length - 1) { si++; sTurns = 0; moved = true; }
+    if (sess[si] && sTurns >= sess[si].t && si < sess.length - 1) { if (sess[si].done && Tutor.convMode === "lesson") Tutor.lessonDone(); si++; sTurns = 0; moved = true; }
     return moved;
   };
   let busy = Promise.resolve(), live = false, rep = null, ctxNext = null, idleT = null, idleUsed = false, liveOn = false, usedLive = false, liveTries = 0;
@@ -2799,13 +2802,13 @@ function openChat(container, charKey, m, opts = {}) {
     if (!LiveTalk.ok()) return false;
     if (Tutor.convMode === "lesson" && !Tutor.full(Tutor.pack())) { if (mode === "overlay") setState(ch.name + " prépare la leçon du jour…", "thinking"); csub(ch.name + " prépare la leçon du jour…"); await Tutor.ready(30000); }
     if (!sess.length && Tutor.convMode && !m.scene && !m.game) sess = Tutor.plan(Tutor.convMode);
-    const prompt = await aiTurn(charKey, m, hist, null, { promptOnly: true, step: step() ? "follow the coach notes in brackets that the app sends you; first step: " + step() : null });
+    const prompt = await aiTurn(charKey, m, hist, null, { promptOnly: true, step: step() ? `YOU LEAD this session, in this order: ${script()}. The app sends you coach notes in brackets when it is time for the next step: do it in your very next reply. FIRST STEP NOW: ${step()}` : null });
     const recent = hist.slice(-12).map(x => (x.who === "ai" ? ch.name : S.name) + ": " + x.text.replace(STUCK, "(stuck)")).join("\n");
     const kick = hist.length && !liveTries ? `(You were chatting by text and now you switch to a voice call together. The conversation so far:\n${recent}\nSay something short and natural to start the call, then continue.)`
       : hist.length ? `(The line was cut for a second. The conversation so far:\n${recent}\nContinue naturally from there, very briefly.)`
       : m.game ? `(Say hi to ${S.name} in one short sentence, then explain today's game very simply and start it.)`
       : m.scene ? `(${S.name} is here in front of you. Start the scene with your first line, like a real ${m.scene.role}.)`
-      : step() ? `(Coach note from the app: start the session. Current step: ${step()})`
+      : step() ? `(Coach note from the app: start the session. Say hi in ONE short sentence (do not list what you remember), then: ${step()})`
       : Tutor.convMode === "lesson" && !m.call ? `(Say hi to ${S.name} in one short sentence, then start today's little lesson as planned.)`
       : m.call === "incoming" && m.reason ? `(YOU are calling ${S.name} because you remembered: "${m.reason.what}" (${m.reason.date}). They just picked up. Say hi and ask how it went, e.g. "${m.reason.ask}", with real interest.)`
       : m.call === "incoming" ? `(YOU are calling ${S.name} and they just picked up. Start like a real phone call, say why you call, then one easy question.)`
@@ -2816,7 +2819,7 @@ function openChat(container, charKey, m, opts = {}) {
       onUserPartial: t => { csub("🙋 " + t); if (isOv) $("#ltext", container).textContent = t; },
       onUser: t => {
         hist.push({ who: "me", text: t }); const cm = { who: "me", text: t }; conv.msgs.push(cm); Tutor.said();
-        if (stepTick() && step() && LiveTalk.active()) LiveTalk.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `(Coach note from the app, not words from ${S.name}: your NEXT STEP now is: ${step()})` }] }], turnComplete: false } })); const el = add("me", t); addSpoken(Math.max(2, Math.round(norm(t).length * 0.5))); save();
+        if (stepTick() && step() && LiveTalk.active()) LiveTalk.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `(Coach note from the app, not words from ${S.name}: in your next reply, react in a few words to what they said, then go straight to your NEXT STEP: ${step()})` }] }], turnComplete: false } })); const el = add("me", t); addSpoken(Math.max(2, Math.round(norm(t).length * 0.5))); save();
         if (hist.slice(learnedTo).filter(x => x.who === "me").length >= 6) learnNow();
         liveFix(t).then(f => {
           if (!f || my !== runId) return;
@@ -3047,10 +3050,11 @@ Return only JSON:
   startConv(kind) {
     const p = this.pack();
     if (kind === "friend" && !this.full(p)) this.ensure();
-    this.convMode = kind !== "friend" ? null : !(this.full(p) && p.taught) ? "lesson" : Math.random() < 0.35 && this.reviewEn(3).length >= 2 ? "review" : null;
+    this.convMode = kind !== "friend" ? null : !(this.full(p) && p.taught && p.tv === 2) ? "lesson" : "practice";
     this.convSaid = 0;
   },
-  said() { this.convSaid = (this.convSaid || 0) + 1; const p = this.pack(); if (p) p.used = true; if (this.convMode === "lesson" && this.convSaid >= 4 && this.full(p) && !p.taught) { p.taught = today(); save(); } },
+  said() { this.convSaid = (this.convSaid || 0) + 1; const p = this.pack(); if (p) p.used = true; },
+  lessonDone() { const p = this.pack(); if (this.full(p) && !(p.taught && p.tv === 2)) { p.taught = today(); p.tv = 2; save(); } },
   // Attendre (un peu) que la leçon du jour soit prête avant que l'ami commence
   async ready(ms) { if (this.full(this.pack()) || !Cap.ai) return; await Promise.race([this.ensure(), sleep(ms)]); },
   // Séance guidée : l'appli tient le plan et dit à l'ami quelle est l'étape du moment
@@ -3058,19 +3062,27 @@ Return only JSON:
     const p = this.pack(), rv = this.reviewEn(4), st = [];
     if (!mode) return [];
     st.push({ t: 2, d: `WARM-UP: greet ${S.name} warmly and ask ONE easy question about their day. Keep it to 1 or 2 exchanges.` });
+    if (mode === "lesson" && !this.full(p)) {
+      const F = FOUNDATION[this.unit()];
+      st.push({ t: 6, d: `ANNOUNCE THE LESSON clearly: "OK! Before we chat, let's learn something new together!" Today's basics: "${F[0]}" (${F[2]}). Teach 3 very short, very useful phrases for it, ONE AT A TIME: say it slowly, they repeat ("Your turn! Say: …"), then a simple question where they must use it.`, done: 1 });
+    }
+    if (mode === "practice" && this.full(p)) {
+      st.push({ t: 4, d: `PRACTICE TIME: "Now let's practise today's phrases!" Make ${S.name} USE each of today's phrases in their own sentence, one by one, with a question or a tiny situation: ${p.chunks.map(x => `"${x.en}"`).join(", ")}. If they forget, give the start of the sentence.` });
+    }
     if (mode === "lesson" && this.full(p)) {
       p.chunks.forEach((c, i) => {
         st.push({ t: 1, d: `${i ? "" : `ANNOUNCE THE LESSON first, clearly: "OK! Before we chat, let's learn something new together. Today: ${p.theme}!" Then `}TEACH PHRASE ${i + 1} of 3: "${c.en}". Say it slowly and clearly, show it in a tiny example from your own life, then ask ${S.name} to say it: "Your turn! Say: ${c.en}".` });
-        st.push({ t: 2, d: `PRACTISE PHRASE ${i + 1}: "${c.en}". If they said it well, praise it specifically in a few words. If not, say it again slowly and ask them to repeat. Then ask a simple question where THEY must use "${c.en}" in their own sentence about their life.` });
+        st.push({ t: 2, done: i === 2 ? 1 : 0, d: `PRACTISE PHRASE ${i + 1}: "${c.en}". If they said it well, praise it specifically in a few words. If not, say it again slowly and ask them to repeat. Then ask a simple question where THEY must use "${c.en}" in their own sentence about their life.` });
       });
     }
     if (rv.length >= 2) st.push({ t: 2, d: `REVIEW: "Now a quick review!" Make ${S.name} say these old phrases themselves, one by one, with a question or a tiny situation for each (never translate): ${rv.map(x => `"${x}"`).join(", ")}.` });
+    if (mode === "practice" && this.full(p) && p.game) st.push({ t: 4, d: `GAME TIME: "Let's play a little game!" ${p.game.rules} Keep it very simple and fun.` });
     if (mode === "lesson" && this.full(p)) {
       st.push({ t: 2, d: `SAY IT WITH ME: "Say it with me!" Say one short sentence from today (${p.shadow.slice(0, 2).map(x => `"${x}"`).join(" or ")}) at a natural rhythm, they repeat it with you. Do it twice, with two sentences.` });
       if (p.game) st.push({ t: 4, d: `GAME TIME: "Let's play a little game!" ${p.game.rules} Keep it very simple and fun.` });
     }
     st.push({ t: 8, d: `TALK: now chat freely about ${S.name}'s life, but create chances to reuse today's phrases. Push them to say MORE: ask "Why?", "Tell me more!", give the start of a sentence. When they make an important mistake, say the correct sentence and ask them to say it again ("Say it again: …").` });
-    if (mode === "lesson" && this.full(p)) st.push({ t: 1, d: `WRAP-UP: in 2 short sentences, tell ${S.name} what they learned today (${p.chunks.map(x => `"${x.en}"`).join(", ")}). Tell them what to do next: listen to today's podcast and chant in their English Box, and that you will review it tomorrow. Then ask if they want to keep chatting.` });
+    if (mode === "lesson" && this.full(p)) st.push({ t: 1, d: `WRAP-UP: in 2 short sentences, tell ${S.name} what they learned today (${p.chunks.map(x => `"${x.en}"`).join(", ")}). Tell them what to do next: listen to today's podcast and chant in their English Box, and that you will review it tomorrow. Then keep chatting with a new easy question.` });
     return st;
   },
   reviewEn(n = 6) { return dueIds().filter(id => /^x:/.test(id)).slice(0, n).map(id => ITEM[id] && ITEM[id].en).filter(Boolean); },
