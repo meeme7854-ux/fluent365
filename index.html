@@ -3402,7 +3402,7 @@ function drawChart(el) {
 }
 
 // ---------- Démarrage ----------
-const boot = () => { route(); initCaps(); if (S && S.name) Clips.preload(); setTimeout(() => { if (!(navigator.connection && navigator.connection.saveData)) KokoroLocal.start(); }, 2500); };
+const boot = () => { if (!(window.claude && window.claude.use)) Gemini.attach(); route(); initCaps(); if (S && S.name) Clips.preload(); setTimeout(() => { if (!(navigator.connection && navigator.connection.saveData)) KokoroLocal.start(); }, 2500); };
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot); else boot();
 
 </script>
