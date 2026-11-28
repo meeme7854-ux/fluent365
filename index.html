@@ -807,7 +807,7 @@ const GeminiVoice = {
   async url(text, who, emo, slow) {
     const k = who + "|" + (slow ? "slow|" : "") + text; if (this.cache[k]) return this.cache[k];
     if (!Gemini.key || Date.now() < this.offUntil || navigator.onLine === false) return null;
-    const body = { contents: [{ role: "user", parts: [{ text: this.style(who, emo, slow) + text }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: this.voices[who] || "Kore" } } } } };
+    const body = { contents: [{ role: "user", parts: [{ text: "DIRECTOR'S NOTES (do not read aloud): " + this.style(who, emo, slow).replace(/ Say: $/, "") + " Read ONLY the transcript below, EXACTLY word for word: do not add, change, repeat or answer anything.\n\nTRANSCRIPT:\n" + text }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: this.voices[who] || "Kore" } } } } };
     // Chaque modèle de voix a sa propre limite gratuite : on passe au suivant quand l'un est épuisé
     let list = (this.good ? [this.good] : []).concat(this.models.filter(x => x !== this.good), (this.extra || []).filter(x => x !== this.good && !this.models.includes(x))), discovered = !!this.extra;
     for (let i = 0; i < list.length; i++) {
