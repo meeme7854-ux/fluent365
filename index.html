@@ -1537,7 +1537,7 @@ function repeatBlock(target, onDone, opts = {}) {
   const box = document.createElement("div"); box.className = "repeat needs-mic-refresh";
   const draw = () => {
     box.innerHTML = Cap.dict
-      ? `<button class="btn mic" type="button">🎙️ ${opts.label || "Répéter"}</button><div class="heard" aria-live="polite"></div>`
+      ? `<button class="btn mic" type="button">🎙️ ${opts.label || "Répéter"}</button><div class="heard" aria-live="polite"></div><button class="linkbtn selfok" type="button" hidden>Je l'ai dit à voix haute, continuer sans vérifier</button>`
       : `<p class="muted small">🎤 Touche le champ, puis le micro de ton clavier, et dis la phrase.</p>
          <div class="kbd"><input class="kin" type="text" placeholder="Parle avec le micro du clavier…" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn primary kok" type="button">Vérifier</button></div>
          <div class="heard" aria-live="polite"></div><button class="linkbtn selfok" type="button">Je l'ai dit à voix haute, continuer sans vérifier</button>`;
@@ -1551,7 +1551,7 @@ function repeatBlock(target, onDone, opts = {}) {
       heard.textContent = "";
       Mic.listen(opts.maxMs || est, t => { heard.textContent = t; }).then(said => {
         mb.classList.remove("live"); mb.textContent = "🎙️ " + (opts.label || "Répéter");
-        if (!said) { heard.textContent = "Je n'ai rien entendu. Réessaie, un peu plus fort."; return; }
+        if (!said) { heard.textContent = "Je n'ai rien entendu. Réessaie, un peu plus fort."; const so2 = $(".selfok", box); if (so2) so2.hidden = false; return; }
         const r = scoreHtml(target, said); heard.innerHTML = r.html; onDone(r.pct, said);
       }).catch(e => {
         mb.classList.remove("live"); mb.textContent = "🎙️ " + (opts.label || "Répéter");
@@ -1758,7 +1758,7 @@ function stepTalk(m, stage, finish) {
   let listened = false;
   $("#play").onclick = async () => {
     for (let i = 0; i < m.dialogue.length && my === runId; i++) {
-      const el = $$(".msg", stage)[i]; el.classList.add("play");
+      const el = $$(".msg", stage)[i]; if (!el || !$("#play", stage)) return; el.classList.add("play");
       el.scrollIntoView({ block: "nearest", behavior: "smooth" });
       const ok = await Voice.say(m.dialogue[i][1], { who: vOf(m.dialogue[i][0]), emo: emoOf(i) }); el.classList.remove("play"); if (!ok) return; await sleep(350);
     }
@@ -1810,11 +1810,13 @@ function stepSong(m, stage, finish) {
   upd();
   const hl = (i, cls) => lines.forEach((l, k) => { l.classList.toggle("on", k === i); l.classList.toggle("you", k === i && cls === "you"); });
   $("#sing").onclick = async () => {
+    Voice.stop(); beat.stop(); await sleep(80);
     beat.start();
     for (let i = 0; i < lines.length && my === runId; i++) { hl(i); if (!(await Voice.say(m.song.lines[i], { rate: 0.95 }))) { beat.stop(); hl(-1); return; } await sleep(250); }
     beat.stop(); hl(-1); listened = true; upd();
   };
   $("#rec").onclick = async () => {
+    Voice.stop(); beat.stop(); await sleep(80);
     beat.start();
     for (let i = 0; i < lines.length && my === runId; i++) {
       hl(i); if (!(await Voice.say(m.song.lines[i], { rate: 0.95 }))) { beat.stop(); hl(-1); return; }
@@ -1917,9 +1919,9 @@ function viewReview() {
     <div id="stage" class="stage"></div>`;
   const stage = $("#stage");
   if (!seen) { stage.innerHTML = `<div class="card center"><p>Aucun mot à réviser pour l'instant. Les mots arrivent ici après l'étape « Reconnaître » du premier module.</p><button class="btn primary" id="gp">Aller au parcours</button></div>`; $("#gp").onclick = () => go("parcours"); return; }
+  const start = ids => runReview(stage, ids, (g, n) => { stage.innerHTML = `<div class="done card"><div class="tick">✓</div><h2>${g}/${n} justes</h2><p>Les mots ratés reviennent aujourd'hui, les autres plus tard.</p><button class="btn primary" id="hb">Parcours</button></div>`; $("#hb").onclick = () => go("parcours"); renderShellBadge(); });
   if (!due.length) { stage.innerHTML = `<div class="card center"><h2>Tout est à jour ✓</h2><p>Rien à réviser aujourd'hui. Prochaine révision : ${nextDueLabel()}.</p><button class="btn soft" id="extra">Réviser 10 mots quand même</button></div>`; $("#extra").onclick = () => start(pick(seenIds(), 10)); return; }
   stage.innerHTML = `<div class="card center"><h2>${due.length} à réviser</h2><p>Environ ${Math.max(1, Math.round(due.length * 8 / 60))} min.</p><button class="btn primary" id="go">Commencer</button></div>`;
-  const start = ids => runReview(stage, ids, (g, n) => { stage.innerHTML = `<div class="done card"><div class="tick">✓</div><h2>${g}/${n} justes</h2><p>Les mots ratés reviennent aujourd'hui, les autres plus tard.</p><button class="btn primary" id="hb">Parcours</button></div>`; $("#hb").onclick = () => go("parcours"); renderShellBadge(); });
   $("#go").onclick = () => start(due.slice(0, 40));
 }
 function renderShellBadge() { const t = $$(".tab")[2]; if (t) { const d = dueIds().length; t.innerHTML = "Révisions" + (d ? ` <span class="badge">${d}</span>` : ""); } }
