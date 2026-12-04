@@ -444,7 +444,7 @@ const NARRATOR_HELLO = {
 
 const PROGRAM = [
   { id: "L1", months: "Mois 1–2", title: "Moi et mon quotidien", goal: "Immersion totale : écouter, reconnaître, répéter. 7 univers du quotidien.", ready: true },
-  { id: "L2", months: "Mois 3–4", title: "Je décris et je dialogue", goal: "Décrire ta journée, ta maison, toi-même en phrases complètes. Premiers vrais dialogues : courses, météo, famille, sorties.", ready: false },
+  { id: "L2", months: "Mois 3–4", title: "Je décris et je dialogue", goal: "Décrire ta journée, ta maison, toi-même en phrases complètes. Premiers vrais dialogues : courses, météo, famille, sorties.", ready: true },
   { id: "L3", months: "Mois 5–6", title: "Conversations de tous les jours", goal: "Conversations IA quotidiennes, réponses chrono, demander et répondre sans réfléchir.", ready: false },
   { id: "L4", months: "Mois 7–9", title: "Raconter et donner mon avis", goal: "Raconter ce qui s'est passé, des histoires, des projets. Parler 5 minutes d'affilée.", ready: false },
   { id: "L5", months: "Mois 10–12", title: "Discussions longues, niveau soutenu", goal: "Débattre, nuancer, argumenter. Anglais naturel et soutenu.", ready: false }
@@ -635,6 +635,36 @@ const MODULES = [
     ],
     song: { title: "Drive Song", lines: ["Get in the car, buckle up,", "Key in, start it, here we go,", "Red light stop, green light go,", "Turn left, turn right, nice and slow,", "Lots of traffic, beep beep beep,", "Almost there, the road is sweet!"] },
     monologue: "Describe your car or how you travel: where you go, how, and what you see on the road."
+  },
+  {
+    id: "market", level: "L2", title: "At the market", fr: "Au marché", emoji: "🛒", partner: "jake",
+    scene: [
+      ["🛒", "On Saturday morning, I go to the market."], ["👜", "I take a big bag and some money."], ["🍅", "The tomatoes are red and very fresh today."],
+      ["🧅", "I need two kilos of onions for the week."], ["🐟", "The fish is fresh. It comes from the sea this morning."], ["🍌", "I buy a bunch of bananas for breakfast."],
+      ["💬", "I ask the seller: how much is it?"], ["💰", "It's a little expensive, so I ask for a better price."], ["🤝", "The seller says okay. We both smile."],
+      ["💵", "I pay with cash and I get my change."], ["🧾", "I check the change. Everything is right."], ["🏠", "My bag is full. I go back home happy."]
+    ],
+    words: [
+      ["market", "🛒", "le marché"], ["seller", "🧑‍🌾", "le vendeur"], ["price", "🏷️", "le prix"], ["money", "💰", "l'argent"],
+      ["change", "🪙", "la monnaie"], ["bag", "👜", "le sac"], ["tomato", "🍅", "la tomate"], ["onion", "🧅", "l'oignon"],
+      ["fish", "🐟", "le poisson"], ["rice", "🍚", "le riz"], ["kilo", "⚖️", "le kilo"], ["cheap", "👍", "pas cher"],
+      ["expensive", "💸", "cher"], ["fresh", "🌿", "frais"]
+    ],
+    chunks: [
+      ["How much is it?", "C'est combien ?"], ["Can I have two kilos, please?", "Je peux avoir deux kilos, s'il vous plaît ?"], ["It's too expensive.", "C'est trop cher."],
+      ["Can you give me a better price?", "Vous pouvez me faire un meilleur prix ?"], ["I'll take it.", "Je le prends."], ["Do you have any change?", "Vous avez de la monnaie ?"],
+      ["Is it fresh?", "C'est frais ?"], ["That's all, thank you.", "C'est tout, merci."]
+    ],
+    shadow: ["Excuse me, how much is it?", "Can I have two kilos of onions, please?", "Oh, it's too expensive for me.", "Can you give me a better price?", "Okay, I'll take it. Here you go.", "That's all, thank you very much!"],
+    dialogue: [
+      ["A", "Hey! Fresh tomatoes, fresh onions! What do you need today?", "happy"], ["B", "Hello! How much are the tomatoes?"],
+      ["A", "They're two dollars a kilo. Very fresh, from my farm!", "happy"], ["B", "Can I have two kilos, please?"],
+      ["A", "Sure! Anything else? The fish is great today.", "think"], ["B", "How much is the fish?"],
+      ["A", "Ten dollars for this big one.", "neutral"], ["B", "It's too expensive. Can you give me a better price?"],
+      ["A", "Hmm... okay, eight dollars, just for you!", "laugh"], ["B", "Great, I'll take it. That's all, thank you."]
+    ],
+    song: { title: "Market Song", lines: ["Saturday morning, bag in my hand,", "Off to the market, isn't it grand?", "How much is it? Two kilos, please,", "Tomatoes, onions, fish and peas!", "Too expensive? Ask again,", "Better price, my market friend!"] },
+    monologue: "Tell me about the market near you: what you buy, how much things cost, and how you ask for a better price."
   }
 ];
 
@@ -1327,9 +1357,9 @@ function streak() {
 function calendar() {
   const dayN = Math.max(1, daysBetween(S.start, today()) + 1);
   const month = Math.min(12, Math.ceil(dayN / 30.4));
-  const L1days = 61, total = MODULES.length * STEP_COUNT;
+  const L1m = MODULES.filter(m => m.level === "L1"), L1days = 61, total = L1m.length * STEP_COUNT;
   const expected = Math.min(total, Math.round(dayN / L1days * total));
-  const actual = totalSteps();
+  const actual = Math.min(total, L1m.reduce((a, m) => a + doneOf(m), 0));
   const diff = actual - expected;
   const status = diff >= 2 ? ["En avance", "good"] : diff >= -3 ? ["Dans les temps", "ok"] : ["En retard", "warn"];
   return { dayN, month, expected, actual, total, status, diff };
@@ -1459,10 +1489,15 @@ function viewAccueil() {
 }
 
 // ---------- Parcours : les modules du niveau en cours ----------
+let parcoursLevel = null;
 function viewParcours() {
-  const main = $("#main"), L = PROGRAM[0], cal = calendar();
+  const cur = MODULES[currentModuleIdx()].level, li0 = PROGRAM.findIndex(x => x.id === cur);
+  const li = parcoursLevel != null && parcoursLevel <= li0 ? parcoursLevel : li0; parcoursLevel = null;
+  const main = $("#main"), L = PROGRAM[li], cal = calendar();
   const mods = MODULES.filter(m => m.level === L.id);
-  main.innerHTML = `<div class="vhead"><p class="months">${L.months} · Niveau 1</p><h1 class="vt">${L.title}</h1><p class="muted small">${cal.actual}/${cal.total} étapes · <span class="chip ${cal.status[1]}">${cal.status[0]}</span></p></div>
+  const lvDone = mods.reduce((a, m) => a + doneOf(m), 0), lvTot = mods.length * STEP_COUNT;
+  const tabs = li0 > 0 ? `<div class="row">${PROGRAM.slice(0, li0 + 1).map((x, k) => `<button class="pchip ${k === li ? "on" : ""}" data-lv="${k}" type="button">Niveau ${k + 1}${k < li0 ? " ✓" : ""}</button>`).join("")}</div>` : "";
+  main.innerHTML = `${tabs}<div class="vhead"><p class="months">${L.months} · Niveau ${li + 1}</p><h1 class="vt">${L.title}</h1><p class="muted small">${li === 0 ? `${cal.actual}/${cal.total} étapes · <span class="chip ${cal.status[1]}">${cal.status[0]}</span>` : `${lvDone}/${lvTot} étapes · de nouveaux modules arrivent bientôt`}</p></div>
     <ol class="line">${mods.map(m => {
     const idx = MODULES.indexOf(m), un = moduleUnlocked(idx), d = doneOf(m), full = d >= STEP_COUNT;
     return `<li class="station ${full ? "full" : un ? "open" : "shut"}">
@@ -1475,6 +1510,7 @@ function viewParcours() {
   }).join("")}</ol>
     <a class="btn ghost" href="#programme">🗺️ Niveaux suivants (mois 3 à 12)</a>`;
   $$(".stbtn", main).forEach(b => b.onclick = () => openModule(+b.dataset.m));
+  $$("[data-lv]", main).forEach(b => b.onclick = () => { parcoursLevel = +b.dataset.lv; viewParcours(); });
 }
 function viewProgramme() {
   const main = $("#main");
