@@ -665,6 +665,186 @@ const MODULES = [
     ],
     song: { title: "Market Song", lines: ["Saturday morning, bag in my hand,", "Off to the market, isn't it grand?", "How much is it? Two kilos, please,", "Tomatoes, onions, fish and peas!", "Too expensive? Ask again,", "Better price, my market friend!"] },
     monologue: "Tell me about the market near you: what you buy, how much things cost, and how you ask for a better price."
+  },
+  {
+    id: "weather", level: "L2", title: "The weather", fr: "La météo", emoji: "🌦️", partner: "emma",
+    scene: [
+      ["🪟", "In the morning, I look out of the window."], ["☀️", "Today it's sunny and hot."], ["🥵", "It's very hot, so I drink a lot of water."],
+      ["☁️", "In the afternoon, the sky is grey."], ["🌬️", "It's windy. My hat flies away!"], ["🌧️", "Now it's raining. I need my umbrella."],
+      ["☂️", "I open my umbrella and walk fast."], ["⛈️", "There is a big storm tonight."], ["🥶", "In the evening, it's cold."],
+      ["🧥", "I put on my jacket."], ["📱", "I check the weather on my phone."], ["🌈", "Tomorrow it will be nice again."]
+    ],
+    words: [
+      ["weather", "🌦️", "la météo"], ["sun", "☀️", "le soleil"], ["rain", "🌧️", "la pluie"], ["wind", "🌬️", "le vent"],
+      ["cloud", "☁️", "le nuage"], ["storm", "⛈️", "l'orage"], ["sky", "🌤️", "le ciel"], ["hot", "🥵", "chaud"],
+      ["cold", "🥶", "froid"], ["warm", "🌡️", "doux"], ["umbrella", "☂️", "le parapluie"], ["season", "🍂", "la saison"],
+      ["sunny", "😎", "ensoleillé"], ["rainy", "💧", "pluvieux"]
+    ],
+    chunks: [
+      ["What's the weather like?", "Il fait quel temps ?"], ["It's really hot today.", "Il fait vraiment chaud aujourd'hui."], ["It's going to rain.", "Il va pleuvoir."],
+      ["Take an umbrella.", "Prends un parapluie."], ["What a nice day!", "Quelle belle journée !"], ["I'm freezing!", "Je gèle !"],
+      ["It's a bit cloudy.", "C'est un peu nuageux."], ["I love this weather.", "J'adore ce temps."]
+    ],
+    shadow: ["What's the weather like today?", "It's really hot, I need water.", "Look at the sky, it's going to rain.", "Take an umbrella with you.", "Brr, I'm freezing!", "What a nice day! Let's go out."],
+    dialogue: [
+      ["A", "Good morning! What's the weather like today?", "happy"], ["B", "It's sunny and really hot!"],
+      ["A", "Oh, I love this weather! Let's go to the park.", "laugh"], ["B", "Okay, but look at the sky. It's a bit cloudy."],
+      ["A", "Hmm... is it going to rain?", "think"], ["B", "Maybe. Take an umbrella."],
+      ["A", "Oh no, it's raining now! And it's windy!", "surprised"], ["B", "Come under my umbrella!"],
+      ["A", "Thanks! Brr... I'm freezing!", "laugh"], ["B", "Let's go home and drink some tea."]
+    ],
+    song: { title: "Weather Song", lines: ["Sun in the morning, hot hot hot,", "Drink some water, drink a lot!", "Clouds in the sky, the wind is strong,", "Rain is coming, it won't be long,", "Open the umbrella, walk with me,", "Rain or sun, we're happy and free!"] },
+    monologue: "Tell me about the weather where you live: is it hot or cold, when does it rain, and what weather do you like?"
+  },
+  {
+    id: "family", level: "L2", title: "My family", fr: "Ma famille", emoji: "👨‍👩‍👧‍👦", partner: "patel",
+    scene: [
+      ["👨‍👩‍👧‍👦", "This is my family. We are six."], ["👨", "This is my father. He is tall and funny."], ["👩", "This is my mother. She is kind and she cooks very well."],
+      ["👦", "This is my big brother. He works in a bank."], ["👧", "This is my little sister. She is ten years old."], ["👴", "My grandfather is old, but he walks every day."],
+      ["👵", "My grandmother tells us stories."], ["🏠", "We live in the same house."], ["🍲", "In the evening, we eat together."],
+      ["😂", "We talk and we laugh a lot."], ["🎂", "On Sunday, it's my sister's birthday."], ["❤️", "I love my family very much."]
+    ],
+    words: [
+      ["family", "👨‍👩‍👧‍👦", "la famille"], ["father", "👨", "le père"], ["mother", "👩", "la mère"], ["parents", "👫", "les parents"],
+      ["brother", "👦", "le frère"], ["sister", "👧", "la sœur"], ["grandfather", "👴", "le grand-père"], ["grandmother", "👵", "la grand-mère"],
+      ["uncle", "🧔", "l'oncle"], ["aunt", "👩‍🦱", "la tante"], ["cousin", "🧑", "le cousin"], ["baby", "👶", "le bébé"],
+      ["old", "🦳", "vieux, âgé"], ["young", "🧒", "jeune"]
+    ],
+    chunks: [
+      ["Do you have brothers or sisters?", "Tu as des frères ou des sœurs ?"], ["I have two brothers.", "J'ai deux frères."], ["She looks like my mother.", "Elle ressemble à ma mère."],
+      ["How old is he?", "Il a quel âge ?"], ["We're very close.", "On est très proches."], ["He's the oldest.", "C'est l'aîné."],
+      ["I miss my family.", "Ma famille me manque."], ["Say hi to your mom!", "Dis bonjour à ta mère !"]
+    ],
+    shadow: ["Do you have brothers or sisters?", "I have one brother and one sister.", "My sister looks like my mother.", "My brother is the oldest.", "We're very close, we laugh a lot.", "Say hi to your mom for me!"],
+    dialogue: [
+      ["A", "Oh, what a lovely photo! Is this your family?", "warm"], ["B", "Yes! This is my father, and this is my mother."],
+      ["A", "Your mother is beautiful. Do you have brothers or sisters?", "happy"], ["B", "I have one brother and one sister."],
+      ["A", "And who is this little girl?", "think"], ["B", "That's my sister. She is ten years old."],
+      ["A", "She looks like your mother!", "surprised"], ["B", "Yes, everybody says that!"],
+      ["A", "You look very close. Do you miss them?", "warm"], ["B", "Yes, I miss my family. I call them every week."]
+    ],
+    song: { title: "Family Song", lines: ["Mother, father, sister, brother,", "We all live with one another,", "Grandpa walks and Grandma sings,", "Little baby, little things,", "Eat together, laugh a lot,", "Family is the best I've got!"] },
+    monologue: "Tell me about your family: who they are, what they look like, and what you do together."
+  },
+  {
+    id: "cook", level: "L2", title: "Let's cook!", fr: "Manger et cuisiner", emoji: "🍲", partner: "jake",
+    scene: [
+      ["😋", "I'm hungry. Let's cook dinner!"], ["🧺", "First, I take the vegetables."], ["🧼", "I wash my hands and the vegetables."],
+      ["🔪", "I cut the onions and the tomatoes."], ["🫒", "I put a little oil in the pan."], ["🔥", "I cook the onions for five minutes."],
+      ["🍗", "Then I add the chicken."], ["🧂", "I add salt and pepper."], ["🥄", "I mix it and I taste it."],
+      ["🍚", "The rice is ready."], ["🍽️", "Dinner is ready! I put it on the plate."], ["👍", "It's delicious. I'm full now."]
+    ],
+    words: [
+      ["cook", "👨‍🍳", "cuisiner"], ["pan", "🍳", "la poêle"], ["pot", "🍲", "la marmite"], ["oil", "🫒", "l'huile"],
+      ["salt", "🧂", "le sel"], ["pepper", "🌶️", "le poivre"], ["chicken", "🍗", "le poulet"], ["meat", "🥩", "la viande"],
+      ["vegetables", "🥕", "les légumes"], ["recipe", "📖", "la recette"], ["hungry", "😋", "avoir faim"], ["full", "😌", "rassasié"],
+      ["sweet", "🍬", "sucré"], ["spicy", "🌶️", "épicé"]
+    ],
+    chunks: [
+      ["I'm hungry.", "J'ai faim."], ["What's for dinner?", "Qu'est-ce qu'on mange ce soir ?"], ["Can you pass me the salt?", "Tu peux me passer le sel ?"],
+      ["It smells good!", "Ça sent bon !"], ["Taste this.", "Goûte ça."], ["It needs more salt.", "Il faut plus de sel."],
+      ["It's delicious!", "C'est délicieux !"], ["I'm full.", "Je n'ai plus faim."]
+    ],
+    shadow: ["I'm so hungry. What's for dinner?", "Can you pass me the salt, please?", "Mmm, it smells good!", "Here, taste this.", "Hmm, it needs more salt.", "It's delicious! I'm full now."],
+    dialogue: [
+      ["A", "Hey! I'm so hungry. What's for dinner?", "happy"], ["B", "Chicken with rice and vegetables."],
+      ["A", "Nice! Can I help? I can cut the onions.", "think"], ["B", "Yes, please. And wash the tomatoes."],
+      ["A", "Mmm, it smells good! What's in it?", "surprised"], ["B", "Onions, tomatoes, a little oil and pepper. Taste this."],
+      ["A", "Hmm... it needs more salt.", "think"], ["B", "Okay. Can you pass me the salt?"],
+      ["A", "Here you go. Wow, now it's delicious!", "laugh"], ["B", "Thanks! Let's eat."]
+    ],
+    song: { title: "Cooking Song", lines: ["Wash your hands and wash the food,", "Cut the onions, nice and good,", "Oil in the pan, the fire is on,", "Chicken, pepper, salt, and done!", "Taste it, mix it, smells so sweet,", "Dinner's ready, let's all eat!"] },
+    monologue: "Tell me how you cook your favorite dish: what you need, and what you do first, then, and at the end."
+  },
+  {
+    id: "weekend", level: "L2", title: "The weekend", fr: "Le week-end", emoji: "🎉", partner: "emma",
+    scene: [
+      ["🎉", "It's Saturday! No school, no work."], ["😴", "I wake up late, at ten o'clock."], ["🧹", "In the morning, I clean my room."],
+      ["📞", "My friend calls me. She wants to go out."], ["🌳", "We meet at the park at two o'clock."], ["⚽", "We play football with other friends."],
+      ["🍦", "After the game, we eat ice cream."], ["🎬", "In the evening, we go to the cinema."], ["🍿", "The film is funny and we laugh a lot."],
+      ["⛪", "On Sunday morning, I visit my family."], ["🛋️", "In the afternoon, I relax at home."], ["😊", "It was a great weekend!"]
+    ],
+    words: [
+      ["weekend", "🎉", "le week-end"], ["Saturday", "6️⃣", "samedi"], ["Sunday", "7️⃣", "dimanche"], ["friend", "🧑‍🤝‍🧑", "l'ami"],
+      ["park", "🌳", "le parc"], ["cinema", "🎬", "le cinéma"], ["film", "🍿", "le film"], ["football", "⚽", "le foot"],
+      ["party", "🥳", "la fête"], ["beach", "🏖️", "la plage"], ["music", "🎵", "la musique"], ["free", "🆓", "libre"],
+      ["late", "⏰", "tard"], ["fun", "😄", "amusant"]
+    ],
+    chunks: [
+      ["What are you doing this weekend?", "Tu fais quoi ce week-end ?"], ["Do you want to go out?", "Tu veux sortir ?"], ["Let's meet at two.", "On se retrouve à deux heures."],
+      ["I'm free on Saturday.", "Je suis libre samedi."], ["Sounds good!", "Ça marche !"], ["I can't, I'm busy.", "Je ne peux pas, je suis occupé."],
+      ["How was your weekend?", "C'était comment ton week-end ?"], ["It was great!", "C'était super !"]
+    ],
+    shadow: ["What are you doing this weekend?", "I'm free on Saturday. Do you want to go out?", "Let's meet at the park at two.", "Sounds good! See you there.", "How was your weekend?", "It was great, thanks!"],
+    dialogue: [
+      ["A", "Hey! What are you doing this weekend?", "happy"], ["B", "Nothing much. I'm free on Saturday."],
+      ["A", "Do you want to go out? We can play football at the park.", "think"], ["B", "Sounds good! What time?"],
+      ["A", "Let's meet at two. And after, the cinema?", "happy"], ["B", "Yes! Which film?"],
+      ["A", "A funny one! I don't want a sad film.", "laugh"], ["B", "Me too. And on Sunday?"],
+      ["A", "On Sunday I'm busy. I visit my grandmother.", "warm"], ["B", "Okay. See you on Saturday!"]
+    ],
+    song: { title: "Weekend Song", lines: ["Saturday, Saturday, sleep in late,", "Call my friend, I can't wait!", "Football in the park at two,", "Ice cream, cinema, me and you,", "Sunday family, then relax,", "Weekend's great, that's a fact!"] },
+    monologue: "Tell me about your last weekend: what you did on Saturday and on Sunday, and with who."
+  },
+  {
+    id: "health", level: "L2", title: "I don't feel well", fr: "Corps et santé", emoji: "🤒", partner: "patel",
+    scene: [
+      ["🤒", "This morning, I don't feel well."], ["🤕", "I have a headache."], ["😷", "I have a cough and a sore throat."],
+      ["🌡️", "I take my temperature. I have a fever."], ["🛏️", "I stay in bed and I rest."], ["📞", "I call the doctor."],
+      ["🩺", "The doctor asks: where does it hurt?"], ["🗣️", "I say: my throat hurts, and my head."], ["💊", "She gives me some medicine."],
+      ["🍵", "I drink hot tea with honey."], ["😴", "I sleep a lot."], ["💪", "Two days later, I feel better!"]
+    ],
+    words: [
+      ["head", "🙆", "la tête"], ["throat", "🗣️", "la gorge"], ["stomach", "🤰", "le ventre"], ["back", "🔙", "le dos"],
+      ["arm", "💪", "le bras"], ["leg", "🦵", "la jambe"], ["fever", "🌡️", "la fièvre"], ["cough", "😷", "la toux"],
+      ["doctor", "🩺", "le médecin"], ["medicine", "💊", "le médicament"], ["sick", "🤒", "malade"], ["tired", "🥱", "fatigué"],
+      ["pain", "🤕", "la douleur"], ["rest", "🛏️", "le repos"]
+    ],
+    chunks: [
+      ["I don't feel well.", "Je ne me sens pas bien."], ["I have a headache.", "J'ai mal à la tête."], ["My stomach hurts.", "J'ai mal au ventre."],
+      ["Where does it hurt?", "Où as-tu mal ?"], ["I need to see a doctor.", "Je dois voir un médecin."], ["Take care of yourself.", "Prends soin de toi."],
+      ["Get well soon!", "Bon rétablissement !"], ["I feel better.", "Je me sens mieux."]
+    ],
+    shadow: ["I don't feel well today.", "I have a headache and a fever.", "My throat hurts when I talk.", "I need to see a doctor.", "Take care of yourself. Get well soon!", "Thanks, I feel better now."],
+    dialogue: [
+      ["A", "Oh dear, you look tired. Are you okay?", "sad"], ["B", "Not really. I don't feel well."],
+      ["A", "Oh no. Where does it hurt?", "think"], ["B", "I have a headache, and my throat hurts."],
+      ["A", "Do you have a fever?", "think"], ["B", "Yes, a little. And I have a cough."],
+      ["A", "You need to rest. Drink hot tea with honey.", "warm"], ["B", "Thank you. Maybe I need to see a doctor."],
+      ["A", "Yes, good idea. Take care of yourself, dear. Get well soon!", "warm"], ["B", "Thank you, Mrs. Patel. You're very kind."]
+    ],
+    song: { title: "Get Well Song", lines: ["Head and throat and back and arm,", "Stomach, leg, keep them warm,", "Fever, cough, I'm feeling bad,", "Call the doctor, don't be sad,", "Tea with honey, rest in bed,", "Get well soon, the doctor said!"] },
+    monologue: "Tell me about the last time you were sick: how you felt, where it hurt, and what you did to feel better."
+  },
+  {
+    id: "city", level: "L2", title: "In town", fr: "En ville", emoji: "🏙️", partner: "jake",
+    scene: [
+      ["🏙️", "Today, I go to town."], ["🚌", "I take the bus. It's number five."], ["🏦", "First, I go to the bank."],
+      ["💊", "Next to the bank, there is a pharmacy."], ["🏤", "Then I go to the post office."], ["❓", "I'm lost. I ask a man for help."],
+      ["🗣️", "Excuse me, where is the hospital?"], ["👉", "He says: go straight, then turn left."], ["🏥", "The hospital is across from the school."],
+      ["☕", "I stop at a café and drink a coffee."], ["🛍️", "I buy a shirt in a small shop."], ["🚏", "I wait at the bus stop and go back home."]
+    ],
+    words: [
+      ["town", "🏙️", "la ville"], ["street", "🛣️", "la rue"], ["bank", "🏦", "la banque"], ["pharmacy", "💊", "la pharmacie"],
+      ["hospital", "🏥", "l'hôpital"], ["post office", "🏤", "la poste"], ["school", "🏫", "l'école"], ["shop", "🛍️", "le magasin"],
+      ["café", "☕", "le café"], ["bus stop", "🚏", "l'arrêt de bus"], ["near", "📍", "près"], ["far", "🗺️", "loin"],
+      ["next to", "↔️", "à côté de"], ["across from", "🔁", "en face de"]
+    ],
+    chunks: [
+      ["Excuse me, where is the bank?", "Excusez-moi, où est la banque ?"], ["Is it far?", "C'est loin ?"], ["It's next to the pharmacy.", "C'est à côté de la pharmacie."],
+      ["It's across from the school.", "C'est en face de l'école."], ["Go straight, then turn left.", "Allez tout droit, puis tournez à gauche."], ["I'm lost.", "Je suis perdu."],
+      ["Which bus goes to the center?", "Quel bus va au centre ?"], ["Thanks for your help!", "Merci pour votre aide !"]
+    ],
+    shadow: ["Excuse me, where is the bank?", "Is it far from here?", "Go straight, then turn left.", "It's next to the pharmacy.", "Sorry, I'm lost.", "Thanks a lot for your help!"],
+    dialogue: [
+      ["A", "Hey, you look lost. Can I help you?", "think"], ["B", "Yes, please. Excuse me, where is the post office?"],
+      ["A", "The post office? It's not far. Go straight, then turn left.", "happy"], ["B", "Straight, then left. Okay. Is it next to the bank?"],
+      ["A", "No, it's across from the bank, next to the pharmacy.", "neutral"], ["B", "And which bus goes to the hospital?"],
+      ["A", "Number five. The bus stop is right there.", "happy"], ["B", "Great! Thanks for your help!"],
+      ["A", "No problem! Welcome to town, man!", "laugh"], ["B", "Thanks! Have a nice day."]
+    ],
+    song: { title: "Town Song", lines: ["Take the bus to the town,", "Bank and shops all around,", "Excuse me, where is the post?", "Straight and left, it's very close!", "Pharmacy next to the bank,", "Thanks for your help, I say thanks!"] },
+    monologue: "Tell me about your town: what places there are, where they are, and how you go from your house to the center."
   }
 ];
 
@@ -1497,7 +1677,7 @@ function viewParcours() {
   const mods = MODULES.filter(m => m.level === L.id);
   const lvDone = mods.reduce((a, m) => a + doneOf(m), 0), lvTot = mods.length * STEP_COUNT;
   const tabs = li0 > 0 ? `<div class="row">${PROGRAM.slice(0, li0 + 1).map((x, k) => `<button class="pchip ${k === li ? "on" : ""}" data-lv="${k}" type="button">Niveau ${k + 1}${k < li0 ? " ✓" : ""}</button>`).join("")}</div>` : "";
-  main.innerHTML = `${tabs}<div class="vhead"><p class="months">${L.months} · Niveau ${li + 1}</p><h1 class="vt">${L.title}</h1><p class="muted small">${li === 0 ? `${cal.actual}/${cal.total} étapes · <span class="chip ${cal.status[1]}">${cal.status[0]}</span>` : `${lvDone}/${lvTot} étapes · de nouveaux modules arrivent bientôt`}</p></div>
+  main.innerHTML = `${tabs}<div class="vhead"><p class="months">${L.months} · Niveau ${li + 1}</p><h1 class="vt">${L.title}</h1><p class="muted small">${li === 0 ? `${cal.actual}/${cal.total} étapes · <span class="chip ${cal.status[1]}">${cal.status[0]}</span>` : `${lvDone}/${lvTot} étapes`}</p></div>
     <ol class="line">${mods.map(m => {
     const idx = MODULES.indexOf(m), un = moduleUnlocked(idx), d = doneOf(m), full = d >= STEP_COUNT;
     return `<li class="station ${full ? "full" : un ? "open" : "shut"}">
