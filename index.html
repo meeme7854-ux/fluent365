@@ -447,7 +447,7 @@ const PROGRAM = [
   { id: "L1", months: "Mois 1–2", title: "Moi et mon quotidien", goal: "Immersion totale : écouter, reconnaître, répéter. 7 univers du quotidien.", ready: true },
   { id: "L2", months: "Mois 3–4", title: "Je décris et je dialogue", goal: "Décrire ta journée, ta maison, toi-même en phrases complètes. Premiers vrais dialogues : courses, météo, famille, sorties.", ready: true },
   { id: "L3", months: "Mois 5–6", title: "Conversations de tous les jours", goal: "Conversations IA quotidiennes, réponses chrono, demander et répondre sans réfléchir.", ready: true },
-  { id: "L4", months: "Mois 7–9", title: "Raconter et donner mon avis", goal: "Raconter ce qui s'est passé, des histoires, des projets. Parler 5 minutes d'affilée.", ready: false },
+  { id: "L4", months: "Mois 7–9", title: "Raconter et donner mon avis", goal: "Raconter ce qui s'est passé, des histoires, des projets. Parler 5 minutes d'affilée.", ready: true },
   { id: "L5", months: "Mois 10–12", title: "Discussions longues, niveau soutenu", goal: "Débattre, nuancer, argumenter. Anglais naturel et soutenu.", ready: false }
 ];
 
@@ -1098,6 +1098,302 @@ const MODULES = [
       ["Here's my bus. Bye!", "Nice talking to you. Have a good day!"]
     ],
     monologue: "Imagine you meet a stranger at a bus stop: start the conversation, ask questions, and talk about yourself."
+  },
+  {
+    id: "mystory", level: "L4", title: "My story", fr: "Mon histoire", emoji: "📖", partner: "emma",
+    scene: [
+      ["👶", "I was born in a small town near the sea."], ["🏠", "I grew up with my parents and my two brothers."], ["🏫", "When I was six, I started school."],
+      ["📚", "I was a good student, but I talked a lot in class!"], ["⚽", "After school, I played football with my friends."], ["🚚", "When I was twelve, we moved to a big city."],
+      ["😢", "At first, I missed my old friends."], ["🤝", "Then I met new friends, and I was happy again."], ["🎓", "After high school, I went to university."],
+      ["🔬", "I chose food science because I love food and science."], ["🏙️", "Now I live in the city, and I study hard."], ["🌟", "My life is busy, but it's a good life."]
+    ],
+    words: [
+      ["born", "👶", "né"], ["grow up", "🌱", "grandir"], ["move", "🚚", "déménager"], ["childhood", "🧸", "l'enfance"],
+      ["high school", "🏫", "le lycée"], ["choose", "👉", "choisir"], ["meet", "🤝", "rencontrer"], ["miss", "😢", "manquer (à qqn)"],
+      ["life", "🌟", "la vie"], ["town", "🏘️", "la petite ville"], ["first", "1️⃣", "d'abord"], ["then", "➡️", "ensuite"],
+      ["later", "⏩", "plus tard"], ["now", "📍", "maintenant"]
+    ],
+    chunks: [
+      ["I was born in…", "Je suis né à…"], ["I grew up in…", "J'ai grandi à…"], ["When I was a kid…", "Quand j'étais petit…"],
+      ["Then we moved to…", "Ensuite, on a déménagé à…"], ["At first, I…", "Au début, je…"], ["After that,…", "Après ça,…"],
+      ["I decided to…", "J'ai décidé de…"], ["That's my story.", "Voilà mon histoire."]
+    ],
+    shadow: ["I was born in a small town near the sea.", "I grew up with my parents and my brothers.", "When I was twelve, we moved to the city.", "At first, I missed my old friends.", "After that, I decided to study food science.", "Now I live in the city. That's my story."],
+    dialogue: [
+      ["A", "So, tell me about you. Where were you born?", "happy"], ["B", "I was born in a small town near the sea."],
+      ["A", "Oh, lovely! Did you grow up there?", "think"], ["B", "Yes, until I was twelve. Then we moved to the city."],
+      ["A", "Was it hard to move?", "think"], ["B", "At first, yes. I missed my friends a lot."],
+      ["A", "I understand. And after that?", "warm"], ["B", "I met new friends, and later I went to university."],
+      ["A", "And you chose food science. Why?", "surprised"], ["B", "Because I love food and I love science!"]
+    ],
+    story: ["I was born in London, in a small flat.", "When I was a kid, I lived with my mum and my grandmother.", "My grandmother told me stories every night.", "When I was ten, we moved to a house with a garden.", "At first, I didn't like my new school.", "But then I met Lucy, and she became my best friend.", "After school, I decided to travel and learn about the world.", "Now I live here, and I love my life. That's my story!"],
+    song: { title: "", lines: [] },
+    quick: [
+      ["Where were you born?", "I was born in a small town."], ["Where did you grow up?", "I grew up in Senegal, with my family."], ["What did you like when you were a kid?", "I liked football and cartoons."],
+      ["Did you move a lot?", "No, we moved only one time."], ["Who was your best friend?", "My best friend was my neighbor."], ["What was your first school like?", "It was small, and the teachers were nice."],
+      ["Why did you choose your studies?", "Because I love food and science."], ["When did you start university?", "I started university two years ago."], ["What was a big moment in your life?", "When I moved to the city for my studies."],
+      ["Where do you live now?", "Now I live in the city, near my university."]
+    ],
+    monologue: "Tell me the story of your life: where you were born, where you grew up, the big moments, and where you are now."
+  },
+  {
+    id: "yesterday", level: "L4", title: "Yesterday and last weekend", fr: "Hier et le week-end passé", emoji: "🧳", partner: "jake",
+    scene: [
+      ["⏰", "Yesterday, I woke up at seven o'clock."], ["🚿", "I took a shower and I got dressed."], ["☕", "I had breakfast and I drank a coffee."],
+      ["🚌", "I took the bus to the university."], ["🧪", "In the morning, we worked in the lab."], ["🍽️", "At lunch, I ate rice with fish with my friends."],
+      ["📚", "In the afternoon, I studied in the library."], ["🛒", "After that, I went to the market."], ["🍳", "In the evening, I cooked dinner."],
+      ["📺", "Then I watched a film on TV."], ["😴", "I went to bed at eleven."], ["🙂", "It was a long day, but a good day."]
+    ],
+    words: [
+      ["yesterday", "⬅️", "hier"], ["last week", "📅", "la semaine dernière"], ["woke up", "⏰", "je me suis réveillé"], ["went", "🚶", "suis allé"],
+      ["ate", "🍽️", "ai mangé"], ["drank", "🥤", "ai bu"], ["took", "🤲", "ai pris"], ["saw", "👀", "ai vu"],
+      ["met", "🤝", "ai rencontré"], ["bought", "🛍️", "ai acheté"], ["had", "✋", "ai eu"], ["after that", "➡️", "après ça"],
+      ["finally", "🏁", "finalement"], ["ago", "⏳", "il y a"]
+    ],
+    chunks: [
+      ["What did you do yesterday?", "Tu as fait quoi hier ?"], ["Yesterday I…", "Hier, j'ai…"], ["First, I…", "D'abord, j'ai…"],
+      ["After that,…", "Après ça,…"], ["Then I went to…", "Ensuite, je suis allé à…"], ["Finally, I…", "Finalement, j'ai…"],
+      ["It was great.", "C'était super."], ["How was your weekend?", "C'était comment ton week-end ?"]
+    ],
+    shadow: ["What did you do yesterday?", "First, I went to the lab.", "After that, I ate lunch with my friends.", "Then I went to the market.", "Finally, I watched a film and went to bed.", "It was a long day, but a good day."],
+    dialogue: [
+      ["A", "Hey! How was your weekend?", "happy"], ["B", "It was great! On Saturday, I went to the beach."],
+      ["A", "Nice! Who did you go with?", "think"], ["B", "I went with my brother and two friends."],
+      ["A", "What did you do there?", "think"], ["B", "We swam, we played football, and we ate grilled fish."],
+      ["A", "Sounds amazing! And on Sunday?", "surprised"], ["B", "On Sunday, I stayed home and studied. I had an exam."],
+      ["A", "Oh no, poor you! How was the exam?", "laugh"], ["B", "It was okay, I think. I was ready."]
+    ],
+    story: ["Last Saturday was crazy!", "First, I woke up late, at eleven.", "Then I went to the gym, but it was closed.", "So I went to a café and I met an old friend from school.", "We talked for two hours. It was so nice!", "After that, we went to a concert in the park.", "Finally, I got home at two in the morning.", "I was tired, but it was the best Saturday ever!"],
+    song: { title: "", lines: [] },
+    quick: [
+      ["What did you do yesterday?", "I went to the lab and then I studied."], ["What time did you wake up?", "I woke up at seven."], ["What did you eat for lunch?", "I ate rice and fish."],
+      ["How was your weekend?", "It was great. I went to the beach."], ["Did you go out last night?", "No, I stayed home and watched a film."], ["Who did you see yesterday?", "I saw my friends at the university."],
+      ["What did you buy last week?", "I bought a new shirt."], ["When did you last travel?", "I traveled two months ago."], ["What did you do after class?", "After class, I went to the market."],
+      ["What time did you go to bed?", "I went to bed at eleven."]
+    ],
+    monologue: "Tell me about your last weekend or yesterday, in order: first, then, after that, finally."
+  },
+  {
+    id: "childhood", level: "L4", title: "When I was a kid", fr: "Souvenirs d'enfance", emoji: "🧒", partner: "patel",
+    scene: [
+      ["🧒", "When I was a kid, I lived in a big family house."], ["🌳", "There was a big mango tree in the yard."], ["🧗", "I used to climb the tree with my cousins."],
+      ["⚽", "We used to play football in the street every evening."], ["👵", "My grandmother used to cook for everybody."], ["🍲", "Her food was the best in the world."],
+      ["📻", "In the evening, my grandfather listened to the radio."], ["📖", "He told us old stories, and we listened quietly."], ["🏫", "I walked to school with my friends."],
+      ["🍬", "We bought sweets with our small money."], ["😂", "Once, I fell from the tree! Everybody laughed."], ["💭", "I miss those days. They were simple and happy."]
+    ],
+    words: [
+      ["kid", "🧒", "l'enfant"], ["used to", "🔁", "avoir l'habitude de (avant)"], ["yard", "🌳", "la cour"], ["climb", "🧗", "grimper"],
+      ["toy", "🧸", "le jouet"], ["sweets", "🍬", "les bonbons"], ["once", "1️⃣", "une fois"], ["fall", "⬇️", "tomber"],
+      ["memory", "💭", "le souvenir"], ["remember", "🧠", "se souvenir"], ["naughty", "😈", "coquin"], ["scared", "😨", "effrayé"],
+      ["quiet", "🤫", "calme"], ["simple", "🙂", "simple"]
+    ],
+    chunks: [
+      ["When I was a kid,…", "Quand j'étais petit,…"], ["I used to…", "J'avais l'habitude de…"], ["I remember when…", "Je me souviens quand…"],
+      ["There was a…", "Il y avait un…"], ["Once,…", "Une fois,…"], ["Everybody laughed.", "Tout le monde a ri."],
+      ["I miss those days.", "Ces jours me manquent."], ["It was so much fun.", "C'était tellement amusant."]
+    ],
+    shadow: ["When I was a kid, I lived in a big house.", "I used to climb trees with my cousins.", "There was a big mango tree in the yard.", "I remember when I fell from the tree!", "Everybody laughed. It was so much fun.", "I miss those days."],
+    dialogue: [
+      ["A", "What were you like when you were a kid?", "warm"], ["B", "I was very active. I never stayed still!"],
+      ["A", "Ha! What did you use to do?", "laugh"], ["B", "I used to climb trees and play football in the street."],
+      ["A", "Were you a naughty child?", "think"], ["B", "A little! Once, I ate all the sweets in the house."],
+      ["A", "Oh dear! What did your mother say?", "surprised"], ["B", "She was angry, but later she laughed."],
+      ["A", "Do you miss those days?", "warm"], ["B", "Yes, I do. Life was simple and happy."]
+    ],
+    story: ["When I was a little girl, I lived in a village in India.", "There was a big river near our house.", "Every morning, I used to walk to the river with my sister.", "We used to wash our clothes and sing songs.", "Once, my sister fell in the water!", "I was so scared, but she laughed and swam back.", "In the evening, my father used to tell us stories.", "I remember those days, dear. They were the happiest of my life."],
+    song: { title: "", lines: [] },
+    quick: [
+      ["What did you use to play when you were a kid?", "I used to play football in the street."], ["Where did you live when you were a kid?", "I lived in a big family house."], ["Who was your best friend?", "My best friend was my cousin."],
+      ["What was your favorite food?", "My grandmother's rice with fish."], ["Were you a good student?", "Yes, but I talked a lot in class."], ["Were you scared of something?", "Yes, I was scared of dogs."],
+      ["What did you use to watch on TV?", "I used to watch cartoons."], ["Do you remember a funny moment?", "Yes, once I fell from a tree!"], ["Who used to cook at home?", "My mother and my grandmother."],
+      ["Do you miss your childhood?", "Yes, I do. It was simple and happy."]
+    ],
+    monologue: "Tell me about your childhood: where you lived, what you used to do, and one memory you never forget."
+  },
+  {
+    id: "opinion", level: "L4", title: "In my opinion", fr: "Mon avis", emoji: "💬", partner: "jake",
+    scene: [
+      ["📱", "Jake asks me: what do you think about phones?"], ["💭", "I think phones are useful, but we use them too much."], ["🗣️", "In my opinion, people talk less now."],
+      ["👍", "I like social media because I can talk to my family."], ["👎", "But I don't like fake news."], ["🍔", "Jake says: I think fast food is great!"],
+      ["🤔", "I'm not sure. It's fast, but it's not healthy."], ["🥗", "For me, home food is better because it's fresh."], ["🤝", "I agree with you about sport. It's important."],
+      ["🙅", "But I don't agree about fast food."], ["😄", "Jake laughs. We have different opinions."], ["✅", "That's okay. We can disagree and stay friends."]
+    ],
+    words: [
+      ["opinion", "💬", "l'avis"], ["think", "💭", "penser"], ["agree", "🤝", "être d'accord"], ["disagree", "🙅", "ne pas être d'accord"],
+      ["because", "➡️", "parce que"], ["but", "↔️", "mais"], ["important", "❗", "important"], ["useful", "🛠️", "utile"],
+      ["healthy", "🥗", "sain"], ["true", "✔️", "vrai"], ["fake", "❌", "faux"], ["better", "⬆️", "mieux, meilleur"],
+      ["worse", "⬇️", "pire"], ["maybe", "🤷", "peut-être"]
+    ],
+    chunks: [
+      ["I think… because…", "Je pense que… parce que…"], ["In my opinion,…", "À mon avis,…"], ["For me,…", "Pour moi,…"],
+      ["I agree with you.", "Je suis d'accord avec toi."], ["I don't agree.", "Je ne suis pas d'accord."], ["I'm not sure.", "Je ne suis pas sûr."],
+      ["What do you think?", "Qu'est-ce que tu en penses ?"], ["You're right.", "Tu as raison."]
+    ],
+    shadow: ["What do you think about phones?", "I think they're useful, but we use them too much.", "In my opinion, home food is better.", "I agree with you about sport.", "Sorry, but I don't agree.", "Maybe you're right. I'm not sure."],
+    dialogue: [
+      ["A", "Hey, what do you think about social media?", "think"], ["B", "I think it's useful. I can talk to my family."],
+      ["A", "True. But in my opinion, people spend too much time on it.", "neutral"], ["B", "I agree with you. Me too, sometimes!"],
+      ["A", "Ha! And what about fast food? I love it!", "laugh"], ["B", "I don't agree. It's not healthy."],
+      ["A", "But it's fast and cheap!", "happy"], ["B", "Maybe, but for me home food is better because it's fresh."],
+      ["A", "Okay, okay, you're right. You're the food scientist!", "laugh"], ["B", "Ha ha! Thank you."]
+    ],
+    story: ["Let me tell you what I think about cities.", "In my opinion, big cities are exciting.", "There are always things to do: concerts, restaurants, sport.", "But I don't like the traffic. It's terrible!", "And life in a big city is expensive.", "My friend Tom thinks the countryside is better, because it's quiet.", "I see his point, but for me, the city is more fun.", "So yes, I think I'm a city guy!"],
+    song: { title: "", lines: [] },
+    quick: [
+      ["What do you think about phones?", "I think they're useful, but we use them too much."], ["Do you like fast food?", "Not really, because it's not healthy."], ["Is sport important?", "Yes, I think it's very important for health."],
+      ["City or countryside?", "For me, the city, because there are more things to do."], ["Is English difficult?", "A little, but I think practice helps."], ["Is social media good or bad?", "Both. It's good for family, but bad for fake news."],
+      ["I think football is boring.", "Sorry, I don't agree! It's exciting."], ["Home food is the best.", "I agree with you. It's fresh and healthy."], ["Should students work during their studies?", "Maybe a little, but studies are more important."],
+      ["What's the best season?", "In my opinion, the rainy season, because it's cooler."]
+    ],
+    monologue: "Choose a topic (phones, fast food, the city, sport) and give your opinion: what you think, why, and what other people think."
+  },
+  {
+    id: "dreams", level: "L4", title: "Plans and dreams", fr: "Projets et rêves", emoji: "🌟", partner: "emma",
+    scene: [
+      ["🎓", "Next year, I'm going to finish my studies."], ["🏭", "Then I'm going to look for a job in a food company."], ["✅", "I want to work in quality control."],
+      ["🌍", "One day, I'd love to work abroad."], ["🗣️", "That's why I'm learning English every day."], ["🏠", "In five years, I hope to have my own apartment."],
+      ["👨‍👩‍👧", "Later, I want to have a family."], ["🏢", "My big dream is to open my own food business."], ["🥭", "I'd like to make juices and jams from local fruits."],
+      ["💪", "It's going to be hard, but I'm ready."], ["📝", "I write my goals in a notebook."], ["🌟", "I believe I can do it, step by step."]
+    ],
+    words: [
+      ["dream", "🌟", "le rêve"], ["plan", "📝", "le projet"], ["goal", "🎯", "l'objectif"], ["future", "🔮", "l'avenir"],
+      ["hope", "🙏", "espérer"], ["company", "🏢", "l'entreprise"], ["business", "💼", "l'affaire, l'entreprise"], ["abroad", "🌍", "à l'étranger"],
+      ["own", "🔑", "propre (à soi)"], ["ready", "💪", "prêt"], ["one day", "📆", "un jour"], ["soon", "⏳", "bientôt"],
+      ["save money", "💰", "économiser"], ["succeed", "🏆", "réussir"]
+    ],
+    chunks: [
+      ["I'm going to…", "Je vais…"], ["I'd love to…", "J'adorerais…"], ["I hope to…", "J'espère…"],
+      ["One day,…", "Un jour,…"], ["My dream is to…", "Mon rêve, c'est de…"], ["In five years,…", "Dans cinq ans,…"],
+      ["That's why I…", "C'est pour ça que je…"], ["Step by step.", "Petit à petit."]
+    ],
+    shadow: ["Next year, I'm going to finish my studies.", "I'd love to work abroad one day.", "That's why I'm learning English.", "My dream is to open my own business.", "In five years, I hope to have my own apartment.", "It's going to be hard, but I'm ready."],
+    dialogue: [
+      ["A", "So, what are your plans for the future?", "happy"], ["B", "Next year, I'm going to finish my studies."],
+      ["A", "And then?", "think"], ["B", "I'm going to look for a job in quality control."],
+      ["A", "Great! Do you have a big dream?", "warm"], ["B", "Yes! My dream is to open my own juice company."],
+      ["A", "Wow, I love that! With local fruits?", "surprised"], ["B", "Yes, mango, baobab, hibiscus... all natural."],
+      ["A", "I'm going to be your first customer!", "laugh"], ["B", "Deal! One day, you'll see."]
+    ],
+    story: ["I have a big dream.", "One day, I'd love to open a small café by the sea.", "I'm going to bake my own bread and cakes.", "Right now, I'm saving money every month.", "Next year, I'm going to take a baking class.", "In five years, I hope to find the perfect place.", "It's going to be hard, I know.", "But step by step, I'm going to make it happen!"],
+    song: { title: "", lines: [] },
+    quick: [
+      ["What are you going to do next year?", "I'm going to finish my studies."], ["What's your dream job?", "I'd love to work in quality control."], ["Do you want to work abroad?", "Yes, one day I'd love to."],
+      ["Why are you learning English?", "Because I want to work with people from other countries."], ["Where do you see yourself in five years?", "I hope to have a good job and my own apartment."], ["What's your big dream?", "My dream is to open my own food business."],
+      ["What are you going to do this weekend?", "I'm going to study and see my friends."], ["Are you saving money?", "Yes, a little every month."], ["What do you want to learn?", "I want to learn to speak English fluently."],
+      ["Is your dream difficult?", "Yes, but I'm ready. Step by step."]
+    ],
+    monologue: "Tell me about your future: your plans for next year, your goals in five years, and your biggest dream."
+  },
+  {
+    id: "funny", level: "L4", title: "A funny story", fr: "Une histoire drôle", emoji: "😂", partner: "jake",
+    scene: [
+      ["🎂", "Last month, it was my friend's birthday."], ["🎁", "I bought a big cake and I went to his house."], ["🚪", "I knocked on the door, but nobody answered."],
+      ["🤔", "That's strange, I thought."], ["🔓", "The door was open, so I went in."], ["🌑", "The house was dark and very quiet."],
+      ["😨", "Suddenly, the lights came on!"], ["🎉", "Everybody shouted: surprise!"], ["😱", "I was so scared that I dropped the cake!"],
+      ["🍰", "The cake fell on the floor, on my friend's shoes."], ["😂", "You won't believe it: everybody laughed for ten minutes."], ["🙂", "Now it's our favorite story."]
+    ],
+    words: [
+      ["suddenly", "⚡", "soudain"], ["strange", "🤔", "bizarre"], ["surprise", "🎉", "la surprise"], ["shout", "📢", "crier"],
+      ["drop", "⬇️", "laisser tomber"], ["laugh", "😂", "rire"], ["knock", "🚪", "frapper"], ["dark", "🌑", "sombre"],
+      ["embarrassed", "😳", "gêné"], ["lucky", "🍀", "chanceux"], ["unlucky", "🐈‍⬛", "malchanceux"], ["mistake", "❌", "l'erreur"],
+      ["crazy", "🤪", "fou"], ["joke", "🃏", "la blague"]
+    ],
+    chunks: [
+      ["You won't believe what happened!", "Tu ne vas pas croire ce qui s'est passé !"], ["Suddenly,…", "Soudain,…"], ["I was so scared that…", "J'avais tellement peur que…"],
+      ["Guess what?", "Devine quoi ?"], ["And then…", "Et puis…"], ["It was so embarrassing!", "C'était tellement gênant !"],
+      ["Everybody laughed.", "Tout le monde a ri."], ["No way!", "Pas possible !"]
+    ],
+    shadow: ["You won't believe what happened!", "The house was dark and very quiet.", "Suddenly, the lights came on!", "I was so scared that I dropped the cake!", "It was so embarrassing!", "Everybody laughed for ten minutes."],
+    dialogue: [
+      ["A", "You look happy! What happened?", "think"], ["B", "You won't believe what happened yesterday!"],
+      ["A", "Tell me!", "happy"], ["B", "I went to the bank, and I said hello to a man. I thought it was my teacher."],
+      ["A", "And?", "think"], ["B", "It wasn't my teacher! It was a stranger!"],
+      ["A", "No way! What did he do?", "surprised"], ["B", "He said hello back and asked: do I know you?"],
+      ["A", "Ha ha! That's so embarrassing!", "laugh"], ["B", "I know! I just smiled and walked away fast."]
+    ],
+    story: ["You won't believe what happened to me last week!", "I was on the bus, very tired, and I fell asleep.", "Suddenly, I woke up. Everybody was looking at me.", "I was singing in my sleep! Loud!", "I was so embarrassed that I wanted to disappear.", "Then an old lady said: nice voice, young man!", "Everybody laughed, and I laughed too.", "Now I never sleep on the bus!"],
+    song: { title: "", lines: [] },
+    quick: [
+      ["What happened?", "You won't believe it! I lost my keys again."], ["Tell me a funny story.", "Once, I fell asleep in class and I snored!"], ["Were you embarrassed?", "Yes, so embarrassed!"],
+      ["And then what happened?", "And then everybody laughed."], ["Guess what?", "What? Tell me!"], ["I said hello to a stranger. I thought he was my friend.", "No way! That's so funny!"],
+      ["Have you ever made a big mistake?", "Yes, I once sent a message to the wrong person."], ["What do you do when you're embarrassed?", "I smile and I laugh."], ["Who tells the best jokes in your family?", "My uncle. He's very funny."],
+      ["Do you like surprises?", "Yes, I love surprises!"]
+    ],
+    monologue: "Tell me a funny or crazy story that happened to you or a friend. Use: suddenly, and then, you won't believe…"
+  },
+  {
+    id: "compare", level: "L4", title: "Let's compare", fr: "Comparer", emoji: "⚖️", partner: "patel",
+    scene: [
+      ["🏙️", "Dakar is bigger than my hometown."], ["🏘️", "My hometown is smaller, but it's quieter."], ["🚗", "In the city, the traffic is worse."],
+      ["💰", "Life in the city is more expensive."], ["🌧️", "London is colder than Dakar, and it rains more."], ["☀️", "Dakar is sunnier and warmer."],
+      ["🚌", "The bus is cheaper than the taxi, but it's slower."], ["🚕", "The taxi is faster and more comfortable."], ["🥭", "For me, mango is the best fruit in the world."],
+      ["🍌", "Bananas are sweet, but mangoes are sweeter."], ["🏆", "My mother's cooking is the best of all!"], ["🤝", "Every place is different, and that's okay."]
+    ],
+    words: [
+      ["bigger", "⬆️", "plus grand"], ["smaller", "⬇️", "plus petit"], ["cheaper", "💲", "moins cher"], ["more expensive", "💸", "plus cher"],
+      ["faster", "⚡", "plus rapide"], ["slower", "🐢", "plus lent"], ["better", "👍", "meilleur, mieux"], ["worse", "👎", "pire"],
+      ["the best", "🏆", "le meilleur"], ["the worst", "💩", "le pire"], ["than", "↔️", "que"], ["same", "🟰", "pareil"],
+      ["different", "🔀", "différent"], ["comfortable", "🛋️", "confortable"]
+    ],
+    chunks: [
+      ["… is bigger than…", "… est plus grand que…"], ["… is more expensive than…", "… est plus cher que…"], ["… is the best.", "… est le meilleur."],
+      ["It's not as… as…", "Ce n'est pas aussi… que…"], ["They're the same.", "Ils sont pareils."], ["It's very different.", "C'est très différent."],
+      ["Which one is better?", "Lequel est le mieux ?"], ["I prefer… because…", "Je préfère… parce que…"]
+    ],
+    shadow: ["The city is bigger than my hometown.", "The bus is cheaper, but the taxi is faster.", "London is colder than Dakar.", "Mangoes are sweeter than bananas.", "Which one is better for you?", "I prefer the bus because it's cheaper."],
+    dialogue: [
+      ["A", "So, dear, which is better: London or Dakar?", "think"], ["B", "Hmm, they're very different!"],
+      ["A", "Of course. London is colder, isn't it?", "laugh"], ["B", "Yes! Dakar is warmer and sunnier."],
+      ["A", "And which city is more expensive?", "think"], ["B", "London is more expensive, I think."],
+      ["A", "And the food?", "happy"], ["B", "For me, Senegalese food is the best in the world!"],
+      ["A", "Ha! Better than my curry?", "surprised"], ["B", "Your curry is very good too. They're both the best!"]
+    ],
+    story: ["Let me compare my two homes, dear.", "I grew up in India, and now I live in England.", "India is much hotter than England, of course.", "In England, the weather is colder and it rains more.", "Life in England is quieter, but India is more colorful.", "The food in India is spicier and, for me, tastier!", "But English tea is the best in the world.", "Both places are home. I love them both."],
+    song: { title: "", lines: [] },
+    quick: [
+      ["Which is bigger, your town or Dakar?", "Dakar is bigger than my town."], ["Bus or taxi?", "The bus is cheaper, but the taxi is faster."], ["Which is hotter, London or Dakar?", "Dakar is hotter than London."],
+      ["What's the best fruit?", "For me, mango is the best fruit."], ["City or village: which is quieter?", "The village is quieter than the city."], ["Is English harder than French?", "Not really. It's different."],
+      ["Which is healthier: fruit or sweets?", "Fruit is healthier than sweets."], ["Who is the best cook in your family?", "My mother is the best cook."], ["Phone or computer: which do you prefer?", "I prefer my phone because it's easier."],
+      ["What's the worst thing about the city?", "The worst thing is the traffic."]
+    ],
+    monologue: "Compare two places, two foods or two ways to travel: what's bigger, better, cheaper, and which one you prefer and why."
+  },
+  {
+    id: "process", level: "L4", title: "How it's made", fr: "Expliquer un procédé", emoji: "🏭", partner: "emma",
+    scene: [
+      ["🏭", "Today I visit a yogurt factory."], ["🥛", "First, the milk arrives from the farms."], ["🧪", "They test the milk in the lab."],
+      ["🔥", "Then they heat the milk to kill the bacteria."], ["❄️", "After that, they cool the milk down."], ["🦠", "Next, they add good bacteria, called cultures."],
+      ["⏳", "They wait five or six hours. The milk becomes yogurt."], ["🍓", "Then they add fruit or sugar."], ["📦", "Finally, they pack the yogurt in small pots."],
+      ["🏷️", "They put a label with the date on each pot."], ["🧊", "They keep the yogurt in the fridge."], ["🚚", "Then the trucks take it to the shops."]
+    ],
+    words: [
+      ["process", "⚙️", "le procédé"], ["step", "👣", "l'étape"], ["raw material", "🌾", "la matière première"], ["heat", "🔥", "chauffer"],
+      ["cool", "❄️", "refroidir"], ["mix", "🥄", "mélanger"], ["add", "➕", "ajouter"], ["dry", "☀️", "sécher"],
+      ["pack", "📦", "emballer"], ["label", "🏷️", "l'étiquette"], ["machine", "⚙️", "la machine"], ["temperature", "🌡️", "la température"],
+      ["store", "🧊", "conserver, stocker"], ["check", "✅", "contrôler"]
+    ],
+    chunks: [
+      ["First, we…", "D'abord, on…"], ["Then we…", "Ensuite, on…"], ["After that,…", "Après ça,…"],
+      ["Finally, we pack it.", "Enfin, on l'emballe."], ["It takes about… hours.", "Ça prend environ… heures."], ["We heat it to…degrees.", "On le chauffe à… degrés."],
+      ["We check the quality at each step.", "On contrôle la qualité à chaque étape."], ["This step is very important because…", "Cette étape est très importante parce que…"]
+    ],
+    shadow: ["First, we test the milk in the lab.", "Then we heat it to kill the bacteria.", "After that, we cool it and add the cultures.", "It takes about six hours.", "Finally, we pack it and put a label on it.", "We check the quality at each step."],
+    dialogue: [
+      ["A", "You study food science. Can you explain how they make juice?", "think"], ["B", "Sure! First, they wash the fruit."],
+      ["A", "Okay. And then?", "happy"], ["B", "Then they cut it and press it to get the juice."],
+      ["A", "Do they heat it?", "think"], ["B", "Yes, they heat it quickly to kill the bacteria. It's called pasteurization."],
+      ["A", "Oh, I know that word! And after that?", "surprised"], ["B", "After that, they cool it and put it in bottles."],
+      ["A", "And finally, the label?", "laugh"], ["B", "Exactly! And they check the quality at each step."]
+    ],
+    story: ["Let me explain how we make bread at the bakery.", "First, we mix flour, water, salt and yeast.", "Then we knead the dough for ten minutes.", "After that, we leave it for one hour. It gets bigger.", "Next, we cut it and give it a shape.", "Then we bake it in a hot oven, at about two hundred and twenty degrees.", "It takes around thirty minutes.", "Finally, we cool the bread and put it in bags. Fresh bread, ready!"],
+    song: { title: "", lines: [] },
+    quick: [
+      ["How do they make yogurt? What's the first step?", "First, they test the milk."], ["Why do they heat the milk?", "To kill the bacteria."], ["What do they add to make yogurt?", "They add good bacteria, called cultures."],
+      ["How long does it take?", "It takes about six hours."], ["What's the last step?", "Finally, they pack it and put a label."], ["Why is the label important?", "Because it shows the date and the ingredients."],
+      ["How do they make juice?", "They wash the fruit, press it, heat it and bottle it."], ["What is pasteurization?", "We heat the food to kill bacteria."], ["Where do they keep the yogurt?", "They keep it in the fridge."],
+      ["Why do they check the quality?", "To make sure the food is safe."]
+    ],
+    monologue: "Choose a food product (bread, juice, yogurt, oil...) and explain how it's made, step by step: first, then, after that, finally."
   }
 ];
 
@@ -1117,7 +1413,8 @@ const addDays = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.get
 const daysBetween = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
 const STEP_COUNT = STEPS.length;
 const QUICK_STEP = { id: "quick", label: "Réponse rapide", icon: "⚡", min: 6, guide: "On te pose 10 questions. Tu as 5 secondes pour commencer à répondre à voix haute. Pas besoin d'une phrase parfaite : réponds vite, avec des mots simples. Ensuite, écoute une bonne réponse." };
-const stepOf = (m, k) => STEPS[k] && STEPS[k].id === "song" && m && m.quick ? QUICK_STEP : STEPS[k];
+const TELL_STEP = { id: "tell", label: "Raconte", icon: "📖", min: 12, guide: "Écoute d'abord ton ami raconter son histoire. Ensuite, c'est toi : tu racontes la tienne pendant 2 à 5 minutes, sans t'arrêter. L'IA te rend la version naturelle, et tu la répètes." };
+const stepOf = (m, k) => !STEPS[k] || !m ? STEPS[k] : STEPS[k].id === "song" && m.quick ? QUICK_STEP : STEPS[k].id === "talk" && m.story ? TELL_STEP : STEPS[k];
 const levelNum = m => PROGRAM.findIndex(L => L.id === m.level) + 1;
 const INTERVALS = [0, 1, 2, 4, 7, 15, 30, 60];
 const MEMO_BOX = 4;
@@ -1992,7 +2289,7 @@ function openModule(idx, stepIdx) {
     $("#home2").onclick = () => go("parcours");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  ({ listen: stepListen, recognize: stepRecognize, chunks: stepChunks, shadow: stepShadow, talk: stepTalk, song: stepSong, quick: stepQuick, test: stepTest })[st.id](m, stage, finish);
+  ({ listen: stepListen, recognize: stepRecognize, chunks: stepChunks, shadow: stepShadow, talk: stepTalk, song: stepSong, quick: stepQuick, tell: stepTell, test: stepTest })[st.id](m, stage, finish);
 }
 
 // ---------- Composants ----------
@@ -2300,6 +2597,30 @@ function stepSong(m, stage, finish) {
   };
   $("#ok").onclick = () => { beat.stop(); finish(); };
 }
+// ---------- Étape 5 (niveau 4+) : raconte ----------
+function stepTell(m, stage, finish) {
+  const my = runId, ch = CHARACTERS[m.partner];
+  stage.innerHTML = `<div class="card center">${Avatar.html(m.partner, 92)}<p class="eyebrow">📖 1. Écoute l'histoire de ${ch.name}</p>
+    <div class="lyrics">${m.story.map((l, i) => `<p class="ly" data-i="${i}">${esc(fill(l))}</p>`).join("")}</div>
+    <div class="row center"><button class="btn primary" id="tplay">▶ Écouter</button><button class="btn soft" id="tme" disabled>À moi de raconter →</button></div></div>`;
+  const lines = $$(".ly", stage);
+  $$(".ly", stage).forEach(p => p.onclick = () => Voice.say(m.story[+p.dataset.i], { who: m.partner }));
+  $("#tplay").onclick = async () => {
+    Voice.stop(); await sleep(60);
+    for (let i = 0; i < m.story.length && my === runId; i++) {
+      lines.forEach((l, k) => l.classList.toggle("on", k === i));
+      if (!(await Voice.say(m.story[i], { who: m.partner, emo: "warm" }))) break; await sleep(300);
+    }
+    lines.forEach(l => l.classList.remove("on"));
+    const b = $("#tme", stage); if (b) b.disabled = false;
+  };
+  $("#tme").onclick = () => {
+    Voice.stop();
+    runMonologue(stage, nw => finish(`<p>Tu as raconté ton histoire${nw ? ` (environ <b>${nw} mots</b>)` : ""} et répété la version naturelle.</p><p>Raconte-la aussi à ${ch.name} dans l'onglet <a href="#parler">Parler</a> : c'est comme ça qu'elle devient facile.</p>`),
+      { m, dur: "2 à 5 minutes", lvl: "A2–B1", n: "6 to 10", minWords: 60, maxShadow: 10, model: m.story.join(" "), modelLines: m.story, modelWho: m.partner });
+  };
+}
+
 // ---------- Étape 6 (niveau 3+) : réponse rapide ----------
 function stepQuick(m, stage, finish) {
   const my = runId, ch = CHARACTERS[m.partner], qs = m.quick.slice(0, 10), LIMIT = 5000, NEED = Math.ceil(qs.length * 0.6);
@@ -3847,17 +4168,17 @@ function dailyChrono() {
   pick(wpool, 4).forEach(w => items.push({ say: w.en, options: shuffle([w, ...pick(wpool.filter(x => x.id !== w.id && x.e !== w.e), 3)]).map(x => ({ html: `<span class="emo">${x.e}</span>`, ok: x.id === w.id })), cls: "emo4" }));
   return pick(items, Math.min(8, items.length));
 }
-function runMonologue(stage, onEnd) {
+function runMonologue(stage, onEnd, opts = {}) {
   const started = MODULES.filter((m, i) => moduleUnlocked(i));
-  const m = started[started.length - 1] || MODULES[0];
-  const model = m.scene.map(s => s[1]).slice(0, 8).join(" ");
+  const m = opts.m || started[started.length - 1] || MODULES[0];
+  const model = opts.model || m.scene.map(s => s[1]).slice(0, 8).join(" ");
   stage.innerHTML = `<div class="card"><p class="eyebrow">Sujet du jour · ${m.emoji} ${esc(m.title)}</p><p class="situ">${esc(m.monologue)}</p>
-    <p class="muted">Parle 1 à 2 minutes, sans t'arrêter. Utilise les mots que tu connais, même simples. Les erreurs ne comptent pas.</p>
+    <p class="muted">Parle ${opts.dur || "1 à 2 minutes"}, sans t'arrêter. Utilise les mots que tu connais, même simples. Les erreurs ne comptent pas.</p>
     <div id="mrec"></div><textarea id="mtext" rows="5" placeholder="Ce que tu as dit apparaît ici (tu peux aussi l'écrire)."></textarea>
     <div class="row"><button class="btn primary" id="mgo">Voir la version naturelle →</button><button class="btn soft" id="mmodel">Écouter un exemple</button></div></div>
     <div id="mres"></div>`;
   const ta = $("#mtext");
-  $("#mmodel").onclick = async () => { for (const s of m.scene.slice(0, 8)) { if (!(await Voice.say(s[1], { rate: 0.95 }))) break; await sleep(250); } };
+  $("#mmodel").onclick = async () => { for (const t of (opts.modelLines || m.scene.slice(0, 8).map(s => s[1]))) { if (!(await Voice.say(t, { rate: 0.95, who: opts.modelWho }))) break; await sleep(250); } };
   const rec = $("#mrec");
   const drawRec = () => {
     if (!Cap.dict) { rec.innerHTML = `<p class="muted small">🎤 Touche la zone de texte ci-dessous, puis le micro de ton clavier, et parle.</p>`; return; }
@@ -3875,18 +4196,20 @@ function runMonologue(stage, onEnd) {
   $("#mgo").onclick = async () => {
     const said = ta.value.trim(); const res = $("#mres");
     if (!said) { res.innerHTML = `<p class="muted">Parle (ou écris) d'abord quelques phrases.</p>`; return; }
+    const nw = norm(said).length;
+    if (opts.minWords && nw < opts.minWords && !res.dataset.warned) { res.dataset.warned = "1"; res.innerHTML = `<div class="card"><p>Tu as dit environ <b>${nw} mots</b>. Essaie d'aller jusqu'à ${opts.minWords} : ajoute ce qui s'est passé ensuite, ce que tu as ressenti, ou un détail. Touche encore « Voir la version naturelle » si tu as fini.</p></div>`; return; }
     if (!Mic.d) addSpoken(Math.max(10, Math.round(norm(said).length * 0.5)));
     let natural = model, tips = [];
     if (Cap.ai) {
       res.innerHTML = `<div class="card"><p class="muted">Je prépare ta version naturelle…</p></div>`;
       try {
-        const r = await Cap.ai.json(`A French adult beginner (A1, learning English by immersion, no grammar lessons) said this in a spoken monologue about "${m.monologue}". It is a speech transcript and may be imperfect:\n"""${said}"""\nRewrite it as a natural, simple spoken English monologue at their level (A1–A2), keeping their ideas and their facts, 4 to 7 short sentences. Then give at most 2 short tips in French about word choice or natural expressions (never use grammar terms). Return only JSON: {"natural": "...", "tips": ["...", "..."]}`, { modelTier: "quick", cache: false });
+        const r = await Cap.ai.json(opts.lvl ? `A French-speaking adult learner (level ${opts.lvl}, learning English by immersion, no grammar lessons) told this story aloud about "${m.monologue}". It is a speech transcript and may be imperfect:\n"""${said}"""\nRewrite it as a natural spoken English story at their level (${opts.lvl}), keeping their ideas, their facts and their order, ${opts.n || "6 to 10"} short sentences, simple everyday words. Then give at most 2 short tips in French about the most useful thing to fix (e.g. a past form or a linking word), with the correct English example. Return JSON {"natural": string, "tips": [string]}.` : `A French adult beginner (A1, learning English by immersion, no grammar lessons) said this in a spoken monologue about "${m.monologue}". It is a speech transcript and may be imperfect:\n"""${said}"""\nRewrite it as a natural, simple spoken English monologue at their level (A1–A2), keeping their ideas and their facts, 4 to 7 short sentences. Then give at most 2 short tips in French about word choice or natural expressions (never use grammar terms). Return only JSON: {"natural": "...", "tips": ["...", "..."]}`, { modelTier: "quick", cache: false });
         if (r && r.natural) { natural = String(r.natural); tips = Array.isArray(r.tips) ? r.tips.slice(0, 2).map(String) : []; }
       } catch (e) { }
     }
     const sentences = (natural.match(/[^.!?]+[.!?]*/g) || [natural]).map(s => s.trim()).filter(Boolean);
     res.innerHTML = `<div class="card"><p class="eyebrow">${Cap.ai ? "Ta version naturelle" : "Version modèle"}</p><p class="shtext small">${esc(natural)}</p>${tips.length ? `<ul class="tips">${tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}<div class="row"><button class="btn primary" id="msh">Répéter cette version (shadowing) →</button></div></div>`;
-    $("#msh").onclick = () => runShadow(stage, sentences.slice(0, 7), [SPEEDS[1]], () => onEnd());
+    $("#msh").onclick = () => runShadow(stage, sentences.slice(0, opts.maxShadow || 7), [SPEEDS[1]], () => onEnd(nw));
   };
 }
 
