@@ -154,6 +154,7 @@ textarea { resize: vertical; }
 .scard.play { background: var(--accent-soft); border-color: var(--accent); }
 .w { border-radius: 4px; } .w:hover { background: var(--signal-soft); }
 .stepfoot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.qbar { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; margin: 10px 0 4px; } .qbar i { display: block; height: 100%; width: 100%; background: #e0802b; transition: width .1s linear; }
 .pbar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; } .pbar i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
 .pcount { font-size: .8rem; color: var(--muted); text-align: right; margin-top: -8px; font-variant-numeric: tabular-nums; }
 .ask { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding-block: 8px; }
@@ -445,7 +446,7 @@ const NARRATOR_HELLO = {
 const PROGRAM = [
   { id: "L1", months: "Mois 1–2", title: "Moi et mon quotidien", goal: "Immersion totale : écouter, reconnaître, répéter. 7 univers du quotidien.", ready: true },
   { id: "L2", months: "Mois 3–4", title: "Je décris et je dialogue", goal: "Décrire ta journée, ta maison, toi-même en phrases complètes. Premiers vrais dialogues : courses, météo, famille, sorties.", ready: true },
-  { id: "L3", months: "Mois 5–6", title: "Conversations de tous les jours", goal: "Conversations IA quotidiennes, réponses chrono, demander et répondre sans réfléchir.", ready: false },
+  { id: "L3", months: "Mois 5–6", title: "Conversations de tous les jours", goal: "Conversations IA quotidiennes, réponses chrono, demander et répondre sans réfléchir.", ready: true },
   { id: "L4", months: "Mois 7–9", title: "Raconter et donner mon avis", goal: "Raconter ce qui s'est passé, des histoires, des projets. Parler 5 minutes d'affilée.", ready: false },
   { id: "L5", months: "Mois 10–12", title: "Discussions longues, niveau soutenu", goal: "Débattre, nuancer, argumenter. Anglais naturel et soutenu.", ready: false }
 ];
@@ -845,6 +846,258 @@ const MODULES = [
     ],
     song: { title: "Town Song", lines: ["Take the bus to the town,", "Bank and shops all around,", "Excuse me, where is the post?", "Straight and left, it's very close!", "Pharmacy next to the bank,", "Thanks for your help, I say thanks!"] },
     monologue: "Tell me about your town: what places there are, where they are, and how you go from your house to the center."
+  },
+  {
+    id: "phone", level: "L3", title: "On the phone", fr: "Au téléphone", emoji: "📞", partner: "patel",
+    scene: [
+      ["📱", "My phone is ringing. I answer: hello?"], ["👂", "I can't hear well. The line is bad."], ["🔁", "I say: sorry, can you say that again?"],
+      ["📞", "Now I call my friend, but he doesn't answer."], ["📼", "I leave a message after the beep."], ["🗣️", "Hi, it's me. Please call me back."],
+      ["⏰", "One hour later, my friend calls back."], ["🏢", "Then I call an office to speak to the manager."], ["🙋", "Can I speak to Mr. Smith, please?"],
+      ["⏳", "The woman says: hold on, please."], ["❌", "He's not here. Can I take a message?"], ["👋", "Thank you. I'll call back later. Bye!"]
+    ],
+    words: [
+      ["phone", "📱", "le téléphone"], ["call", "📞", "appeler, l'appel"], ["message", "💬", "le message"], ["number", "🔢", "le numéro"],
+      ["answer", "✅", "répondre"], ["ring", "🔔", "sonner"], ["line", "〰️", "la ligne"], ["voice", "🗣️", "la voix"],
+      ["busy", "⛔", "occupé"], ["battery", "🔋", "la batterie"], ["signal", "📶", "le réseau"], ["later", "⏰", "plus tard"],
+      ["manager", "👔", "le responsable"], ["hold on", "⏳", "patienter"]
+    ],
+    chunks: [
+      ["Hello, who's calling?", "Allô, c'est de la part de qui ?"], ["Can I speak to…?", "Je peux parler à… ?"], ["Hold on, please.", "Ne quittez pas."],
+      ["Can you say that again?", "Vous pouvez répéter ?"], ["I can't hear you well.", "Je ne vous entends pas bien."], ["Can I take a message?", "Je peux prendre un message ?"],
+      ["I'll call you back.", "Je te rappelle."], ["My battery is low.", "Je n'ai plus beaucoup de batterie."]
+    ],
+    shadow: ["Hello, who's calling, please?", "Can I speak to the manager, please?", "Sorry, I can't hear you well.", "Can you say that again, please?", "He's not here. Can I take a message?", "Okay, I'll call you back later."],
+    dialogue: [
+      ["A", "Hello? Who's calling, please?", "neutral"], ["B", "Hello, Mrs. Patel! It's me!"],
+      ["A", "Oh, hello dear! Sorry, I can't hear you well. Where are you?", "think"], ["B", "I'm on the bus. Can you hear me now?"],
+      ["A", "Yes, much better. What can I do for you?", "warm"], ["B", "Can I speak to your son, please?"],
+      ["A", "Hold on... Oh, sorry, he's not here. Can I take a message?", "think"], ["B", "Yes, please. Tell him to call me back."],
+      ["A", "Of course. Does he have your number?", "neutral"], ["B", "Yes, he does. Thank you, Mrs. Patel. Bye!"]
+    ],
+    song: { title: "", lines: [] },
+    quick: [
+      ["Hello, who's calling?", "Hi, it's Lo. How are you?"], ["Can you say that again?", "Sure. I said I'm at home."], ["Who do you call every day?", "I call my mother every day."],
+      ["Can I take a message?", "Yes, please tell him to call me back."], ["Is your battery low?", "Yes, my battery is low. I need to charge my phone."], ["What's your phone number?", "My number is seven seven, one two three, four five, six seven."],
+      ["Do you like long phone calls?", "No, I like short calls. I prefer messages."], ["Can I speak to your brother?", "Sorry, he's not here. Can I take a message?"], ["Why didn't you answer?", "Sorry, I was busy. I'll call you back."],
+      ["Can you hear me?", "Not very well. The line is bad."]
+    ],
+    monologue: "Tell me about your phone: who you call, when, and what you do when someone doesn't answer."
+  },
+  {
+    id: "studies", level: "L3", title: "My studies in food science", fr: "Mes études en food science", emoji: "🔬", partner: "emma",
+    scene: [
+      ["🎓", "I'm a student. I study food science and technology."], ["🏫", "Every morning, I go to the university."], ["📚", "We have classes in chemistry, biology and nutrition."],
+      ["🥼", "In the lab, I wear a white coat and gloves."], ["🧪", "We test milk, juice and flour."], ["🔥", "We heat the milk to kill the bacteria."],
+      ["🥛", "Then we make yogurt with the milk."], ["🌡️", "We check the temperature every five minutes."], ["🧼", "Hygiene is very important in our work."],
+      ["📝", "I write the results in my notebook."], ["🏭", "Next year, I want to do an internship in a factory."], ["💡", "I want to make food safe and good for everyone."]
+    ],
+    words: [
+      ["student", "🎓", "l'étudiant"], ["university", "🏫", "l'université"], ["class", "📚", "le cours"], ["lab", "🧪", "le labo"],
+      ["chemistry", "⚗️", "la chimie"], ["nutrition", "🥗", "la nutrition"], ["bacteria", "🦠", "les bactéries"], ["hygiene", "🧼", "l'hygiène"],
+      ["quality", "✅", "la qualité"], ["sample", "🧫", "l'échantillon"], ["exam", "📝", "l'examen"], ["internship", "🏭", "le stage"],
+      ["factory", "🏭", "l'usine"], ["safe", "🛡️", "sans danger, sûr"]
+    ],
+    chunks: [
+      ["I study food science.", "J'étudie la science des aliments."], ["I'm in my second year.", "Je suis en deuxième année."], ["In the lab, we test…", "Au labo, on teste…"],
+      ["We check the quality.", "On contrôle la qualité."], ["Hygiene is very important.", "L'hygiène est très importante."], ["I have an exam next week.", "J'ai un examen la semaine prochaine."],
+      ["I'm looking for an internship.", "Je cherche un stage."], ["I want to work in the food industry.", "Je veux travailler dans l'industrie alimentaire."]
+    ],
+    shadow: ["I study food science and technology.", "In the lab, we test milk and juice.", "We check the quality of the food.", "Hygiene is very important in our work.", "I have an exam next week.", "I want to work in the food industry."],
+    dialogue: [
+      ["A", "So, what do you study?", "happy"], ["B", "I study food science and technology."],
+      ["A", "Oh, interesting! What do you do in class?", "surprised"], ["B", "We have chemistry and nutrition. And we work in the lab."],
+      ["A", "What do you do in the lab?", "think"], ["B", "We test milk and juice. We check the quality."],
+      ["A", "Cool! Do you make food too?", "happy"], ["B", "Yes! Last week, we made yogurt."],
+      ["A", "Wow! And after university, what do you want to do?", "warm"], ["B", "I want to work in the food industry, in quality control."]
+    ],
+    song: { title: "", lines: [] },
+    quick: [
+      ["What do you study?", "I study food science and technology."], ["What year are you in?", "I'm in my second year."], ["What do you do in the lab?", "We test food, like milk and juice."],
+      ["Why is hygiene important?", "Because bacteria can make people sick."], ["What do you wear in the lab?", "I wear a white coat and gloves."], ["What's your favorite class?", "My favorite class is nutrition."],
+      ["Do you have an exam soon?", "Yes, I have an exam next week."], ["How do you make yogurt?", "We heat the milk, then we add bacteria and wait."], ["Are you looking for an internship?", "Yes, I want an internship in a food factory."],
+      ["What job do you want later?", "I want to work in quality control."]
+    ],
+    monologue: "Tell me about your studies: what you study, your classes, what you do in the lab, and the job you want later."
+  },
+  {
+    id: "travel", level: "L3", title: "Let's travel", fr: "Voyager", emoji: "✈️", partner: "jake",
+    scene: [
+      ["🗺️", "Next month, I'm going to London."], ["💻", "I buy my ticket online."], ["🧳", "I pack my bag the night before."],
+      ["🚕", "I take a taxi to the airport."], ["🛂", "At the airport, I show my passport."], ["🎫", "I check my flight. It leaves at nine."],
+      ["✈️", "The plane is late, so I wait one hour."], ["🛬", "We land in London at three o'clock."], ["🚇", "I take the train to the city center."],
+      ["🏨", "At the hotel, I say: I have a reservation."], ["🔑", "The man gives me the key to room twelve."], ["📸", "I visit the city and take a lot of photos."]
+    ],
+    words: [
+      ["trip", "🗺️", "le voyage"], ["ticket", "🎫", "le billet"], ["airport", "🛫", "l'aéroport"], ["plane", "✈️", "l'avion"],
+      ["flight", "🛩️", "le vol"], ["passport", "🛂", "le passeport"], ["luggage", "🧳", "les bagages"], ["hotel", "🏨", "l'hôtel"],
+      ["room", "🛏️", "la chambre"], ["reservation", "📋", "la réservation"], ["train", "🚆", "le train"], ["late", "⏰", "en retard"],
+      ["on time", "✅", "à l'heure"], ["abroad", "🌍", "à l'étranger"]
+    ],
+    chunks: [
+      ["I'm going to…", "Je vais à…"], ["What time does the plane leave?", "L'avion part à quelle heure ?"], ["Where is gate five?", "Où est la porte cinq ?"],
+      ["The flight is late.", "Le vol est en retard."], ["I have a reservation.", "J'ai une réservation."], ["How do I get to the center?", "Comment je vais au centre ?"],
+      ["Can I have the key, please?", "Je peux avoir la clé, s'il vous plaît ?"], ["Have a nice trip!", "Bon voyage !"]
+    ],
+    shadow: ["Next month, I'm going to London.", "What time does the plane leave?", "Excuse me, where is gate five?", "Oh no, the flight is late.", "Hello, I have a reservation.", "How do I get to the city center?"],
+    dialogue: [
+      ["A", "Hey! I heard you're going on a trip!", "happy"], ["B", "Yes! Next month, I'm going to London."],
+      ["A", "Nice! Do you have your ticket?", "think"], ["B", "Yes, I bought it online. The plane leaves at nine."],
+      ["A", "Don't forget your passport, man!", "laugh"], ["B", "Ha ha, don't worry. It's in my bag."],
+      ["A", "Where are you staying?", "think"], ["B", "In a small hotel. I have a reservation."],
+      ["A", "Cool. Take a lot of photos for me!", "happy"], ["B", "Sure! I'll send you some."]
+    ],
+    song: { title: "", lines: [] },
+    quick: [
+      ["Where do you want to go?", "I want to go to London."], ["How do you go to the airport?", "I take a taxi."], ["What do you need at the airport?", "I need my passport and my ticket."],
+      ["What time does your plane leave?", "It leaves at nine in the morning."], ["Do you like flying?", "Yes, I like it, but it's a little scary."], ["Where are you staying?", "I'm staying in a small hotel."],
+      ["What do you say at the hotel?", "Hello, I have a reservation."], ["Your flight is late. What do you do?", "I wait and I drink a coffee."], ["What do you put in your bag?", "Clothes, my phone charger and my passport."],
+      ["What do you do on a trip?", "I visit the city and I take photos."]
+    ],
+    monologue: "Tell me about a trip: where you went or want to go, how you travel, where you stay and what you do."
+  },
+  {
+    id: "hobbies", level: "L3", title: "Free time and sport", fr: "Loisirs et sport", emoji: "⚽", partner: "jake",
+    scene: [
+      ["⚽", "I love football. I play every Saturday."], ["🏟️", "I've been a fan of my team since I was a kid."], ["📺", "On Sunday, I watch the big match on TV."],
+      ["🥅", "My favorite player scores a goal!"], ["🎧", "In the evening, I listen to music."], ["🎤", "My favorite singer is from Senegal."],
+      ["🎬", "I watch a series with my brother."], ["😆", "It's very funny. We watch one episode every night."], ["🏃", "In the morning, I go running for thirty minutes."],
+      ["🏋️", "Sometimes I go to the gym with a friend."], ["📖", "I don't read a lot, but I want to read more."], ["😊", "My free time makes me happy."]
+    ],
+    words: [
+      ["hobby", "🎨", "le loisir"], ["free time", "🕒", "le temps libre"], ["team", "👕", "l'équipe"], ["match", "🏟️", "le match"],
+      ["player", "⚽", "le joueur"], ["goal", "🥅", "le but"], ["fan", "📣", "le supporter"], ["singer", "🎤", "le chanteur"],
+      ["song", "🎵", "la chanson"], ["series", "📺", "la série"], ["episode", "🎞️", "l'épisode"], ["gym", "🏋️", "la salle de sport"],
+      ["run", "🏃", "courir"], ["favorite", "⭐", "préféré"]
+    ],
+    chunks: [
+      ["What do you do in your free time?", "Tu fais quoi pendant ton temps libre ?"], ["My favorite team is…", "Mon équipe préférée, c'est…"], ["I've been a fan for years.", "Je suis fan depuis des années."],
+      ["Did you watch the match?", "Tu as regardé le match ?"], ["What a goal!", "Quel but !"], ["I'm really into music.", "J'adore vraiment la musique."],
+      ["Have you seen this series?", "Tu as vu cette série ?"], ["I go running every morning.", "Je vais courir tous les matins."]
+    ],
+    shadow: ["What do you do in your free time?", "My favorite team is playing tonight.", "Did you watch the match? What a goal!", "I've been a fan for years.", "Have you seen this series? It's so funny.", "I go running every morning."],
+    dialogue: [
+      ["A", "Hey! Did you watch the match last night?", "happy"], ["B", "Yes! What a goal at the end!"],
+      ["A", "I know! My favorite player scored it!", "laugh"], ["B", "I've been a fan of this team since I was a kid."],
+      ["A", "Me too. Do you play football?", "think"], ["B", "Yes, every Saturday with my friends."],
+      ["A", "Nice! And what else do you do in your free time?", "think"], ["B", "I listen to music and I watch series."],
+      ["A", "Have you seen the new one? It's so funny!", "surprised"], ["B", "Not yet. Let's watch it together tonight!"]
+    ],
+    song: { title: "", lines: [] },
+    quick: [
+      ["What do you do in your free time?", "I play football and I listen to music."], ["What's your favorite team?", "My favorite team is Senegal."], ["Did you watch the match?", "Yes, I did! It was great."],
+      ["Who's your favorite player?", "My favorite player is Sadio Mané."], ["What music do you like?", "I like rap and African music."], ["Do you go to the gym?", "Sometimes, with a friend."],
+      ["What series do you watch?", "I watch a funny series with my brother."], ["Do you like reading?", "Not really, but I want to read more."], ["How often do you play sport?", "I play every Saturday."],
+      ["What do you do on Sunday?", "I watch football on TV."]
+    ],
+    monologue: "Tell me about your free time: the sport, music and series you like, and how often you do them."
+  },
+  {
+    id: "plans", level: "L3", title: "Making plans", fr: "Faire des plans", emoji: "📅", partner: "emma",
+    scene: [
+      ["📱", "Emma sends me a message: are you free tonight?"], ["🤔", "I check my calendar. I'm free after six."], ["🍕", "She asks: do you want to eat pizza with me?"],
+      ["😃", "I say: I'd love to! What time?"], ["🕢", "Let's meet at seven thirty at the restaurant."], ["🙋", "On Friday, Jake invites me to his party."],
+      ["😕", "Sorry, I can't. I have an exam on Saturday."], ["📆", "Maybe next time? How about Sunday?"], ["👍", "He says: no problem, Sunday is fine."],
+      ["⏰", "On Sunday, I'm a little late."], ["💬", "I send a message: sorry, I'm ten minutes late!"], ["🎉", "We have a great time together."]
+    ],
+    words: [
+      ["plan", "📝", "le projet, le plan"], ["invite", "💌", "inviter"], ["party", "🎉", "la fête"], ["calendar", "📆", "l'agenda"],
+      ["tonight", "🌙", "ce soir"], ["tomorrow", "➡️", "demain"], ["next week", "📅", "la semaine prochaine"], ["meet", "🤝", "se retrouver"],
+      ["free", "🆓", "libre"], ["busy", "⛔", "occupé"], ["early", "🌅", "tôt"], ["late", "⏰", "en retard"],
+      ["maybe", "🤷", "peut-être"], ["together", "👫", "ensemble"]
+    ],
+    chunks: [
+      ["Are you free tonight?", "Tu es libre ce soir ?"], ["Do you want to…?", "Tu veux… ?"], ["I'd love to!", "Avec plaisir !"],
+      ["Sorry, I can't.", "Désolé, je ne peux pas."], ["How about Sunday?", "Et dimanche ?"], ["Let's meet at seven.", "On se retrouve à sept heures."],
+      ["Maybe next time.", "Peut-être la prochaine fois."], ["I'm running late.", "Je suis en retard."]
+    ],
+    shadow: ["Hey, are you free tonight?", "Do you want to eat pizza with me?", "I'd love to! What time?", "Sorry, I can't. I have an exam.", "How about Sunday? Let's meet at seven.", "Sorry, I'm running late!"],
+    dialogue: [
+      ["A", "Hey! Are you free on Saturday?", "happy"], ["B", "Hmm, sorry, I can't. I have an exam."],
+      ["A", "Oh no! How about Sunday?", "think"], ["B", "Sunday is good. What do you want to do?"],
+      ["A", "Do you want to go to the beach?", "happy"], ["B", "I'd love to! What time?"],
+      ["A", "Let's meet at ten at the bus stop.", "neutral"], ["B", "Ten is a bit early. How about eleven?"],
+      ["A", "Okay, eleven! Don't be late!", "laugh"], ["B", "Ha ha, I promise. See you on Sunday!"]
+    ],
+    song: { title: "", lines: [] },
+    quick: [
+      ["Are you free tonight?", "Yes, I'm free after six."], ["Do you want to go to the cinema?", "I'd love to! Which film?"], ["What time do we meet?", "Let's meet at seven."],
+      ["Can you come to my party on Friday?", "Sorry, I can't. I have an exam."], ["How about Sunday?", "Sunday is perfect."], ["Where do we meet?", "Let's meet at the bus stop."],
+      ["What do you want to do this weekend?", "I want to go to the beach."], ["You're late! Where are you?", "Sorry, I'm on the bus. Ten minutes!"], ["Do you want to study together?", "Yes, good idea. Tomorrow at the library?"],
+      ["Are you busy tomorrow?", "Yes, I'm busy in the morning, but free in the afternoon."]
+    ],
+    monologue: "Tell me how you make plans with friends: how you invite, how you say yes or no, and what you like to do together."
+  },
+  {
+    id: "problem", level: "L3", title: "There's a problem", fr: "Un problème", emoji: "😤", partner: "patel",
+    scene: [
+      ["🛍️", "Yesterday, I bought a new shirt."], ["🕳️", "At home, I see a hole in it!"], ["🏪", "Today, I go back to the shop."],
+      ["🙂", "I say politely: excuse me, there's a problem with this shirt."], ["🧾", "Here's my receipt. I bought it yesterday."], ["🔄", "Can I change it, please?"],
+      ["😟", "The woman says: sorry, we don't have this size."], ["💵", "Then could you give me my money back?"], ["✅", "She says: of course. Here's your money."],
+      ["🏨", "In the evening, the light in my room doesn't work."], ["🛎️", "I call reception: could you help me, please?"], ["🔧", "A man comes and fixes it. Problem solved!"]
+    ],
+    words: [
+      ["problem", "⚠️", "le problème"], ["broken", "💔", "cassé"], ["hole", "🕳️", "le trou"], ["receipt", "🧾", "le ticket de caisse"],
+      ["change", "🔄", "échanger"], ["refund", "💵", "le remboursement"], ["size", "📏", "la taille"], ["wrong", "❌", "mauvais, faux"],
+      ["dirty", "🦠", "sale"], ["noisy", "🔊", "bruyant"], ["fix", "🔧", "réparer"], ["help", "🆘", "l'aide"],
+      ["sorry", "🙏", "désolé"], ["politely", "🙂", "poliment"]
+    ],
+    chunks: [
+      ["There's a problem with…", "Il y a un problème avec…"], ["It doesn't work.", "Ça ne marche pas."], ["Could you help me, please?", "Vous pourriez m'aider, s'il vous plaît ?"],
+      ["Could I change it?", "Je pourrais l'échanger ?"], ["Can I have a refund?", "Je peux être remboursé ?"], ["This is not what I ordered.", "Ce n'est pas ce que j'ai commandé."],
+      ["I'm sorry to bother you.", "Désolé de vous déranger."], ["Thank you for your help.", "Merci pour votre aide."]
+    ],
+    shadow: ["Excuse me, there's a problem with this shirt.", "Sorry to bother you, but it doesn't work.", "Could you help me, please?", "Could I change it for a new one?", "This is not what I ordered.", "Thank you very much for your help."],
+    dialogue: [
+      ["A", "Good morning! How can I help you?", "warm"], ["B", "Good morning. There's a problem with this kettle."],
+      ["A", "Oh dear. What's wrong with it?", "think"], ["B", "It doesn't work. I bought it yesterday."],
+      ["A", "I'm so sorry. Do you have the receipt?", "sad"], ["B", "Yes, here it is. Could I change it, please?"],
+      ["A", "Hmm... we don't have this one anymore.", "think"], ["B", "Then can I have a refund, please?"],
+      ["A", "Of course, dear. Here's your money. Sorry again!", "warm"], ["B", "No problem. Thank you for your help."]
+    ],
+    song: { title: "", lines: [] },
+    quick: [
+      ["How can I help you?", "There's a problem with my phone. It doesn't work."], ["What's wrong with it?", "The screen is broken."], ["Do you have the receipt?", "Yes, here it is."],
+      ["When did you buy it?", "I bought it yesterday."], ["Do you want a new one or a refund?", "A new one, please."], ["Your room is noisy? What do you say?", "Excuse me, my room is very noisy. Could I change rooms?"],
+      ["The food is cold. What do you say?", "Excuse me, my food is cold. Could you heat it, please?"], ["This is the wrong size. What do you say?", "Sorry, this is the wrong size. Could I change it?"], ["How do you ask for help?", "Excuse me, could you help me, please?"],
+      ["Your problem is solved. What do you say?", "Thank you very much for your help."]
+    ],
+    monologue: "Tell me about a problem you had in a shop, a restaurant or a hotel: what was wrong, what you said, and how it ended."
+  },
+  {
+    id: "smalltalk", level: "L3", title: "Small talk", fr: "Petite discussion", emoji: "🤝", partner: "emma",
+    scene: [
+      ["🚌", "I'm waiting for the bus. A woman smiles at me."], ["☀️", "She says: nice weather today, isn't it?"], ["🙂", "I say: yes, it's lovely! Are you going to town too?"],
+      ["🌍", "She asks: where are you from?"], ["🇸🇳", "I'm from Senegal. What about you?"], ["🇬🇧", "She says she's from England."],
+      ["❓", "I ask: what do you do?"], ["👩‍🏫", "She's a teacher. I say: oh, that's interesting!"], ["🎓", "She asks about me. I say I'm a student."],
+      ["😄", "We talk and laugh until the bus comes."], ["👋", "At the end, I say: nice talking to you!"], ["🤝", "Talking to new people is easy now."]
+    ],
+    words: [
+      ["stranger", "🧍", "l'inconnu"], ["neighbor", "🏘️", "le voisin"], ["country", "🌍", "le pays"], ["job", "💼", "le métier"],
+      ["teacher", "👩‍🏫", "le professeur"], ["interesting", "🤩", "intéressant"], ["lovely", "😍", "très joli"], ["really", "❗", "vraiment"],
+      ["same", "🟰", "pareil"], ["different", "🔀", "différent"], ["nice", "🙂", "sympa"], ["chat", "💬", "bavarder"],
+      ["smile", "😊", "sourire"], ["weather", "🌤️", "le temps"]
+    ],
+    chunks: [
+      ["Nice weather today, isn't it?", "Il fait beau aujourd'hui, non ?"], ["Where are you from?", "Tu viens d'où ?"], ["What about you?", "Et toi ?"],
+      ["What do you do?", "Tu fais quoi dans la vie ?"], ["Oh, really?", "Ah bon ?"], ["That's interesting!", "C'est intéressant !"],
+      ["Me too!", "Moi aussi !"], ["Nice talking to you.", "Ravi d'avoir discuté avec toi."]
+    ],
+    shadow: ["Nice weather today, isn't it?", "Where are you from? I'm from Senegal.", "What about you? What do you do?", "Oh, really? That's interesting!", "Me too! I love this city.", "It was nice talking to you!"],
+    dialogue: [
+      ["A", "Hi! Nice weather today, isn't it?", "happy"], ["B", "Yes, it's lovely! Are you waiting for the bus too?"],
+      ["A", "Yes, the number five. Where are you from?", "think"], ["B", "I'm from Senegal. What about you?"],
+      ["A", "I'm from London. Oh, Senegal! I'd love to go there.", "surprised"], ["B", "Really? You should! What do you do?"],
+      ["A", "I'm a teacher. And you?", "neutral"], ["B", "I'm a student. I study food science."],
+      ["A", "Oh, that's interesting! Oh, here's the bus.", "happy"], ["B", "It was nice talking to you. Have a good day!"]
+    ],
+    song: { title: "", lines: [] },
+    quick: [
+      ["Nice weather today, isn't it?", "Yes, it's lovely!"], ["Where are you from?", "I'm from Senegal. What about you?"], ["What do you do?", "I'm a student. I study food science."],
+      ["Do you live here?", "Yes, I live near the university."], ["How long have you been here?", "I've been here for two years."], ["Do you like this city?", "Yes, I love it. The people are nice."],
+      ["I'm a teacher.", "Oh, really? That's interesting!"], ["I love football.", "Me too! What's your team?"], ["What languages do you speak?", "I speak French, Wolof and a little English."],
+      ["Here's my bus. Bye!", "Nice talking to you. Have a good day!"]
+    ],
+    monologue: "Imagine you meet a stranger at a bus stop: start the conversation, ask questions, and talk about yourself."
   }
 ];
 
@@ -863,6 +1116,9 @@ const today = () => fmtDate(new Date());
 const addDays = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return fmtDate(d); };
 const daysBetween = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
 const STEP_COUNT = STEPS.length;
+const QUICK_STEP = { id: "quick", label: "Réponse rapide", icon: "⚡", min: 6, guide: "On te pose 10 questions. Tu as 5 secondes pour commencer à répondre à voix haute. Pas besoin d'une phrase parfaite : réponds vite, avec des mots simples. Ensuite, écoute une bonne réponse." };
+const stepOf = (m, k) => STEPS[k] && STEPS[k].id === "song" && m && m.quick ? QUICK_STEP : STEPS[k];
+const levelNum = m => PROGRAM.findIndex(L => L.id === m.level) + 1;
 const INTERVALS = [0, 1, 2, 4, 7, 15, 30, 60];
 const MEMO_BOX = 4;
 const SPEEDS = [{ label: "Lent", rate: 0.75 }, { label: "Normal", rate: 1 }, { label: "Rapide", rate: 1.2 }];
@@ -1636,9 +1892,10 @@ function nextAction() {
   const chal = day().chal || {};
   const chalDone = ["rev", "chrono", "shadow", "mono"].filter(k => chal[k]).length;
   const canChal = totalSteps() >= 2;
-  if (totalSteps() >= MODULES.length * STEP_COUNT) return { short: `Niveau 1 terminé ! Continue le défi du jour et les conversations.`, text: `Bravo ${esc(S.name)}, tu as terminé le niveau 1 ! Continue le défi du jour et les conversations pendant que je prépare le niveau 2.`, btn: ["Défi du jour", () => go("defi")] };
-  if (canChal && chalDone < 4) return { short: `Commence par le <b>défi du jour</b> (15 min, ${chalDone}/4), puis le parcours.`, text: `Commence ta séance par le <b>défi du jour</b> (15 min, ${chalDone}/4 fait). Ensuite, continue le parcours : <b>${m.emoji} ${esc(m.title)}</b>, étape « ${STEPS[d].label} ».`, btn: ["Faire le défi du jour", () => go("defi")] };
-  return { short: `Prochaine étape : <b>${m.emoji} ${esc(m.title)}</b> · ${STEPS[d].icon} ${STEPS[d].label} (~${STEPS[d].min} min).`, text: `Prochaine étape : <b>${m.emoji} ${esc(m.title)}</b> · ${STEPS[d].icon} ${STEPS[d].label} (environ ${STEPS[d].min} min). ${STEPS[d].guide}`, btn: ["Continuer", () => openModule(ci)] };
+  if (totalSteps() >= MODULES.length * STEP_COUNT) return { short: `Niveau ${levelNum(m)} terminé ! Continue le défi du jour et les conversations.`, text: `Bravo ${esc(S.name)}, tu as terminé le niveau ${levelNum(m)} ! Continue le défi du jour et les conversations pendant que je prépare le niveau ${levelNum(m) + 1}.`, btn: ["Défi du jour", () => go("defi")] };
+  if (canChal && chalDone < 4) return { short: `Commence par le <b>défi du jour</b> (15 min, ${chalDone}/4), puis le parcours.`, text: `Commence ta séance par le <b>défi du jour</b> (15 min, ${chalDone}/4 fait). Ensuite, continue le parcours : <b>${m.emoji} ${esc(m.title)}</b>, étape « ${stepOf(m, d).label} ».`, btn: ["Faire le défi du jour", () => go("defi")] };
+  const sd = stepOf(m, d);
+  return { short: `Prochaine étape : <b>${m.emoji} ${esc(m.title)}</b> · ${sd.icon} ${sd.label} (~${sd.min} min).`, text: `Prochaine étape : <b>${m.emoji} ${esc(m.title)}</b> · ${sd.icon} ${sd.label} (environ ${sd.min} min). ${sd.guide}`, btn: ["Continuer", () => openModule(ci)] };
 }
 
 // ---------- Accueil : les entrées ----------
@@ -1704,7 +1961,7 @@ function openModule(idx, stepIdx) {
   runId++; Voice.stop();
   const m = MODULES[idx], d = doneOf(m);
   const si = Math.min(stepIdx == null ? Math.min(d, STEP_COUNT - 1) : stepIdx, d >= STEP_COUNT ? STEP_COUNT - 1 : d);
-  const st = STEPS[si];
+  const st = stepOf(m, si);
   const main = $("#main");
   main.innerHTML = `
   <div class="player">
@@ -1712,7 +1969,7 @@ function openModule(idx, stepIdx) {
       <button class="btn ghost" id="back">← Parcours</button>
       <h1><span aria-hidden="true">${m.emoji}</span> ${esc(m.title)} <small>${m.fr}</small></h1>
     </div>
-    <ol class="rail">${STEPS.map((s, k) => {
+    <ol class="rail">${STEPS.map((s0, k) => { const s = stepOf(m, k);
     const state = k < d ? "done" : k === Math.min(d, STEP_COUNT) ? "cur" : "lock";
     return `<li><button class="rstep ${state} ${k === si ? "sel" : ""}" data-k="${k}" ${state === "lock" ? "disabled" : ""}><span>${state === "done" ? "✓" : state === "lock" ? "🔒" : s.icon}</span>${s.label}</button></li>`;
   }).join("")}</ol>
@@ -1729,13 +1986,13 @@ function openModule(idx, stepIdx) {
     const nextIdx = idx + 1 < MODULES.length ? idx + 1 : null;
     Voice.say(pick(PRAISE, 1)[0], { emo: "happy" });
     stage.innerHTML = `<div class="done card">${Avatar.html(guideId(), 80, false)}<h2>${last ? "Module terminé !" : "Étape réussie"}</h2>${extra}
-      <p>${was > si ? "Révision faite. Ta progression reste enregistrée." : last ? (nextIdx != null ? `Le module « ${esc(MODULES[nextIdx].title)} » est débloqué.` : "Tu as terminé tout le niveau 1.") : `Prochaine étape : ${STEPS[si + 1].icon} ${STEPS[si + 1].label}.`}</p>
+      <p>${was > si ? "Révision faite. Ta progression reste enregistrée." : last ? (nextIdx != null ? `Le module « ${esc(MODULES[nextIdx].title)} » est débloqué.` : `Tu as terminé tout le niveau ${levelNum(m)}.`) : `Prochaine étape : ${stepOf(m, si + 1).icon} ${stepOf(m, si + 1).label}.`}</p>
       <div class="row"><button class="btn primary" id="cont">${last ? (nextIdx != null ? "Module suivant →" : "Retour au parcours") : "Étape suivante →"}</button><button class="btn ghost" id="home2">Parcours</button></div></div>`;
     $("#cont").onclick = () => last ? (nextIdx != null ? openModule(nextIdx) : go("parcours")) : openModule(idx, si + 1);
     $("#home2").onclick = () => go("parcours");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  ({ listen: stepListen, recognize: stepRecognize, chunks: stepChunks, shadow: stepShadow, talk: stepTalk, song: stepSong, test: stepTest })[st.id](m, stage, finish);
+  ({ listen: stepListen, recognize: stepRecognize, chunks: stepChunks, shadow: stepShadow, talk: stepTalk, song: stepSong, quick: stepQuick, test: stepTest })[st.id](m, stage, finish);
 }
 
 // ---------- Composants ----------
@@ -2042,6 +2299,61 @@ function stepSong(m, stage, finish) {
     beat.stop(); hl(-1); $("#hint").textContent = "Bravo !"; addSpoken(m.song.lines.length * 3); recited = true; upd();
   };
   $("#ok").onclick = () => { beat.stop(); finish(); };
+}
+// ---------- Étape 6 (niveau 3+) : réponse rapide ----------
+function stepQuick(m, stage, finish) {
+  const my = runId, ch = CHARACTERS[m.partner], qs = m.quick.slice(0, 10), LIMIT = 5000, NEED = Math.ceil(qs.length * 0.6);
+  let i = 0, fast = 0;
+  const intro = () => {
+    stage.innerHTML = `<div class="card center">${Avatar.html(m.partner, 92)}<p class="eyebrow">⚡ Réponse rapide</p><p>${ch.name} te pose <b>${qs.length} questions</b>. Dès que la question est finie, tu as <b>5 secondes</b> pour commencer à répondre à voix haute.</p><p class="muted small">Réponds vite, avec des mots simples. Il faut répondre à temps à au moins ${NEED} questions.</p><button class="btn primary" id="go">C'est parti</button></div>`;
+    $("#go").onclick = () => { i = 0; fast = 0; ask(); };
+  };
+  const ask = async () => {
+    if (my !== runId) return;
+    if (i >= qs.length) return end();
+    const [q, a] = qs[i];
+    stage.innerHTML = `<div class="card center quick">${Avatar.html(m.partner, 80)}${progressBar(i, qs.length)}<p class="shtext">${esc(fill(q))}</p>
+      <div class="qbar"><i id="qfill"></i></div><p class="muted small" id="qhint">Écoute la question…</p>
+      <div class="row center" id="qbtns"></div><div class="heard" id="qheard" aria-live="polite"></div><div id="qafter"></div></div>`;
+    await Voice.say(q, { who: m.partner, emo: "think" });
+    if (my !== runId || !$("#qbtns", stage)) return;
+    const t0 = Date.now(); let started = false, over = false;
+    const fill_ = $("#qfill", stage), hint = $("#qhint", stage), btns = $("#qbtns", stage), heard = $("#qheard", stage);
+    hint.textContent = "À toi ! Réponds maintenant.";
+    btns.innerHTML = Cap.dict ? `<button class="btn mic" type="button" id="qmic">🎙️ Répondre</button>` : "";
+    btns.insertAdjacentHTML("beforeend", `<button class="btn soft" type="button" id="qself">J'ai répondu à voix haute</button>`);
+    const iv = setInterval(() => {
+      const p = Math.min(1, (Date.now() - t0) / LIMIT); fill_.style.width = (100 - p * 100) + "%";
+      if (p >= 1) { clearInterval(iv); if (!started) { over = true; hint.textContent = "Temps écoulé ! Tu peux quand même répondre."; } }
+    }, 100);
+    const done = (said) => {
+      clearInterval(iv);
+      const inTime = started && (said === null || (said && said.trim()));
+      if (inTime) fast++;
+      btns.innerHTML = "";
+      heard.innerHTML = said ? `<div class="muted">Entendu : « ${esc(said)} »</div>` : "";
+      hint.innerHTML = inTime ? "✓ Réponse à temps" : said === "" ? "Je n'ai rien entendu." : "Trop tard cette fois.";
+      $("#qafter", stage).innerHTML = `<div class="yourturn card"><p class="eyebrow">Une bonne réponse</p><p class="shtext">${esc(fill(a))}</p><div class="row center">${speakerBtn(a, "Écouter")}<button class="btn primary" id="qnext">${i + 1 < qs.length ? "Suivant →" : "Résultat"}</button></div></div>`;
+      bindSpeakers(stage);
+      Voice.say(a);
+      $("#qnext", stage).onclick = () => { Voice.stop(); i++; ask(); };
+    };
+    const mark = () => { if (!started && !over && Date.now() - t0 <= LIMIT + 300) started = true; };
+    const mb = $("#qmic", stage);
+    if (mb) mb.onclick = () => {
+      if (Mic.active()) { Mic.stop(); return; }
+      Voice.stop(); mark();
+      mb.classList.add("live"); mb.textContent = "⏹ J'écoute… (touche pour arrêter)";
+      Mic.listen(12000, t => { heard.textContent = t; }).then(said => done(said || "")).catch(() => { mb.classList.remove("live"); mb.textContent = "🎙️ Répondre"; });
+    };
+    $("#qself", stage).onclick = () => { mark(); addSpoken(3); done(null); };
+  };
+  const end = () => {
+    const ok = fast >= NEED;
+    if (ok) finish(`<p>Réponse rapide : <b>${fast}/${qs.length}</b> réponses à temps.</p>`);
+    else { stage.innerHTML = `<div class="card center"><h2>${fast}/${qs.length}</h2><p>Presque ! Il faut ${NEED} réponses à temps. Réécoute les bonnes réponses, puis recommence.</p><button class="btn primary" id="again">Recommencer</button></div>`; $("#again").onclick = () => { i = 0; fast = 0; ask(); }; }
+  };
+  intro();
 }
 // Petit rythme d'accompagnement (Web Audio)
 function makeBeat() {
