@@ -29109,7 +29109,7 @@ if (typeof majAffichage === "function") majAffichage();
       const c = it.client;
       if (!c) return;
       // Contrat signé aujourd'hui : le quota quotidien commence demain
-      if ((c.type === "recurrent" || c.type === "export") && c.jourSignature === jour &&
+      if ((c.type !== "ponctuel") && c.jourSignature === jour &&
           (c.quantiteLivreeAujourdhui || 0) < c.quantiteParJour && !(c.clause === "force_majeure" && !c.forceMajeureUtilisee)) {
         jokers.push({ c: c, clause: c.clause, fmu: c.forceMajeureUtilisee, nom: c.nom, recurrent: true, grace: true });
         c.clause = "force_majeure";
@@ -29118,7 +29118,7 @@ if (typeof majAffichage === "function") majAffichage();
       }
       if (!(diff().jokerQuota || rodageActif()) || c.jokerDecouverte) return;
       let manque = false;
-      if ((c.type === "recurrent" || c.type === "export") && (c.quantiteLivreeAujourdhui || 0) < c.quantiteParJour) manque = true;
+      if ((c.type !== "ponctuel") && (c.quantiteLivreeAujourdhui || 0) < c.quantiteParJour) manque = true;
       if (c.type === "ponctuel" && c.joursRestants <= 1 && c.quantiteLivree < c.quantiteTotale) manque = true;
       if (!manque) return;
       if (c.clause === "force_majeure" && !c.forceMajeureUtilisee) return; // sa propre clause s'en charge
@@ -29369,6 +29369,22 @@ if (typeof majAffichage === "function") majAffichage();
       return r;
     };
   });
+  // v1.28 : un renouvellement est un nouveau contrat : son quota commence le lendemain,
+  // et (Découverte / rodage) son 1er oubli peut être pardonné à nouveau.
+  envelopper("accepterRenouvellement", function (orig) {
+    return function (id) {
+      const it = itm(id);
+      const avant = it ? it.client : null;
+      const r = orig.apply(this, arguments);
+      if (it && it.client && it.client !== avant) {
+        it.client.jourSignature = (typeof jour !== "undefined") ? jour : 0;
+        if (!it.client.type) it.client.type = "recurrent";
+        it.client.jokerDecouverte = false;
+      }
+      setTimeout(verifier, 0);
+      return r;
+    };
+  });
   ["acheterMatiere", "livrer", "accepterOffre", "ouvrirPanelClient", "fermerPanelClient", "embaucherEmploye", "acheterUpgrade"].forEach(function (nom) {
     envelopper(nom, function (orig) {
       return function () { const r = orig.apply(this, arguments); setTimeout(verifier, 0); return r; };
@@ -29379,7 +29395,7 @@ if (typeof majAffichage === "function") majAffichage();
     const alertes = [];
     (items || []).forEach(function (it) {
       const c = it.client;
-      if (c && (c.type === "recurrent" || c.type === "export") && (c.quantiteLivreeAujourdhui || 0) < c.quantiteParJour) {
+      if (c && (c.type !== "ponctuel") && (c.quantiteLivreeAujourdhui || 0) < c.quantiteParJour) {
         if (!(c.clause === "force_majeure" && !c.forceMajeureUtilisee) && c.jourSignature !== jour) {
           alertes.push("• " + c.nom + " (" + it.nomProduit + ") : " + (c.quantiteLivreeAujourdhui || 0) + "/" + c.quantiteParJour + " livrés aujourd'hui → " + ((diff().jokerQuota || rodageActif()) && !c.jokerDecouverte ? "pardonné une fois (" + (diff().jokerQuota ? "🌱 Découverte" : "🛡️ rodage") + ")" : "contrat rompu + amende"));
         }
