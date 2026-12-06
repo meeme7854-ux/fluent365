@@ -448,7 +448,7 @@ const PROGRAM = [
   { id: "L2", months: "Mois 3–4", title: "Je décris et je dialogue", goal: "Décrire ta journée, ta maison, toi-même en phrases complètes. Premiers vrais dialogues : courses, météo, famille, sorties.", ready: true },
   { id: "L3", months: "Mois 5–6", title: "Conversations de tous les jours", goal: "Conversations IA quotidiennes, réponses chrono, demander et répondre sans réfléchir.", ready: true },
   { id: "L4", months: "Mois 7–9", title: "Raconter et donner mon avis", goal: "Raconter ce qui s'est passé, des histoires, des projets. Parler 5 minutes d'affilée.", ready: true },
-  { id: "L5", months: "Mois 10–12", title: "Discussions longues, niveau soutenu", goal: "Débattre, nuancer, argumenter. Anglais naturel et soutenu.", ready: false }
+  { id: "L5", months: "Mois 10–12", title: "Discussions longues, niveau soutenu", goal: "Débattre, nuancer, argumenter. Anglais naturel et soutenu.", ready: true }
 ];
 
 const STEPS = [
@@ -1394,6 +1394,265 @@ const MODULES = [
       ["Why do they check the quality?", "To make sure the food is safe."]
     ],
     monologue: "Choose a food product (bread, juice, yogurt, oil...) and explain how it's made, step by step: first, then, after that, finally."
+  },
+  {
+    id: "news", level: "L5", title: "In the news", fr: "L'actualité", emoji: "📰", partner: "emma",
+    scene: [
+      ["📱", "Every morning, I read the news on my phone."], ["📰", "Today there's a big story about the price of rice."], ["📈", "Prices went up again this month."],
+      ["😟", "Many families are worried about it."], ["🗣️", "I tell my friend: did you hear about the rice prices?"], ["🤔", "She says: yes, I read that it's because of bad weather."],
+      ["🌧️", "Apparently, there was too much rain in Asia."], ["🌾", "So farmers produced less rice this year."], ["💬", "We talk about what the government should do."],
+      ["🔍", "I check the story on two other websites."], ["❌", "One article was fake. It had no sources."], ["✅", "Now I always check before I share the news."]
+    ],
+    words: [
+      ["news", "📰", "les informations"], ["article", "📄", "l'article"], ["headline", "🔠", "le gros titre"], ["source", "🔍", "la source"],
+      ["government", "🏛️", "le gouvernement"], ["price", "🏷️", "le prix"], ["increase", "📈", "l'augmentation"], ["decrease", "📉", "la baisse"],
+      ["apparently", "🤷", "apparemment"], ["according to", "📢", "selon"], ["worried", "😟", "inquiet"], ["share", "🔁", "partager"],
+      ["fake news", "❌", "les fausses infos"], ["event", "📅", "l'événement"]
+    ],
+    chunks: [
+      ["Did you hear that…?", "Tu as entendu que… ?"], ["I read that…", "J'ai lu que…"], ["Apparently,…", "Apparemment,…"],
+      ["According to the news,…", "D'après les infos,…"], ["That's crazy!", "C'est fou !"], ["What do you think about it?", "Tu en penses quoi ?"],
+      ["Is it true?", "C'est vrai ?"], ["I'm not surprised.", "Ça ne m'étonne pas."]
+    ],
+    shadow: ["Did you hear about the rice prices?", "I read that prices went up again.", "Apparently, it's because of the weather.", "According to the news, farmers produced less.", "That's crazy! What do you think about it?", "I always check the source before I share."],
+    dialogue: [
+      ["A", "Did you hear the news this morning?", "surprised"], ["B", "No, what happened?"],
+      ["A", "Apparently, the price of bread is going up again.", "sad"], ["B", "Really? Why?"],
+      ["A", "According to the article, wheat is more expensive this year.", "think"], ["B", "I'm not surprised. Everything is more expensive now."],
+      ["A", "I know. What do you think the government should do?", "think"], ["B", "Maybe they should help local farmers produce more."],
+      ["A", "Good idea! But is the article true?", "laugh"], ["B", "Let me check the source first."]
+    ],
+    debate: { q: "Is it better to get the news from social media or from TV?", fr: "Vaut-il mieux s'informer sur les réseaux sociaux ou à la télé ?", side: "social media is better", jake: ["Social media is better. It's fast, and you get the news in real time.", "On TV, they choose the news for you. On social media, you choose.", "Plus, social media is free, and you can read it anywhere.", "And young people don't watch TV anymore. TV is old school!"], model: ["That's true, but on social media there's a lot of fake news.", "I see your point, but on TV, journalists check the facts first.", "Yes, but free news is not always good news. For example, many posts have no sources.", "Maybe, but in my opinion, the best is to use both and check the sources."] },
+    song: { title: "", lines: [] },
+    quick: [
+      ["Did you hear the news today?", "Yes, I read that prices went up again."], ["Where do you read the news?", "I read it on my phone, on news websites."], ["How do you know if news is fake?", "I check the source and other websites."],
+      ["What's the big news in your country?", "The big news is the price of food."], ["Do you share news on social media?", "Only when I'm sure it's true."], ["What do you think about it?", "I think it's a big problem for families."],
+      ["Apparently, it's going to rain all week.", "Really? I'm not surprised."], ["Do you watch the news on TV?", "Sometimes, in the evening with my family."], ["Why are prices going up?", "Apparently, because of bad harvests."],
+      ["What should the government do?", "In my opinion, they should help farmers."]
+    ],
+    monologue: "Choose a news story you heard this week: tell what happened, why, and what you think about it."
+  },
+  {
+    id: "agree", level: "L5", title: "Agree or disagree", fr: "Être d'accord ou pas", emoji: "🗣️", partner: "jake",
+    scene: [
+      ["🗣️", "Jake and I often disagree, but we stay friends."], ["🏫", "Today we talk about school uniforms."], ["👔", "Jake thinks uniforms are a good idea."],
+      ["🤝", "I say: I see your point, but I don't agree."], ["🎨", "For me, students need to show who they are."], ["💰", "Jake says: but uniforms are cheaper for families."],
+      ["🙂", "That's a good point. I didn't think about that."], ["⚖️", "On the one hand, they're cheaper."], ["🔄", "On the other hand, they're not comfortable."],
+      ["🤔", "Maybe the answer is somewhere in the middle."], ["😄", "In the end, we agree to disagree."], ["☕", "Then we drink tea, and everything is fine."]
+    ],
+    words: [
+      ["agree", "🤝", "être d'accord"], ["disagree", "🙅", "ne pas être d'accord"], ["point", "👉", "l'argument"], ["reason", "💡", "la raison"],
+      ["example", "📌", "l'exemple"], ["however", "↔️", "cependant"], ["actually", "❗", "en fait"], ["exactly", "🎯", "exactement"],
+      ["partly", "🌗", "en partie"], ["fair", "⚖️", "juste"], ["convince", "🧲", "convaincre"], ["argue", "🗣️", "argumenter"],
+      ["opinion", "💬", "l'avis"], ["middle", "⏺️", "le milieu"]
+    ],
+    chunks: [
+      ["I see your point, but…", "Je comprends ton point de vue, mais…"], ["That's a good point.", "C'est un bon argument."], ["I partly agree.", "Je suis en partie d'accord."],
+      ["On the one hand,… on the other hand,…", "D'un côté,… de l'autre,…"], ["For example,…", "Par exemple,…"], ["I'm not sure about that.", "Je n'en suis pas sûr."],
+      ["Let's agree to disagree.", "Restons chacun sur notre avis."], ["You've convinced me.", "Tu m'as convaincu."]
+    ],
+    shadow: ["I see your point, but I don't agree.", "That's a good point. I didn't think about that.", "On the one hand, it's cheaper.", "On the other hand, it's not comfortable.", "I partly agree with you.", "Okay, let's agree to disagree."],
+    dialogue: [
+      ["A", "I think students should wear uniforms. What do you think?", "think"], ["B", "I see your point, but I don't agree."],
+      ["A", "Why not? Give me a reason.", "neutral"], ["B", "Students need to show who they are. Clothes are part of that."],
+      ["A", "But uniforms are cheaper for families!", "happy"], ["B", "That's a good point. I partly agree."],
+      ["A", "And everybody looks the same. No problems!", "laugh"], ["B", "On the one hand, yes. On the other hand, it's boring."],
+      ["A", "Ha! Okay, let's agree to disagree.", "laugh"], ["B", "Deal! But I'm right."]
+    ],
+    debate: { q: "Should students wear school uniforms?", fr: "Les élèves doivent-ils porter un uniforme ?", side: "yes, uniforms are good", jake: ["Uniforms are great. Everybody looks the same, so no one feels poor.", "And it's cheaper for parents. They don't buy new clothes all the time.", "Plus, students don't waste time choosing clothes in the morning.", "Uniforms make the school look serious and organized."], model: ["I see your point, but students need to show who they are.", "That's partly true, but uniforms are expensive too, and you need several.", "Maybe, but choosing clothes is not a big problem. It takes two minutes.", "In my opinion, a good school is about good teachers, not clothes."] },
+    song: { title: "", lines: [] },
+    quick: [
+      ["I think homework is useless.", "I partly agree, but some homework helps."], ["Do you agree that sport is important?", "Yes, exactly. It's good for body and mind."], ["Give me a reason.", "Because it helps people stay healthy."],
+      ["Can you give an example?", "For example, I feel better after running."], ["Fast food is the best food.", "I see your point, but it's not healthy."], ["Are you sure about that?", "Actually, I'm not sure. Let me check."],
+      ["Did I convince you?", "A little, but I still disagree."], ["What's the other side of the argument?", "On the other hand, it's expensive."], ["Mornings are better than evenings.", "I don't agree. I prefer evenings."],
+      ["So, who's right?", "Let's agree to disagree!"]
+    ],
+    monologue: "Choose a topic people disagree about and give both sides: on the one hand, on the other hand, then your opinion."
+  },
+  {
+    id: "money", level: "L5", title: "Money and work", fr: "Argent et vie pro", emoji: "💰", partner: "patel",
+    scene: [
+      ["💼", "Next year, I want to find my first job."], ["💵", "I want a good salary, but not only that."], ["📊", "I need to make a budget every month."],
+      ["🏠", "Rent is my biggest expense."], ["🍚", "Then food, transport and my phone."], ["🐷", "I try to save a little money every month."],
+      ["📝", "At a job interview, they ask about salary."], ["🤝", "It depends on the job and the experience."], ["📈", "I can ask: what if I work more hours?"],
+      ["💬", "I can negotiate politely for a better salary."], ["⚖️", "A good job is a balance between money and happiness."], ["😊", "I want a job I like, with a fair salary."]
+    ],
+    words: [
+      ["salary", "💵", "le salaire"], ["budget", "📊", "le budget"], ["rent", "🏠", "le loyer"], ["expense", "🧾", "la dépense"],
+      ["save", "🐷", "économiser"], ["earn", "💰", "gagner (de l'argent)"], ["spend", "🛍️", "dépenser"], ["loan", "🏦", "le prêt"],
+      ["bill", "📃", "la facture"], ["experience", "🧑‍💼", "l'expérience"], ["negotiate", "🤝", "négocier"], ["fair", "⚖️", "juste"],
+      ["full-time", "🕘", "à temps plein"], ["part-time", "🕐", "à temps partiel"]
+    ],
+    chunks: [
+      ["It depends on…", "Ça dépend de…"], ["What if…?", "Et si… ?"], ["I'm trying to save money.", "J'essaie d'économiser."],
+      ["It's within my budget.", "C'est dans mon budget."], ["I can't afford it.", "Je n'ai pas les moyens."], ["What's the salary?", "Quel est le salaire ?"],
+      ["Is it full-time or part-time?", "C'est à temps plein ou partiel ?"], ["Is there any room to negotiate?", "Est-ce qu'on peut négocier ?"]
+    ],
+    shadow: ["I'm trying to save money every month.", "Rent is my biggest expense.", "Sorry, I can't afford it.", "It depends on the job and the experience.", "What if I work more hours?", "Is there any room to negotiate?"],
+    dialogue: [
+      ["A", "So, dear, how's your budget this month?", "warm"], ["B", "Not great. Rent is very expensive."],
+      ["A", "Oh, I know. Are you trying to save money?", "think"], ["B", "Yes, a little every month. But it's hard."],
+      ["A", "What about a part-time job?", "think"], ["B", "Maybe. It depends on my classes."],
+      ["A", "My nephew has a café. He needs help on weekends.", "happy"], ["B", "Really? What's the salary?"],
+      ["A", "Hmm, I don't know. You can ask him and negotiate!", "laugh"], ["B", "Thank you, Mrs. Patel! I'll call him."]
+    ],
+    debate: { q: "Is money the most important thing in a job?", fr: "L'argent est-il le plus important dans un travail ?", side: "yes, money is the most important", jake: ["Money is the most important thing. You need it to live.", "With a good salary, you can help your family and travel.", "A job you love with a small salary? That's a dream, not real life.", "Everybody says passion is important, but everybody looks at the salary first!"], model: ["I see your point, but money isn't everything. You need to be happy too.", "That's true, but if you hate your job, you're unhappy every day.", "Not exactly. You can find a job you like with a fair salary.", "Maybe, but in my opinion, a good team and learning are also very important."] },
+    song: { title: "", lines: [] },
+    quick: [
+      ["What's your biggest expense?", "My biggest expense is rent."], ["Do you save money?", "Yes, a little every month."], ["Can you afford a new phone?", "Not now. It's not in my budget."],
+      ["What salary do you want?", "It depends on the job and my experience."], ["Full-time or part-time?", "Part-time now, full-time after my studies."], ["How do you make a budget?", "I write my income and my expenses every month."],
+      ["What if you get a better offer?", "Then I'll think about it carefully."], ["Do you prefer money or free time?", "I prefer a balance between both."], ["How do you negotiate a salary?", "I explain my skills and ask politely."],
+      ["What do you spend too much on?", "I spend too much on my phone."]
+    ],
+    monologue: "Tell me how you manage your money: your budget, your expenses, how you save, and the salary you hope for later."
+  },
+  {
+    id: "tech", level: "L5", title: "Technology today", fr: "La technologie", emoji: "📱", partner: "jake",
+    scene: [
+      ["📱", "My phone is the first thing I look at every morning."], ["💬", "I use it to talk to my family and friends."], ["🗺️", "Maps help me find my way in the city."],
+      ["🤖", "Now I also use AI to practice English."], ["📚", "It makes learning easier and faster."], ["🧪", "In the lab, computers control the machines."],
+      ["😵", "But sometimes I spend too much time on screens."], ["😴", "At night, my phone keeps me awake."], ["🔒", "I also worry about my private data."],
+      ["📵", "So on Sunday, I turn off my phone for a few hours."], ["🌳", "I go outside and talk to real people."], ["⚖️", "Technology is great if we use it well."]
+    ],
+    words: [
+      ["technology", "💻", "la technologie"], ["screen", "🖥️", "l'écran"], ["app", "📲", "l'appli"], ["data", "🔒", "les données"],
+      ["internet", "🌐", "internet"], ["AI", "🤖", "l'IA"], ["robot", "🤖", "le robot"], ["online", "🟢", "en ligne"],
+      ["offline", "⚪", "hors ligne"], ["useful", "🛠️", "utile"], ["addicted", "😵", "accro"], ["privacy", "🕶️", "la vie privée"],
+      ["easier", "✅", "plus facile"], ["replace", "🔄", "remplacer"]
+    ],
+    chunks: [
+      ["It makes… easier.", "Ça rend… plus facile."], ["I use it to…", "Je l'utilise pour…"], ["I spend too much time on…", "Je passe trop de temps sur…"],
+      ["I can't live without…", "Je ne peux pas vivre sans…"], ["It depends how you use it.", "Ça dépend comment on l'utilise."], ["I'm worried about…", "Je m'inquiète pour…"],
+      ["It saves a lot of time.", "Ça fait gagner beaucoup de temps."], ["Let's turn it off.", "Éteignons-le."]
+    ],
+    shadow: ["I use my phone to talk to my family.", "AI makes learning English easier.", "I spend too much time on screens.", "I'm worried about my private data.", "It depends how you use it.", "Technology saves a lot of time."],
+    dialogue: [
+      ["A", "Bro, you're always on your phone!", "laugh"], ["B", "I know. I can't live without it!"],
+      ["A", "What do you use it for?", "think"], ["B", "I use it to study, to talk to my family, and to practice English."],
+      ["A", "Okay, that's useful. But at night too?", "think"], ["B", "Yeah... I spend too much time on it at night."],
+      ["A", "Are you worried about your data?", "neutral"], ["B", "A little. Apps know everything about us."],
+      ["A", "Let's turn off our phones on Sunday. Deal?", "happy"], ["B", "Deal! Let's try."]
+    ],
+    debate: { q: "Will AI and robots take our jobs?", fr: "L'IA et les robots vont-ils prendre nos emplois ?", side: "yes, AI will take our jobs", jake: ["AI is going to take our jobs. It's faster and cheaper than people.", "Look at factories: robots already do the work of many workers.", "Soon AI will write, drive and even check the quality of food.", "So in twenty years, many people won't have a job."], model: ["I see your point, but AI also creates new jobs.", "That's true in some factories, but people still need to control the machines.", "Maybe, but AI makes mistakes. We still need experts to check.", "In my opinion, AI will change our jobs, not take them all. We need to learn new skills."] },
+    song: { title: "", lines: [] },
+    quick: [
+      ["What do you use your phone for?", "I use it to study and talk to my family."], ["Can you live without the internet?", "Not really. I need it every day."], ["Do you use AI?", "Yes, I use it to practice English."],
+      ["How many hours a day are you on screens?", "Too many! Maybe six hours."], ["Are you worried about your data?", "Yes, a little. Apps know a lot about us."], ["What app do you use the most?", "I use WhatsApp the most."],
+      ["Does technology make life easier?", "Yes, it saves a lot of time."], ["What's the bad side of technology?", "We spend too much time on screens."], ["How is technology used in food factories?", "Machines control the temperature and pack the food."],
+      ["Do you turn off your phone sometimes?", "Yes, on Sunday for a few hours."]
+    ],
+    monologue: "Tell me how technology is part of your life: what you use, why, the good sides and the bad sides."
+  },
+  {
+    id: "country", level: "L5", title: "My country", fr: "Mon pays", emoji: "🌍", partner: "emma",
+    scene: [
+      ["🇸🇳", "I'm from Senegal, in West Africa."], ["🌊", "Dakar, the capital, is next to the ocean."], ["🗣️", "In my country, we speak French and Wolof, and other local languages."],
+      ["🤝", "People are known for their teranga: it means hospitality."], ["🍚", "The national dish is thieboudienne: rice and fish."], ["🍵", "After lunch, we drink attaya, a strong green tea."],
+      ["🎉", "Our biggest holidays are Tabaski and Korité."], ["👗", "On holidays, people wear beautiful new clothes."], ["🥁", "We love music and dance, like mbalax."],
+      ["⚽", "Football is very popular. Everybody supports the national team."], ["🌍", "Many people from my country live abroad."], ["❤️", "I'm proud of my country and my culture."]
+    ],
+    words: [
+      ["country", "🌍", "le pays"], ["capital", "🏙️", "la capitale"], ["culture", "🎭", "la culture"], ["tradition", "🪘", "la tradition"],
+      ["holiday", "🎉", "la fête"], ["dish", "🍲", "le plat"], ["language", "🗣️", "la langue"], ["religion", "🕌", "la religion"],
+      ["hospitality", "🤝", "l'hospitalité"], ["proud", "😌", "fier"], ["famous", "⭐", "célèbre"], ["population", "👥", "la population"],
+      ["coast", "🌊", "la côte"], ["custom", "🧭", "la coutume"]
+    ],
+    chunks: [
+      ["In my country, we…", "Dans mon pays, on…"], ["It's famous for…", "C'est célèbre pour…"], ["It means…", "Ça veut dire…"],
+      ["The national dish is…", "Le plat national, c'est…"], ["We celebrate…", "On fête…"], ["It's a tradition to…", "C'est une tradition de…"],
+      ["I'm proud of…", "Je suis fier de…"], ["You should visit…", "Tu devrais visiter…"]
+    ],
+    shadow: ["In my country, we speak French and Wolof.", "Senegal is famous for its hospitality.", "Teranga means hospitality.", "The national dish is rice and fish.", "We celebrate Tabaski with our families.", "You should visit Dakar one day!"],
+    dialogue: [
+      ["A", "Tell me about your country! What is it famous for?", "happy"], ["B", "Senegal is famous for teranga. It means hospitality."],
+      ["A", "Oh, I love that word! And the food?", "surprised"], ["B", "The national dish is thieboudienne: rice and fish."],
+      ["A", "Yum! What holidays do you celebrate?", "think"], ["B", "We celebrate Tabaski and Korité with our families."],
+      ["A", "What do people do on those days?", "think"], ["B", "We wear new clothes, we eat a lot, and we visit everybody."],
+      ["A", "It sounds wonderful. I want to visit!", "warm"], ["B", "You should! You're welcome anytime."]
+    ],
+    debate: { q: "Is it better to live in your home country or abroad?", fr: "Vaut-il mieux vivre dans son pays ou à l'étranger ?", side: "living abroad is better", jake: ["Living abroad is better. You see new things every day.", "You can find better jobs and better salaries abroad.", "And you learn new languages faster when you live there.", "Staying home all your life is boring. The world is big!"], model: ["I see your point, but at home you have your family and your friends.", "Maybe, but life abroad is expensive, so the salary isn't really better.", "That's true, but you can also learn languages at home, like me with this app.", "In my opinion, it's great to travel, but my country needs people like me too."] },
+    song: { title: "", lines: [] },
+    quick: [
+      ["Where are you from?", "I'm from Senegal, in West Africa."], ["What's your country famous for?", "It's famous for teranga, our hospitality."], ["What languages do people speak?", "We speak French, Wolof and other local languages."],
+      ["What's the national dish?", "It's thieboudienne, rice with fish."], ["What holidays do you celebrate?", "We celebrate Tabaski and Korité."], ["What does teranga mean?", "It means hospitality: we welcome everybody."],
+      ["What music is popular?", "Mbalax is very popular."], ["Where should I go in your country?", "You should visit Dakar and Saint-Louis."], ["What makes you proud of your country?", "I'm proud of our culture and our kindness."],
+      ["Would you like to live abroad?", "Maybe for a few years, but I want to come back."]
+    ],
+    monologue: "Present your country to a foreign friend: where it is, the languages, the food, the holidays, and what you're proud of."
+  },
+  {
+    id: "solve", level: "L5", title: "Solving a problem", fr: "Régler un problème", emoji: "🧩", partner: "patel",
+    scene: [
+      ["🏘️", "In our street, there's a big problem: rubbish everywhere."], ["🗑️", "There aren't enough bins, so people throw things on the ground."], ["🐀", "It's dirty, and it attracts rats."],
+      ["👥", "So the neighbors have a meeting."], ["💡", "Mrs. Patel says: why don't we ask the city for more bins?"], ["🧹", "I suggest: we could also clean the street together every month."],
+      ["📢", "Another neighbor says: what about a poster for the children?"], ["⚖️", "We compare the ideas: which is the best option?"], ["✅", "The best option is to do all three, step by step."],
+      ["✉️", "I write a letter to the city."], ["🧤", "On Saturday, twenty people clean the street together."], ["🌱", "One month later, the street is much cleaner."]
+    ],
+    words: [
+      ["problem", "⚠️", "le problème"], ["solution", "💡", "la solution"], ["option", "🔀", "l'option"], ["suggest", "🗣️", "proposer"],
+      ["meeting", "👥", "la réunion"], ["neighbor", "🏘️", "le voisin"], ["rubbish", "🗑️", "les ordures"], ["bin", "🗑️", "la poubelle"],
+      ["clean", "🧹", "propre, nettoyer"], ["plan", "📝", "le plan"], ["result", "📊", "le résultat"], ["cost", "💲", "coûter, le coût"],
+      ["realistic", "✅", "réaliste"], ["together", "🤝", "ensemble"]
+    ],
+    chunks: [
+      ["Why don't we…?", "Pourquoi on ne… pas ?"], ["We could…", "On pourrait…"], ["What about…?", "Et si on… ?"],
+      ["The best option is…", "La meilleure option, c'est…"], ["The problem is that…", "Le problème, c'est que…"], ["That won't work because…", "Ça ne marchera pas parce que…"],
+      ["Let's try it.", "Essayons."], ["What's the plan?", "C'est quoi le plan ?"]
+    ],
+    shadow: ["The problem is that there aren't enough bins.", "Why don't we ask the city for help?", "We could clean the street together.", "What about a poster for the children?", "The best option is to do all three.", "Okay, let's try it. What's the plan?"],
+    dialogue: [
+      ["A", "Dear, the problem is the rubbish in our street.", "sad"], ["B", "I know. It's dirty, and there are rats."],
+      ["A", "What can we do?", "think"], ["B", "Why don't we ask the city for more bins?"],
+      ["A", "Good idea, but that takes a long time.", "think"], ["B", "We could also clean the street together on Saturday."],
+      ["A", "Hmm, will people come?", "think"], ["B", "If we put posters everywhere, I think yes."],
+      ["A", "So the best option is to do both!", "happy"], ["B", "Exactly. Let's try it. I'll write the letter."]
+    ],
+    debate: { q: "Should cities ban cars in the city center?", fr: "Les villes doivent-elles interdire les voitures au centre ?", side: "yes, ban cars in the center", jake: ["Cities should ban cars in the center. The air is terrible.", "Without cars, the streets are quiet and safe for children.", "People can take the bus, ride a bike or walk. It's healthier.", "Big cities in Europe did it, and people love it."], model: ["I see your point, but many people need their car for work.", "That's true, but shops in the center need cars and trucks for deliveries.", "Maybe, but the buses are often full and late. We need better buses first.", "In my opinion, the best option is fewer cars, not zero cars."] },
+    song: { title: "", lines: [] },
+    quick: [
+      ["What's the problem in your street?", "The problem is that there's rubbish everywhere."], ["What can we do?", "Why don't we ask the city for help?"], ["Any other idea?", "We could clean the street together."],
+      ["What's the best option?", "The best option is to do both."], ["Will it work?", "I think yes, if everybody helps."], ["How much will it cost?", "Not much. We only need bins and gloves."],
+      ["Traffic is terrible. What do you suggest?", "What about more buses and bike lanes?"], ["Your idea won't work.", "Why not? Tell me your reason."], ["Who will do it?", "Let's do it together, step by step."],
+      ["What's the plan?", "First a letter, then a cleaning day on Saturday."]
+    ],
+    monologue: "Choose a problem in your neighborhood or school: explain it, suggest two or three solutions, and say which one is the best and why."
+  },
+  {
+    id: "interview", level: "L5", title: "The interview", fr: "Entretien et présentation", emoji: "🎤", partner: "patel",
+    scene: [
+      ["📧", "I applied for an internship in a juice factory."], ["📞", "They called me for an interview on Monday."], ["👔", "I wear a clean shirt and I arrive ten minutes early."],
+      ["🤝", "I shake hands with the manager and smile."], ["🙋", "She says: tell me about yourself."], ["🎓", "I say: I'm a food science student in my third year."],
+      ["🧪", "I explain my lab work: I tested juice and milk quality."], ["🧼", "I talk about hygiene rules and food safety."], ["💪", "I'm good at teamwork, and I learn fast."],
+      ["❓", "At the end, I ask a question about the team."], ["🙏", "I say: thank you for your time."], ["🎉", "One week later, they call me: I got the internship!"]
+    ],
+    words: [
+      ["interview", "🎤", "l'entretien"], ["internship", "🏭", "le stage"], ["apply", "📧", "postuler"], ["CV", "📄", "le CV"],
+      ["skills", "🛠️", "les compétences"], ["experience", "🧑‍💼", "l'expérience"], ["strength", "💪", "le point fort"], ["weakness", "🔧", "le point faible"],
+      ["teamwork", "🤝", "le travail d'équipe"], ["food safety", "🛡️", "la sécurité alimentaire"], ["quality control", "✅", "le contrôle qualité"], ["standard", "📏", "la norme"],
+      ["presentation", "📊", "la présentation"], ["confident", "😎", "sûr de soi"]
+    ],
+    chunks: [
+      ["Let me tell you about myself.", "Laissez-moi me présenter."], ["I'm good at…", "Je suis doué pour…"], ["I have experience in…", "J'ai de l'expérience en…"],
+      ["Let me explain…", "Laissez-moi expliquer…"], ["My biggest strength is…", "Mon plus grand point fort, c'est…"], ["I'm working on…", "Je travaille à améliorer…"],
+      ["Can I ask a question?", "Je peux poser une question ?"], ["Thank you for your time.", "Merci pour votre temps."]
+    ],
+    shadow: ["Let me tell you about myself.", "I'm a food science student in my third year.", "I have experience in quality control in the lab.", "My biggest strength is teamwork.", "Let me explain how we test the juice.", "Thank you very much for your time."],
+    dialogue: [
+      ["A", "Good morning. Please sit down. Tell me about yourself.", "neutral"], ["B", "Good morning. I'm a food science student in my third year."],
+      ["A", "Why do you want this internship?", "think"], ["B", "Because I want to learn quality control in a real factory."],
+      ["A", "Do you have any experience?", "think"], ["B", "Yes, in the lab I tested the quality of milk and juice."],
+      ["A", "Good. What's your biggest strength?", "neutral"], ["B", "I'm good at teamwork, and I'm very careful with hygiene."],
+      ["A", "Excellent. Do you have any questions for me?", "warm"], ["B", "Yes. How big is the quality team?"]
+    ],
+    debate: { q: "Is experience more important than a diploma?", fr: "L'expérience compte-t-elle plus que le diplôme ?", side: "experience is more important", jake: ["Experience is more important. You learn the real job by doing it.", "Many rich people never finished university.", "A diploma is just paper. Companies want people who can work now.", "And studying takes years. You can work and learn at the same time."], model: ["I see your point, but in food science you need to understand the science first.", "That's true for some people, but most good jobs ask for a diploma.", "I don't agree. A diploma shows you know the rules, like hygiene and safety.", "In my opinion, the best is both: a diploma and an internship."] },
+    song: { title: "", lines: [] },
+    quick: [
+      ["Tell me about yourself.", "I'm a food science student in my third year."], ["Why do you want this internship?", "Because I want to learn quality control in a real factory."], ["What's your biggest strength?", "I'm good at teamwork, and I learn fast."],
+      ["What's your weakness?", "I'm working on my English, every day."], ["Do you have any experience?", "Yes, I tested food quality in our lab."], ["Why is hygiene important in a factory?", "Because bacteria can make people sick."],
+      ["Where do you see yourself in five years?", "In a quality team, in a big food company."], ["Can you work in a team?", "Yes, I often work in a team in the lab."], ["Do you have any questions?", "Yes. What does a normal day look like?"],
+      ["Thank you for coming.", "Thank you for your time. Have a nice day."]
+    ],
+    monologue: "Present yourself for a food-industry internship for 5 minutes: your studies, your lab experience, your strengths, and why you want this job."
   }
 ];
 
@@ -1414,7 +1673,8 @@ const daysBetween = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a
 const STEP_COUNT = STEPS.length;
 const QUICK_STEP = { id: "quick", label: "Réponse rapide", icon: "⚡", min: 6, guide: "On te pose 10 questions. Tu as 5 secondes pour commencer à répondre à voix haute. Pas besoin d'une phrase parfaite : réponds vite, avec des mots simples. Ensuite, écoute une bonne réponse." };
 const TELL_STEP = { id: "tell", label: "Raconte", icon: "📖", min: 12, guide: "Écoute d'abord ton ami raconter son histoire. Ensuite, c'est toi : tu racontes la tienne pendant 2 à 5 minutes, sans t'arrêter. L'IA te rend la version naturelle, et tu la répètes." };
-const stepOf = (m, k) => !STEPS[k] || !m ? STEPS[k] : STEPS[k].id === "song" && m.quick ? QUICK_STEP : STEPS[k].id === "talk" && m.story ? TELL_STEP : STEPS[k];
+const DEBATE_STEP = { id: "debate", label: "Débat", icon: "🥊", min: 12, guide: "Jake prend toujours l'avis contraire. À chaque argument, tu réponds à voix haute et tu défends ton avis avec « because », « but », « for example ». Pas besoin d'avoir raison : il faut argumenter." };
+const stepOf = (m, k) => !STEPS[k] || !m ? STEPS[k] : STEPS[k].id === "song" && m.quick ? QUICK_STEP : STEPS[k].id === "talk" && m.debate ? DEBATE_STEP : STEPS[k].id === "talk" && m.story ? TELL_STEP : STEPS[k];
 const levelNum = m => PROGRAM.findIndex(L => L.id === m.level) + 1;
 const INTERVALS = [0, 1, 2, 4, 7, 15, 30, 60];
 const MEMO_BOX = 4;
@@ -1734,7 +1994,7 @@ const GB = ["george", "emma", "patel"];
 
 // Audio pré-enregistré (voix neuronales), chargé par voix
 const Clips = {
-  data: {}, loading: {}, urls: {},
+  data: {}, loading: {}, urls: {}, parts: {},
   key: t => t.replace(/…/g, "").trim(),
   load(vid) {
     if (this.data[vid]) return Promise.resolve();
@@ -1745,10 +2005,24 @@ const Clips = {
         if (location.protocol === "file:") return;
         const r = await fetch("audio/" + vid + ".json");
         if (r.ok) this.data[vid] = await r.json();
+        await Promise.all(this.openLevels().map(lv => this.part(vid, lv)));
       } catch (e) { }
     })();
     return this.loading[vid];
   },
+  // niveaux 3 à 5 : un fichier par niveau, chargé quand le niveau est ouvert
+  openLevels() {
+    try { const set = new Set(MODULES.filter((m, i) => moduleUnlocked(i)).map(m => m.level)); return PROGRAM.slice(2).map(L => L.id).filter(id => set.has(id)); } catch (e) { return []; }
+  },
+  part(vid, lv) {
+    if (!lv || lv === "L1" || lv === "L2" || document.getElementById("aud-" + vid) || location.protocol === "file:") return Promise.resolve();
+    const id = vid + "-" + lv;
+    if (!this.parts[id]) this.parts[id] = (async () => {
+      try { const r = await fetch("audio/" + id + ".json"); if (r.ok) { const d = await r.json(); this.data[vid] = Object.assign(this.data[vid] || {}, d); } } catch (e) { delete this.parts[id]; }
+    })();
+    return this.parts[id];
+  },
+  need(lv, vids) { const lvs = [...new Set([lv, ...this.openLevels()])]; return Promise.all(vids.map(v => this.load(v).then(() => Promise.all(lvs.map(l => this.part(v, l)))))); },
   url(vid, text) {
     const d = this.data[vid]; if (!d) return null;
     const k = this.key(text), b = d[k]; if (!b) return null;
@@ -1911,7 +2185,7 @@ const Voice = {
     try {
       // 1) voix réaliste pré-enregistrée
       if (!(S && S.voice === "browser") && !text.includes("{name}") && !PEOPLE[who]) {
-        await Promise.race([Clips.load(who), sleep(4000)]);
+        await Promise.race([Clips.load(who).then(() => Promise.all(Object.keys(Clips.parts).filter(k => k.startsWith(who + "-")).map(k => Clips.parts[k]))), sleep(4000)]);
         const url = Clips.url(who, text);
         if (url && my === speakToken) { this.anim(who, my, true); const ok = await Player.play(url, rate, my); if (ok !== null) return ok; }
       }
@@ -2189,7 +2463,7 @@ function nextAction() {
   const chal = day().chal || {};
   const chalDone = ["rev", "chrono", "shadow", "mono"].filter(k => chal[k]).length;
   const canChal = totalSteps() >= 2;
-  if (totalSteps() >= MODULES.length * STEP_COUNT) return { short: `Niveau ${levelNum(m)} terminé ! Continue le défi du jour et les conversations.`, text: `Bravo ${esc(S.name)}, tu as terminé le niveau ${levelNum(m)} ! Continue le défi du jour et les conversations pendant que je prépare le niveau ${levelNum(m) + 1}.`, btn: ["Défi du jour", () => go("defi")] };
+  if (totalSteps() >= MODULES.length * STEP_COUNT) return { short: `Niveau ${levelNum(m)} terminé ! Continue le défi du jour et les conversations.`, text: `Bravo ${esc(S.name)}, tu as terminé le niveau ${levelNum(m)} ! ${levelNum(m) >= PROGRAM.length ? "Tu as fini tout le programme ! Continue le défi du jour et les conversations avec tes amis pour garder ton anglais." : `Continue le défi du jour et les conversations pendant que je prépare le niveau ${levelNum(m) + 1}.`}`, btn: ["Défi du jour", () => go("defi")] };
   if (canChal && chalDone < 4) return { short: `Commence par le <b>défi du jour</b> (15 min, ${chalDone}/4), puis le parcours.`, text: `Commence ta séance par le <b>défi du jour</b> (15 min, ${chalDone}/4 fait). Ensuite, continue le parcours : <b>${m.emoji} ${esc(m.title)}</b>, étape « ${stepOf(m, d).label} ».`, btn: ["Faire le défi du jour", () => go("defi")] };
   const sd = stepOf(m, d);
   return { short: `Prochaine étape : <b>${m.emoji} ${esc(m.title)}</b> · ${sd.icon} ${sd.label} (~${sd.min} min).`, text: `Prochaine étape : <b>${m.emoji} ${esc(m.title)}</b> · ${sd.icon} ${sd.label} (environ ${sd.min} min). ${sd.guide}`, btn: ["Continuer", () => openModule(ci)] };
@@ -2257,6 +2531,7 @@ function openModule(idx, stepIdx) {
   if (!moduleUnlocked(idx)) return;
   runId++; Voice.stop();
   const m = MODULES[idx], d = doneOf(m);
+  try { Clips.need(m.level, [guideId(), m.partner, "jake"]); } catch (e) { }
   const si = Math.min(stepIdx == null ? Math.min(d, STEP_COUNT - 1) : stepIdx, d >= STEP_COUNT ? STEP_COUNT - 1 : d);
   const st = stepOf(m, si);
   const main = $("#main");
@@ -2289,7 +2564,7 @@ function openModule(idx, stepIdx) {
     $("#home2").onclick = () => go("parcours");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  ({ listen: stepListen, recognize: stepRecognize, chunks: stepChunks, shadow: stepShadow, talk: stepTalk, song: stepSong, quick: stepQuick, tell: stepTell, test: stepTest })[st.id](m, stage, finish);
+  ({ listen: stepListen, recognize: stepRecognize, chunks: stepChunks, shadow: stepShadow, talk: stepTalk, song: stepSong, quick: stepQuick, tell: stepTell, debate: stepDebate, test: stepTest })[st.id](m, stage, finish);
 }
 
 // ---------- Composants ----------
@@ -2619,6 +2894,78 @@ function stepTell(m, stage, finish) {
     runMonologue(stage, nw => finish(`<p>Tu as raconté ton histoire${nw ? ` (environ <b>${nw} mots</b>)` : ""} et répété la version naturelle.</p><p>Raconte-la aussi à ${ch.name} dans l'onglet <a href="#parler">Parler</a> : c'est comme ça qu'elle devient facile.</p>`),
       { m, dur: "2 à 5 minutes", lvl: "A2–B1", n: "6 to 10", minWords: 60, maxShadow: 10, model: m.story.join(" "), modelLines: m.story, modelWho: m.partner });
   };
+}
+
+// ---------- Étape 5 (niveau 5) : débat avec Jake ----------
+function stepDebate(m, stage, finish) {
+  const my = runId, D = m.debate, rounds = D.jake.length, hist = [];
+  let r = 0, words = 0;
+  const intro = () => {
+    stage.innerHTML = `<div class="card center">${Avatar.html("jake", 92)}<p class="eyebrow">🥊 Débat avec Jake</p><p class="shtext">${esc(D.q)}</p><p class="muted">${esc(D.fr)}</p>
+      <p>Jake va défendre l'avis contraire en <b>${rounds} arguments</b>. À chaque fois, réponds à voix haute : dis ton avis et pourquoi.</p>
+      <p class="muted small">Utilise : I see your point, but… / That's true, but… / For example… / In my opinion…</p><button class="btn primary" id="go">C'est parti</button></div>`;
+    $("#go").onclick = () => { r = 0; words = 0; hist.length = 0; round(); };
+  };
+  const round = async () => {
+    if (my !== runId) return;
+    if (r >= rounds) return end();
+    const line = D.jake[r];
+    stage.innerHTML = `<div class="card">${progressBar(r, rounds)}<div class="msg a"><b>Jake</b> ${esc(fill(line))}</div>
+      <div class="row">${speakerBtn(line, "Réécouter")}</div>
+      <div id="drec"></div><textarea id="dtext" rows="3" placeholder="Ta réponse apparaît ici (tu peux aussi l'écrire)."></textarea>
+      <div class="row"><button class="btn primary" id="dok">Répondre →</button></div><div id="dres"></div></div>`;
+    $$(".spk", stage).forEach(b => b.onclick = () => Voice.say(b.dataset.say, { who: "jake", emo: "think" }));
+    const ta = $("#dtext", stage), rec = $("#drec", stage);
+    const drawRec = () => {
+      if (!Cap.dict) { rec.innerHTML = `<p class="muted small">🎤 Touche la zone de texte, puis le micro de ton clavier, et réponds.</p>`; return; }
+      rec.innerHTML = `<button class="btn mic" type="button" id="dm">🎙️ Répondre à voix haute</button>`;
+      const b = $("#dm", rec);
+      b.onclick = () => {
+        if (Mic.active()) { Mic.stop(); return; }
+        Voice.stop(); b.classList.add("live"); b.textContent = "⏹ Terminer";
+        const base = ta.value ? ta.value + " " : "";
+        Mic.listen(60000, t => { ta.value = base + t; }).then(t => { b.classList.remove("live"); b.textContent = "🎙️ Continuer"; if (t) ta.value = base + t; }).catch(() => { b.classList.remove("live"); b.textContent = "🎙️ Répondre à voix haute"; });
+      };
+    };
+    drawRec(); rec.classList.add("needs-mic-refresh"); rec.addEventListener("micready", drawRec);
+    $("#dok", stage).onclick = async () => {
+      if (Mic.active()) Mic.stop();
+      const said = ta.value.trim(), res = $("#dres", stage), n = norm(said).length;
+      if (n < 4) { res.innerHTML = `<p class="muted">Dis au moins une phrase complète, avec ton avis et une raison.</p>`; return; }
+      if (!Mic.d) addSpoken(Math.max(5, Math.round(n * 0.5)));
+      words += n; hist.push(["Jake", line], ["Lo", said]);
+      $("#dok", stage).disabled = true;
+      let reply = "", better = "";
+      if (Cap.ai) {
+        res.innerHTML = `<p class="muted">Jake réfléchit…</p>`;
+        try {
+          const o = await Cap.ai.json(`You are Jake, a friendly American roommate, in a friendly debate with a French-speaking English learner (level B1, simple everyday words). Topic: "${D.q}". Jake's side: ${D.side}. The learner defends the opposite side.\nConversation so far:\n${hist.map(h => h[0] + ": " + h[1]).join("\n")}\nThe last learner line is a speech transcript and may be imperfect. Reply as Jake in 1 or 2 short spoken sentences: react to what the learner really said (agree with one small point if it's good), then push back with a short counter-argument. Simple words. Then give "better": the learner's last line rewritten as natural spoken English, same ideas, at most 2 sentences. Return JSON {"reply": string, "better": string}.`, { modelTier: "quick", cache: false }) || {};
+          reply = String(o.reply || ""); better = String(o.better || "");
+        } catch (e) { }
+      }
+      if (my !== runId || !$("#dres", stage)) return;
+      const model = (D.model || [])[r] || "";
+      res.innerHTML = `${better ? `<div class="yourturn card"><p class="eyebrow">Plus naturel</p><p class="shtext small">${esc(better)}</p><div class="row">${speakerBtn(better, "Écouter")}</div></div>` : model ? `<div class="yourturn card"><p class="eyebrow">Exemple de réponse</p><p class="shtext small">${esc(model)}</p><div class="row">${speakerBtn(model, "Écouter")}</div></div>` : ""}
+        ${reply ? `<div class="msg a"><b>Jake</b> ${esc(reply)}</div>` : ""}<div class="row"><button class="btn primary" id="dnext">${r + 1 < rounds ? "Argument suivant →" : "Fin du débat"}</button></div>`;
+      bindSpeakers(res);
+      if (reply) { hist.push(["Jake", reply]); Voice.say(reply, { who: "jake", emo: "laugh" }); }
+      $("#dnext", stage).onclick = () => { Voice.stop(); r++; round(); };
+    };
+    await Voice.say(line, { who: "jake", emo: "think" });
+  };
+  const end = async () => {
+    let tips = [], verdict = "";
+    if (Cap.ai) {
+      stage.innerHTML = `<div class="card center"><p class="muted">Jake prépare son bilan…</p></div>`;
+      try {
+        const o = await Cap.ai.json(`A French-speaking English learner (B1) just had a friendly debate with Jake about "${D.q}". Their lines:\n${hist.filter(h => h[0] === "Lo").map(h => "- " + h[1]).join("\n")}\nGive, in French, one short honest sentence on how well they argued (no empty praise), and 2 short tips in French, each with one useful English phrase for debating. Return JSON {"verdict": string, "tips": [string]}.`, { modelTier: "quick", cache: false }) || {};
+        verdict = String(o.verdict || ""); tips = Array.isArray(o.tips) ? o.tips.slice(0, 2).map(String) : [];
+      } catch (e) { }
+    }
+    if (my !== runId) return;
+    finish(`<p>Débat terminé : tu as répondu à ${rounds} arguments (environ <b>${words} mots</b>).</p>${verdict ? `<p>${esc(verdict)}</p>` : ""}${tips.length ? `<ul class="tips">${tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}<p>Tu peux refaire le débat avec Jake dans l'onglet <a href="#parler">Parler</a>.</p>`);
+  };
+  intro();
 }
 
 // ---------- Étape 6 (niveau 3+) : réponse rapide ----------
