@@ -4213,10 +4213,20 @@ const Tutor = {
       const ids = [...(last.chunks || []), ...(last.words || [])].map(x => "x:" + norm(x.en).join("_").slice(0, 60)).filter(id => S.srs[id]);
       const ok = ids.filter(id => S.srs[id].b >= 2).length;
       const daysOn = Object.values(C.days).filter(p => p.unit === C.unit).length;
-      if ((ids.length && ok / ids.length >= 0.6) || daysOn >= 3) C.unit = Math.min(FOUNDATION.length - 1, C.unit + 1);
+      if ((ids.length && ok / ids.length >= 0.6) || daysOn >= 3) { if (C.unit >= FOUNDATION.length - 1) { if (!C.foundDone) C.foundDone = today(); } else C.unit++; }
     }
     return C.unit;
   },
+  // Module du parcours dont les blocs sont appris (étape Blocs faite), sinon le dernier module fini
+  lessonMod() {
+    try {
+      const ci = currentModuleIdx(), m = MODULES[ci];
+      if (doneOf(m) >= 3 && doneOf(m) < STEP_COUNT) return m;
+      const prev = ci > 0 ? MODULES[ci - 1] : null; if (prev && doneOf(prev) >= STEP_COUNT) return prev;
+      return doneOf(m) >= STEP_COUNT ? m : null;
+    } catch (e) { return null; }
+  },
+  levelOf(m) { const L = PROGRAM.find(x => x.id === m.level); return { n: PROGRAM.indexOf(L) + 1, title: L.title, goal: L.goal, mods: MODULES.filter(x => x.level === m.level) }; },
   friend() { const c = Memory.get().convs.filter(x => CHARACTERS[x.who] && x.msgs.length > 1).slice(-1)[0]; return c ? c.who : "emma"; },
   busy: null,
   ensure() {
@@ -4229,6 +4239,8 @@ const Tutor = {
     const C = this.get(), M = Memory.get(), D = Deep.M(), who = this.friend(), cal = calendar();
     const themes = C.themes.slice(-25), u = this.unit(), F = FOUNDATION[u], prevU = Object.values(C.days).filter(p => p.unit === u && p.d < today()).length;
     const doneMods = MODULES.filter(m => doneOf(m) >= STEP_COUNT).map(m => m.title);
+    const LM = this.lessonMod(), LV = LM ? this.levelOf(LM) : null, fd = !!C.foundDone;
+    const modLine = LM ? `\nTHEIR CURRENT COURSE MODULE in the app: "${LM.title}" (level ${LV.n}). Ready-made phrases they learned there: ${LM.chunks.map(c => `"${c[0]}"`).join(", ")}. Put ONE of these phrases (as it is, or completed for the theme) among today's 3 chunks, and make one of the talk_goals about using it in real conversation.` : "";
     const r = await Cap.ai.json(`You are the private learning brain behind ${S.name}'s English-speaking friends (Emma, Jake, Mrs. Patel). ${S.name} is a French speaker who wants to SPEAK English fluently, fast (goal: about 3 months; today is day ${cal.dayN}). They understand more than they can say: SPEAKING is very hard for them, so everything must use VERY BASIC everyday words and short sentences (max 8-10 words).
 Use proven methods: prefabricated chunks (formulaic language), shadowing, spaced retrieval, comprehensible input just above their level, pushed output, 4/3/2 fluency practice, jazz chants for rhythm, task repetition.
 What you know about ${S.name}:
@@ -4238,11 +4250,12 @@ Recurring mistakes: ${M.mistakes.slice(0, 6).map(x => `"${x.said}" -> "${x.corre
 Things they wanted to say but could not: ${(D.targets || []).filter(x => !x.ok).slice(-6).map(x => x.en).join("; ") || "-"}
 Speaking level: ${Friend.level()} of 5. Lessons finished: ${doneMods.join(", ") || "none yet"}.
 Themes of the last days (DO NOT repeat them; vary a lot): ${themes.join(", ") || "none yet"}.
-BUILD FROM THE FOUNDATION, step by step, like for a real beginner: never "walls" before the foundation.
+${fd && LV ? `THE ${FOUNDATION.length} FOUNDATION STEPS ARE DONE: they have the basics. Now follow the themes of their current course level: level ${LV.n} "${LV.title}" (${LV.goal}). Its modules: ${LV.mods.map(x => x.title).join(", ")}.
+Pick today's theme INSIDE one of these module themes (prefer "${LM.title}", or one they have finished), with a fresh, concrete angle from THEIR real life. Language just above their level: reuse the module phrases and add a few new useful ones.` : `BUILD FROM THE FOUNDATION, step by step, like for a real beginner: never "walls" before the foundation.
 Foundation steps already built (reuse their words, do not teach them again): ${FOUNDATION.slice(0, u).map(f => f[0]).join("; ") || "none, this is the very first day"}.
 TODAY'S FOUNDATION STEP (${u + 1}/${FOUNDATION.length}): "${F[0]}", target language: ${F[2]}.
 ${prevU ? `This is consolidation day ${prevU + 1} on this step: they have not mastered it yet. Use NEW examples, a different situation and different activities, and keep it even simpler.` : "This step is new for them: start very simply."}
-Inside this step, choose a fun, concrete angle from THEIR real life (their job, family, city…) so that it is varied and interesting. Only use words from today's step and previous steps, plus very few new basic words.
+Inside this step, choose a fun, concrete angle from THEIR real life (their job, family, city…) so that it is varied and interesting. Only use words from today's step and previous steps, plus very few new basic words.`}${modLine}
 Return only JSON:
 - "theme": short English title. "theme_fr": French title. "why_fr": one short warm sentence in French, from their friend, saying why this theme today ("Tu m'as dit que tu prends le bus tous les jours, alors…").
 - "chunks": exactly 3 very useful ready-made phrases for their real life on this theme, [{"en": "...", "fr": "..."}].
@@ -4309,6 +4322,7 @@ Return only JSON:
   weekPhrases() {
     const C = this.get(), out = [];
     Object.values(C.days).filter(p => p && p.d && daysBetween(p.d, today()) >= 0 && daysBetween(p.d, today()) < 7).forEach(p => [...(p.chunks || []), ...(p.talk || [])].forEach(x => { if (x && x.en && !out.some(y => y.toLowerCase() === x.en.toLowerCase())) out.push(x.en); }));
+    const LM = this.lessonMod(); if (LM) LM.chunks.map(c => c[0]).filter(t => !t.includes("…")).forEach(t => { if (!out.some(y => norm(y).join(" ") === norm(t).join(" "))) out.push(t); });
     return shuffle(out).slice(0, 10);
   },
   testDue() { const T = this.get().tests || []; return T.length ? daysBetween(T[T.length - 1].d, today()) >= 30 : this.dayN() >= 3; },
@@ -4367,6 +4381,8 @@ Return only JSON:
       const so = this.get().sounds || [];
       if (so.length) L.push(`SOUNDS TO WORK ON (pronunciation): ${so.map(x => `${x.s} (as in "${x.ex}")`).join(", ")}. When one of these sounds comes up and is not right, coach it (see the pronunciation rule).`);
     }
+    const LM = this.lessonMod();
+    if (LM && this.convMode !== "test") L.push(`FROM THEIR COURSE: ${S.name} is working on the lesson "${LM.title}" in the app and learned these ready-made phrases: ${LM.chunks.slice(0, 8).map(c => `"${c[0]}"`).join(", ")}. During the conversation, create 1 or 2 real chances for them to USE one of these phrases (ask a question or set up a tiny situation where it is the natural answer). If they use one, react to what they said, like a friend.`);
     if (this.full(p)) {
       L.push(`TODAY, as their friend-coach, you chose the theme "${p.theme}". Bring it in naturally when it fits (follow ${S.name}'s lead first, never force it, change topic like real friends do).`);
       L.push(`Useful phrases for today: create real chances for ${S.name} to SAY them: ${p.chunks.map(x => `"${x.en}"`).join(", ")}.`);
