@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroFactory — Fiche de test avec de vrais joueurs</title>
+<style>
+  :root { --vert: #2d5a27; --creme: #f7f3ea; --gris: #6b6b63; --ligne: #d9d2c2; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #2b2b28; background: var(--creme); margin: 0; line-height: 1.45; }
+  main { max-width: 820px; margin: 0 auto; padding: 24px 18px 48px; }
+  h1 { color: var(--vert); font-size: 24px; margin: 0 0 4px; }
+  h2 { color: var(--vert); font-size: 18px; margin: 28px 0 8px; border-bottom: 2px solid var(--vert); padding-bottom: 4px; }
+  h3 { font-size: 15px; margin: 18px 0 6px; }
+  .sous { color: var(--gris); margin: 0 0 18px; }
+  .carte { background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 10px 0; }
+  ol, ul { padding-left: 22px; margin: 6px 0; }
+  li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; }
+  th, td { border: 1px solid var(--ligne); padding: 7px 8px; text-align: left; vertical-align: top; }
+  th { background: #eef3ea; color: var(--vert); }
+  td.saisie { height: 30px; min-width: 70px; }
+  .case { display: inline-block; width: 14px; height: 14px; border: 1.5px solid #555; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
+  .note { font-size: 12.5px; color: var(--gris); }
+  .entete { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+  .entete div { border-bottom: 1px solid var(--ligne); padding: 6px 0; }
+  .bouton-imprimer { background: var(--vert); color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; cursor: pointer; font-size: 14px; }
+  .echelle td { text-align: center; }
+  @media print {
+    body { background: #fff; }
+    main { padding: 0; max-width: none; }
+    .bouton-imprimer, .ecran-seulement { display: none; }
+    .carte { box-shadow: none; border: 1px solid var(--ligne); }
+    h2 { break-after: avoid; }
+    .saut { break-before: page; }
+    table, .carte { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>🌿 AgroFactory — Fiche de test avec de vrais joueurs</h1>
+  <p class="sous">Pour savoir si le jeu est vraiment facile à prendre en main : observer 2 ou 3 personnes qui découvrent le jeu, sans les aider.</p>
+  <p class="ecran-seulement"><button class="bouton-imprimer" onclick="window.print()">🖨️ Imprimer cette fiche</button> <span class="note">Une feuille d'observation par joueur (pages 2 et 3).</span></p>
+
+  <h2>1. Préparer la séance (5 minutes)</h2>
+  <div class="carte">
+    <ul>
+      <li><span class="case"></span>Ouvrir <b>agrofactory-v1_29.html</b> sur l'appareil du joueur (téléphone de préférence : c'est là qu'on joue le plus).</li>
+      <li><span class="case"></span>Si l'appareil a déjà servi : laisser le joueur appuyer sur « 🆕 Nouvelle partie » (pas « Continuer »), ou utiliser une fenêtre de navigation privée.</li>
+      <li><span class="case"></span>Prévoir un chronomètre (celui du téléphone de l'observateur).</li>
+      <li><span class="case"></span>Choisir des joueurs qui <b>ne connaissent pas</b> le jeu, si possible d'âges et d'habitudes différents (un joueur régulier, une personne qui joue peu).</li>
+    </ul>
+  </div>
+
+  <h2>2. Ce qu'on dit au joueur (à lire tel quel)</h2>
+  <div class="carte">
+    <p>« C'est un jeu de gestion d'une entreprise agroalimentaire. Je teste le <b>jeu</b>, pas toi : si tu bloques, c'est le jeu qui est mal fait. Je ne vais pas t'aider, mais <b>dis à voix haute ce que tu penses</b> : ce que tu cherches, ce qui t'étonne, ce que tu ne comprends pas. Tu joues 15 à 20 minutes, puis je te pose quelques questions. »</p>
+  </div>
+
+  <h2>3. Les règles de l'observateur</h2>
+  <div class="carte">
+    <ul>
+      <li><b>Ne pas aider, ne pas montrer l'écran du doigt.</b> Si le joueur demande « je fais quoi ? », répondre : « Qu'est-ce que tu ferais si je n'étais pas là ? »</li>
+      <li>Si le joueur est <b>bloqué plus de 2 minutes</b> : noter le moment et l'endroit, puis donner un seul indice et le noter aussi.</li>
+      <li>Noter les <b>mots exacts</b> du joueur quand il hésite ou s'énerve : ce sont les informations les plus utiles.</li>
+      <li>Laisser le joueur choisir son niveau lui-même (Découverte, Normal ou Expert) et noter son choix.</li>
+    </ul>
+  </div>
+
+  <h2>4. Ce qu'on cherche à savoir</h2>
+  <table>
+    <tr><th>Question</th><th>Objectif visé</th><th>Comment le voir</th></tr>
+    <tr><td>Le joueur réussit-il sa première vente rapidement ?</td><td>Moins de 3 minutes</td><td>Chronométrer jusqu'au premier « 🚚 Livraison ».</td></tr>
+    <tr><td>Reste-t-il bloqué quelque part ?</td><td>Aucun blocage de plus de 2 min pendant 15 min</td><td>Noter chaque arrêt sans action.</td></tr>
+    <tr><td>Comprend-il ce que fait le bouton « Jour suivant » ?</td><td>Oui, sans aide</td><td>Le demander à la fin.</td></tr>
+    <tr><td>Lit-il les fenêtres « Nouveau ! » ou les ferme-t-il tout de suite ?</td><td>Il les lit</td><td>Regarder s'il clique « 👉 Montre-moi ».</td></tr>
+    <tr><td>A-t-il envie de continuer ?</td><td>Oui</td><td>Question finale.</td></tr>
+  </table>
+
+  <div class="saut"></div>
+  <h2>5. Feuille d'observation — un joueur</h2>
+  <div class="carte entete">
+    <div>Prénom ou initiales :</div><div>Âge approximatif :</div>
+    <div>Appareil : <span class="case"></span>téléphone <span class="case"></span>tablette <span class="case"></span>ordinateur</div>
+    <div>Joue souvent aux jeux vidéo ? <span class="case"></span>oui <span class="case"></span>parfois <span class="case"></span>non</div>
+    <div>Niveau choisi : <span class="case"></span>Découverte <span class="case"></span>Normal <span class="case"></span>Expert</div>
+    <div>Date :</div>
+  </div>
+
+  <h3>Les moments clés (noter l'heure du chronomètre)</h3>
+  <table>
+    <tr><th style="width:52%">Moment</th><th>Temps (min:s)</th><th>Avec un indice ?</th></tr>
+    <tr><td>A choisi son niveau</td><td class="saisie"></td><td class="saisie"></td></tr>
+    <tr><td>A acheté ses premières plantes (objectif 1)</td><td class="saisie"></td><td class="saisie"></td></tr>
+    <tr><td>A produit sa première tisane (objectif 2)</td><td class="saisie"></td><td class="saisie"></td></tr>
+    <tr><td>A trouvé son premier client</td><td class="saisie"></td><td class="saisie"></td></tr>
+    <tr><td><b>Première vente</b> (première livraison)</td><td class="saisie"></td><td class="saisie"></td></tr>
+    <tr><td>A passé son premier « Jour suivant »</td><td class="saisie"></td><td class="saisie"></td></tr>
+    <tr><td>A embauché son premier employé</td><td class="saisie"></td><td class="saisie"></td></tr>
+    <tr><td>A fini l'apprentissage (12 objectifs)</td><td class="saisie"></td><td class="saisie"></td></tr>
+    <tr><td>A atteint 🏭 Petite usine</td><td class="saisie"></td><td class="saisie"></td></tr>
+  </table>
+
+  <h3>Blocages et hésitations</h3>
+  <table>
+    <tr><th style="width:14%">Temps</th><th style="width:30%">Écran / onglet</th><th>Ce qui s'est passé, mots du joueur</th><th style="width:12%">Durée</th></tr>
+    <tr><td class="saisie"></td><td></td><td></td><td></td></tr>
+    <tr><td class="saisie"></td><td></td><td></td><td></td></tr>
+    <tr><td class="saisie"></td><td></td><td></td><td></td></tr>
+    <tr><td class="saisie"></td><td></td><td></td><td></td></tr>
+    <tr><td class="saisie"></td><td></td><td></td><td></td></tr>
+  </table>
+
+  <h3>À cocher pendant la partie</h3>
+  <div class="carte">
+    <p><span class="case"></span>A cliqué sur « 👉 Montre-moi » au moins une fois</p>
+    <p><span class="case"></span>A ouvert ❓ Aide de lui-même</p>
+    <p><span class="case"></span>A touché une bulle ⓘ pour lire une définition</p>
+    <p><span class="case"></span>A lu le conseiller « 💡 Que faire maintenant ? » sur l'Accueil</p>
+    <p><span class="case"></span>A raté un quota (contrat rompu ou pardonné) : a-t-il compris pourquoi ? <span class="case"></span>oui <span class="case"></span>non</p>
+    <p><span class="case"></span>A reçu l'aide de la coopérative : l'a-t-il remarquée ? <span class="case"></span>oui <span class="case"></span>non</p>
+    <p><span class="case"></span>A fait faillite (à quel moment ? ________ )</p>
+    <p><span class="case"></span>A tourné l'écran, zoomé ou eu du mal à toucher un bouton (lequel ? ______________ )</p>
+  </div>
+
+  <div class="saut"></div>
+  <h3>Questions à la fin (5 minutes)</h3>
+  <table>
+    <tr><th style="width:55%">Question</th><th>Réponse</th></tr>
+    <tr><td>1. En une phrase, c'est quoi le but du jeu ?</td><td class="saisie"></td></tr>
+    <tr><td>2. À quoi sert le bouton « Jour suivant » ?</td><td class="saisie"></td></tr>
+    <tr><td>3. Qu'est-ce qui fait gagner ou perdre de l'argent ?</td><td class="saisie"></td></tr>
+    <tr><td>4. À quel moment as-tu été perdu ou agacé ?</td><td class="saisie"></td></tr>
+    <tr><td>5. Qu'est-ce que tu as le plus aimé ?</td><td class="saisie"></td></tr>
+    <tr><td>6. Y a-t-il un mot que tu n'as pas compris ?</td><td class="saisie"></td></tr>
+  </table>
+
+  <h3>Notes de 1 à 5 (entourer)</h3>
+  <table class="echelle">
+    <tr><th style="text-align:left;width:50%"></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+    <tr><td style="text-align:left">C'était facile à comprendre</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+    <tr><td style="text-align:left">Je savais toujours quoi faire ensuite</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+    <tr><td style="text-align:left">Les textes étaient trop longs (1 = non, 5 = beaucoup trop)</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+    <tr><td style="text-align:left">J'ai envie de rejouer</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+  </table>
+
+  <h2>6. Après les séances</h2>
+  <div class="carte">
+    <ul>
+      <li>Repérer les endroits où <b>au moins deux joueurs</b> ont bloqué : ce sont les priorités.</li>
+      <li>Comparer les temps de première vente avec l'objectif (moins de 3 minutes).</li>
+      <li>Envoyer les feuilles (photo ou résumé) pour la prochaine version : chaque blocage noté avec ses mots exacts peut être corrigé précisément.</li>
+    </ul>
+    <p class="note">Repères mesurés avec le joueur automatique (v1.29, niveau Normal) : première vente vers 3 min, fin de l'apprentissage vers 9 min, Petite usine vers 11 min, PME vers 15 min de jeu actif.</p>
+  </div>
+</main>
+</body>
+</html>
