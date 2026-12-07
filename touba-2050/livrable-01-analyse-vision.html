@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOUBA 2050 — Livrable 1 : Analyse structurée de la vision</title>
+<style>
+:root{
+  --green:#0b5d45;--green-d:#073f2f;--green-l:#e9f2ee;--gold:#b8912a;--gold-l:#faf4e2;
+  --ink:#1c2622;--muted:#5f6b66;--line:#e2e0d6;--bg:#f7f6f1;--red:#a8322a;--red-l:#fbecea;
+  --a:#1f7a3f;--b:#b7791f;--c:#2563a8;--d:#7a4bb0;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:var(--bg);line-height:1.62;font-size:17px}
+.sans,h1,h2,h3,h4,nav,table,.badge,.legend,.tag,.kpi,.cover .meta,button{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--green)}
+.layout{display:grid;grid-template-columns:280px 1fr;max-width:1280px;margin:0 auto}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 18px 28px 22px;font-size:13.5px;border-right:1px solid var(--line);background:#fbfaf6}
+nav .t{font-weight:700;color:var(--green-d);text-transform:uppercase;letter-spacing:.06em;font-size:12px;margin-bottom:10px}
+nav ol{list-style:none;padding:0;margin:0;counter-reset:n}
+nav li{margin:2px 0}
+nav a{display:block;padding:5px 8px;border-radius:6px;text-decoration:none;color:var(--ink)}
+nav a:hover{background:var(--green-l);color:var(--green-d)}
+main{padding:0 0 80px;min-width:0}
+.cover{background:linear-gradient(135deg,var(--green-d),var(--green) 60%,#11735a);color:#fff;padding:64px 56px 52px;position:relative;overflow:hidden}
+.cover:after{content:"";position:absolute;right:-80px;top:-80px;width:360px;height:360px;border-radius:50%;border:40px solid rgba(184,145,42,.25)}
+.cover .kicker{font-family:system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;font-size:13px;color:#f1dfa6}
+.cover h1{font-size:44px;line-height:1.1;margin:12px 0 10px;font-weight:750;max-width:780px}
+.cover .subtitle{font-size:20px;opacity:.92;max-width:720px}
+.cover .meta{margin-top:30px;display:flex;flex-wrap:wrap;gap:10px 26px;font-size:13.5px;opacity:.95}
+.cover .meta b{color:#f1dfa6;font-weight:600}
+section{padding:8px 56px 10px}
+h2{font-size:27px;color:var(--green-d);margin:46px 0 14px;padding-top:12px;border-top:3px solid var(--gold);display:flex;gap:12px;align-items:baseline}
+h2 .num{color:var(--gold);font-size:22px}
+h3{font-size:19px;color:var(--green);margin:28px 0 8px}
+h4{font-size:15.5px;margin:18px 0 6px;color:var(--ink)}
+p{margin:10px 0}
+.lead{font-size:19px;color:#2b3632}
+.box{border-radius:12px;padding:16px 20px;margin:16px 0;border:1px solid var(--line);background:#fff}
+.box.green{background:var(--green-l);border-color:#cfe2d9}
+.box.gold{background:var(--gold-l);border-color:#eedfb0}
+.box.red{background:var(--red-l);border-color:#f0c9c4}
+.box .bt{font-family:system-ui,sans-serif;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.box.green .bt{color:var(--green-d)}.box.gold .bt{color:#8a6a12}.box.red .bt{color:var(--red)}
+.badge{display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;border-radius:5px;padding:1px 7px;color:#fff;vertical-align:2px;white-space:nowrap}
+.s-a{background:var(--a)}.s-b{background:var(--b)}.s-c{background:var(--c)}.s-d{background:var(--d)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;font-size:14px;margin:14px 0}
+.legend div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.legend .badge{margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:14px 0;background:#fff;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+th{background:var(--green-d);color:#fff;text-align:left;padding:10px 12px;font-weight:600;font-size:13.5px}
+td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#fbfaf6}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:1px 9px;white-space:nowrap}
+.h-ct{background:#dff3e6;color:#17663a}.h-mt{background:#fdf0d2;color:#8a5a00}.h-lt{background:#ece4f7;color:#5b3596}.h-x{background:var(--red-l);color:var(--red)}.h-v{background:#e5effa;color:#1d4f8a}
+ul,ol.doc{padding-left:22px}
+li{margin:4px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h4{margin-top:0;color:var(--green-d)}
+.card p,.card li{font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi .v{font-size:24px;font-weight:800;color:var(--green-d)}
+.kpi .l{font-size:13px;color:var(--muted);margin-top:2px}
+.kpi .badge{margin-top:8px}
+.charter{background:#fff;border:2px solid var(--gold);border-radius:14px;padding:18px 22px;margin:16px 0}
+.charter li{margin:6px 0}
+.small{font-size:13.5px;color:var(--muted)}
+.sources li{font-size:14px;word-break:break-word}
+footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui,sans-serif;border-top:1px solid var(--line);margin-top:40px}
+.mtoc{display:none;margin:16px 20px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-family:system-ui,sans-serif;font-size:14px}
+.mtoc summary{font-weight:700;color:var(--green-d);cursor:pointer}
+.mtoc ol{list-style:none;padding:0;margin:8px 0 0}
+.mtoc a{display:block;padding:5px 0;text-decoration:none;color:var(--ink)}
+.printbtn{position:fixed;right:18px;bottom:18px;background:var(--green);color:#fff;border:0;border-radius:30px;padding:11px 18px;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav{display:none}
+  .mtoc{display:block!important}
+  section,.cover,footer{padding-left:20px;padding-right:20px}
+  .cover h1{font-size:32px}
+  .grid2{grid-template-columns:1fr}
+  body{font-size:16px}
+  table{display:block;overflow-x:auto}
+}
+@media print{
+  nav,.printbtn,.mtoc{display:none!important}
+  .layout{display:block}
+  body{background:#fff;font-size:12pt}
+  .cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  h2{break-after:avoid}
+  table,.box,.card,.charter{break-inside:avoid}
+  .badge,.tag,th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav aria-label="Sommaire">
+  <div class="t">Sommaire</div>
+  <ol>
+    <li><a href="#lecture">0. Comment lire ce document</a></li>
+    <li><a href="#synthese">1. Synthèse</a></li>
+    <li><a href="#vision">2. La vision reformulée</a></li>
+    <li><a href="#charte">3. Le cadre non négociable</a></li>
+    <li><a href="#depart">4. Point de départ : Touba aujourd'hui</a></li>
+    <li><a href="#ambitions">5. Les neuf ambitions décomposées</a></li>
+    <li><a href="#axes">6. Les axes et leur horizon</a></li>
+    <li><a href="#exclusions">7. Ce que la charte change au cahier des charges</a></li>
+    <li><a href="#forces">8. Les forces de la vision</a></li>
+    <li><a href="#risques">9. Risques et points critiques</a></li>
+    <li><a href="#oublies">10. Domaines à ajouter</a></li>
+    <li><a href="#principes">11. Principes de conception</a></li>
+    <li><a href="#questions">12. Questions à trancher</a></li>
+    <li><a href="#suite">13. Prochaine étape</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<header class="cover">
+  <div class="kicker">TOUBA 2050 · Plan directeur et plateforme numérique</div>
+  <h1>Livrable 1 — Analyse structurée de la vision</h1>
+  <div class="subtitle">Comprendre l'ambition, en fixer le cadre, mesurer le point de départ et identifier ce qui doit être étudié avant toute conception.</div>
+  <div class="meta">
+    <span><b>Version</b> 1.0 — document de travail</span>
+    <span><b>Date</b> 7 décembre 2026</span>
+    <span><b>Statut</b> soumis à validation du porteur du projet</span>
+    <span><b>Suite</b> Livrable 2 — Inventaire des domaines</span>
+  </div>
+</header>
+<details class="mtoc"><summary>Sommaire</summary><ol id="mtocList"></ol></details>
+
+<!-- 0 -->
+<section id="lecture">
+<h2><span class="num">0</span>Comment lire ce document</h2>
+<p>Conformément à la règle n° 1 du cahier des charges (« ne pas inventer »), chaque information chiffrée ou factuelle porte un statut :</p>
+<div class="legend">
+  <div><span class="badge s-a">A</span><b>Donnée vérifiée</b><br><span class="small">Confirmée dans une source officielle consultée directement (ANSD, décret, cadastre, étude publiée).</span></div>
+  <div><span class="badge s-b">B</span><b>Donnée à vérifier</b><br><span class="small">Issue de sources secondaires (presse, sites de compilation, mémoires). Plausible mais non confirmée.</span></div>
+  <div><span class="badge s-c">C</span><b>Proposition du projet</b><br><span class="small">Choix, classement ou recommandation formulés dans le cadre de TOUBA 2050.</span></div>
+  <div><span class="badge s-d">D</span><b>Hypothèse de simulation</b><br><span class="small">Valeur supposée pour modéliser un scénario. Jamais présentée comme un fait.</span></div>
+</div>
+<div class="box gold">
+  <div class="bt">Transparence</div>
+  À ce stade, <b>aucune donnée n'est classée A</b> : les sources officielles primaires (rapport RGPH-5 de la région de Diourbel, textes fonciers, études hydrogéologiques) n'ont pas encore été consultées directement. Leur collecte fait partie de la phase 1 « Recherche et diagnostic ». Ce document est une <b>analyse de vision</b> : il ne prétend pas que le projet est réalisable dans son intégralité sans études complémentaires.
+</div>
+</section>
+
+<!-- 1 -->
+<section id="synthese">
+<h2><span class="num">1</span>Synthèse</h2>
+<p class="lead">TOUBA 2050 vise à faire de la ville sainte un territoire de référence mondiale par la connaissance, l'industrie, l'environnement, la santé et l'organisation, <b>sans jamais sacrifier son identité spirituelle</b>.</p>
+<div class="grid2">
+  <div class="card">
+    <h4>Ce qui rend la vision forte</h4>
+    <ul>
+      <li>Une identité claire : moderniser par la science, le travail, les services et l'environnement plutôt que par les loisirs.</li>
+      <li>Une approche systémique : un territoire pensé comme un seul ensemble.</li>
+      <li>Une composante écologique originale et utile : les trois forêts.</li>
+      <li>Une méthode rigoureuse : données sourcées, étapes, architecture avant le code.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>Ce qui conditionne sa crédibilité</h4>
+    <ul>
+      <li><b>L'eau</b> : ressource limitée et de qualité inégale (fluor, salinité) <span class="badge s-b">B</span>.</li>
+      <li><b>Le foncier</b> : statut particulier lié au titre foncier de Touba <span class="badge s-b">B</span>.</li>
+      <li><b>L'échelle</b> : plusieurs équipements sont des projets nationaux à part entière.</li>
+      <li><b>La gouvernance</b> : validation religieuse, administrative et technique.</li>
+    </ul>
+  </div>
+</div>
+<div class="box green">
+  <div class="bt">Recommandation principale <span class="badge s-c">C</span></div>
+  Traiter <b>l'eau comme préalable à tout le reste</b>, classer chaque projet par horizon (court terme réaliste / à étudier / vision long terme), et présenter l'ensemble comme une <b>vision documentée et progressive</b>, jamais comme un programme officiel acquis.
+</div>
+</section>
+
+<!-- 2 -->
+<section id="vision">
+<h2><span class="num">2</span>La vision reformulée</h2>
+<h3>2.1 En une phrase</h3>
+<p class="lead">« Concevoir pour Touba un modèle de développement qui ne suit pas les références mondiales mais en établit de nouvelles — un territoire où infrastructures, savoir, industrie, agriculture, transports, environnement et services fonctionnent comme un seul système, dans le respect absolu de son identité religieuse. »</p>
+
+<h3>2.2 Ce que la vision n'est pas</h3>
+<ul>
+  <li>Ni un simple programme immobilier, ni une opération routière isolée.</li>
+  <li>Ni une copie de Dubaï, Singapour, Paris ou de toute autre métropole.</li>
+  <li>Ni une occidentalisation : la modernité doit avoir une identité propre.</li>
+  <li>Ni une image du futur sans fondement : elle doit être structurée, documentée, modélisée et progressivement réalisable.</li>
+</ul>
+
+<h3>2.3 Les trois niveaux de la vision <span class="badge s-c">C</span></h3>
+<table>
+  <tr><th style="width:22%">Niveau</th><th>Contenu</th><th style="width:28%">Livrables concernés</th></tr>
+  <tr><td><b>Fondation</b></td><td>Charte religieuse et culturelle, eau, foncier, gouvernance, données de base.</td><td>L1, L2, études de phase 1</td></tr>
+  <tr><td><b>Structure</b></td><td>Organisation en pôles, réseaux de transport, trame verte et trois forêts, réseaux d'eau et d'énergie.</td><td>L3, L4</td></tr>
+  <tr><td><b>Rayonnement</b></td><td>Cité du savoir, industrie, santé, logistique, plateforme numérique 3D/4D.</td><td>L2, L3, L5 à L8</td></tr>
+</table>
+</section>
+
+<!-- 3 -->
+<section id="charte">
+<h2><span class="num">3</span>Le cadre non négociable</h2>
+<p>La <b>Charte religieuse, culturelle et sociale de TOUBA 2050</b> s'applique à toutes les conceptions : architecturales, urbanistiques, économiques, éducatives, sociales et numériques. Elle prime sur toute autre disposition du cahier des charges.</p>
+<div class="charter">
+  <h4 style="margin-top:0;color:#8a6a12">Exigences de conception (fournies par le porteur du projet)</h4>
+  <ul>
+    <li>Exclusion du tabac et des infrastructures destinées à sa consommation.</li>
+    <li>Exclusion des activités de danse.</li>
+    <li>Exclusion du football <b>sous toutes ses formes</b> et de <b>tous les jeux</b> — formellement interdits (précision du porteur du projet, 7 décembre 2026).</li>
+    <li>Exclusion de la construction de stades.</li>
+    <li>Exclusion des infrastructures et activités musicales.</li>
+    <li>Exclusion des centres de jeux et divertissements incompatibles avec les orientations religieuses.</li>
+    <li>Représentation des femmes avec un voile couvrant les cheveux et des vêtements pudiques.</li>
+    <li>Représentation des hommes avec des vêtements décents adaptés au contexte culturel.</li>
+    <li>Respect de la pudeur dans les espaces publics.</li>
+    <li>Respect du caractère religieux et spirituel de Touba.</li>
+  </ul>
+</div>
+<h3>3.1 Comment la charte sera appliquée <span class="badge s-c">C</span></h3>
+<ol class="doc">
+  <li><b>Filtre systématique</b> : chaque domaine, équipement ou image est examiné au regard de la charte avant d'être retenu.</li>
+  <li><b>Trois résultats possibles</b> : <span class="tag h-ct">Conforme</span> <span class="tag h-x">Exclu</span> <span class="tag h-v">Conformité incertaine — à soumettre aux autorités religieuses compétentes</span>.</li>
+  <li><b>Aucune importation automatique</b> d'équipements habituels des métropoles internationales.</li>
+  <li><b>Priorités de modernisation</b> : infrastructures, science, éducation, industrie, recherche, santé, transports, agriculture, énergie, eau, environnement, qualité des services.</li>
+  <li><b>Traçabilité</b> : dans la plateforme, chaque fiche projet indiquera son statut de conformité.</li>
+</ol>
+<div class="box red">
+  <div class="bt">Limite assumée</div>
+  Les recommandations religieuses ne seront <b>jamais inventées ni interprétées</b> par l'équipe de conception. La charte ci-dessus est reprise telle que fournie ; toute précision supplémentaire devra venir du porteur du projet ou des autorités religieuses compétentes.
+</div>
+</section>
+
+<!-- 4 -->
+<section id="depart">
+<h2><span class="num">4</span>Point de départ : Touba aujourd'hui</h2>
+<p>Une vision crédible part d'un diagnostic. Voici les premiers éléments réunis, tous à confirmer dans les sources officielles.</p>
+
+<div class="kpis">
+  <div class="kpi"><div class="v">≈ 1,12 million</div><div class="l">habitants dans la commune de Touba Mosquée (RGPH-5, 2023)</div><span class="badge s-b">B — sources secondaires</span></div>
+  <div class="kpi"><div class="v">≈ 753 000</div><div class="l">habitants en 2013 (RGPH-4), soit une forte croissance en 10 ans</div><span class="badge s-b">B</span></div>
+  <div class="kpi"><div class="v">≈ 370–480 mm</div><div class="l">de pluie par an selon les normales utilisées, concentrées de juillet à septembre</div><span class="badge s-b">B</span></div>
+  <div class="kpi"><div class="v">Semi-aride chaud</div><div class="l">climat de type BSh (classification de Köppen)</div><span class="badge s-b">B</span></div>
+</div>
+
+<table>
+  <tr><th style="width:20%">Thème</th><th>Ce que disent les premières sources</th><th style="width:13%">Statut</th><th style="width:24%">À confirmer auprès de</th></tr>
+  <tr><td><b>Démographie</b></td><td>Commune de Touba Mosquée : 1 120 824 habitants en 2023, contre 753 315 en 2013. Le département de Mbacké serait devenu le plus peuplé du Sénégal, devant Dakar.</td><td><span class="badge s-b">B</span></td><td>Rapport régional RGPH-5 Diourbel (ANSD)</td></tr>
+  <tr><td><b>Foncier</b></td><td>Titre foncier n° 528, dont l'origine remonte à un bail de 1930 ; il aurait été élargi (environ 30 000 ha en 2005 selon une commission technique). Un bornage sur 74 km avec 159 bornes a été rapporté. Les sources divergent sur l'étendue exacte.</td><td><span class="badge s-b">B</span></td><td>Cadastre, Direction des domaines, autorités de Touba</td></tr>
+  <tr><td><b>Statut</b></td><td>Statut spécial « de fait » (police spéciale, pouvoir du Khalife reconnu) ; un statut spécial officiel est réclamé mais n'existerait pas encore dans la loi.</td><td><span class="badge s-b">B</span></td><td>Textes juridiques, commission technique</td></tr>
+  <tr><td><b>Eau potable</b></td><td>Approvisionnement par forages, notamment dans la nappe profonde du Maastrichtien. Dans le bassin arachidier, ces forages présentent souvent des teneurs en fluor supérieures aux normes (moyenne de 2,6 mg/L citée en 2013). Pénuries et baisses de débit signalées ; nouveaux forages mis en service en 2026 ; projets de transfert d'eau évoqués pour Mbacké, Diourbel et Touba.</td><td><span class="badge s-b">B</span></td><td>Ministère de l'Hydraulique, OFOR / SONES, études hydrogéologiques</td></tr>
+  <tr><td><b>Inondations</b></td><td>Remontées de la nappe phréatique et fuites du réseau associées aux inondations, notamment pendant l'hivernage.</td><td><span class="badge s-b">B</span></td><td>ONAS, services techniques, études hydrologiques</td></tr>
+  <tr><td><b>Grand Magal</b></td><td>Rassemblement annuel de plusieurs millions de pèlerins selon les estimations courantes ; aucun chiffre officiel consolidé consulté.</td><td><span class="badge s-b">B</span></td><td>Comité d'organisation, services de l'État</td></tr>
+</table>
+<div class="box">
+  <div class="bt" style="color:var(--green-d)">Lecture</div>
+  Une ville de plus d'un million d'habitants <span class="badge s-b">B</span>, en croissance rapide, sous climat semi-aride, avec une ressource en eau sous tension et un pic de fréquentation exceptionnel lors du Magal : <b>la vision TOUBA 2050 répond à des besoins réels</b>, mais doit être dimensionnée sur ces contraintes.
+</div>
+</section>
+
+<!-- 5 -->
+<section id="ambitions">
+<h2><span class="num">5</span>Les neuf ambitions décomposées</h2>
+<p>Le cahier des charges fixe neuf ambitions. Pour chacune : sa traduction concrète et des <b>indicateurs possibles</b> pour mesurer les progrès sans statistiques inventées <span class="badge s-c">C</span>.</p>
+<table>
+  <tr><th style="width:21%">Ambition</th><th>Traduction concrète</th><th style="width:32%">Indicateurs possibles</th></tr>
+  <tr><td><b>Métropole internationale</b></td><td>Accessibilité nationale et régionale, services de niveau métropolitain, accueil d'institutions et de partenaires.</td><td>Temps d'accès depuis Dakar et les capitales régionales ; nombre d'institutions implantées.</td></tr>
+  <tr><td><b>Centre mondial du savoir</b></td><td>Cité du savoir : universités, instituts, école des métiers, formation tout au long de la vie, patrimoine intellectuel mouride.</td><td>Places de formation ; diplômés ; publications ; brevets ; partenariats.</td></tr>
+  <tr><td><b>Territoire industriel et commercial</b></td><td>Zones industrielles spécialisées, agroalimentaire, manufacture, technologie ; marchés de gros, logistique.</td><td>Emplois industriels ; entreprises installées ; valeur produite localement.</td></tr>
+  <tr><td><b>Innovation et recherche</b></td><td>Centres de recherche liés aux universités et aux industries.</td><td>Chercheurs ; budgets de recherche ; projets transférés à l'industrie.</td></tr>
+  <tr><td><b>Pôle de transport et de logistique</b></td><td>Hiérarchie routière, transport collectif, études aéroportuaires et ferroviaires, plateformes logistiques.</td><td>Part des déplacements en transport collectif ; tonnage logistique ; temps de trajet.</td></tr>
+  <tr><td><b>Autonomie des ressources</b></td><td>Eau, énergie et alimentation produites et gérées de façon plus autonome.</td><td>Litres d'eau conforme par habitant ; part d'énergie solaire ; taux de couverture alimentaire.</td></tr>
+  <tr><td><b>Modèle écologique</b></td><td>Trame verte intérieure, trois forêts périphériques, gestion des déchets et des eaux pluviales.</td><td>Surface végétalisée ; arbres plantés et taux de survie ; déchets valorisés.</td></tr>
+  <tr><td><b>Ville organisée, propre, sûre</b></td><td>Quartiers équipés, assainissement, collecte des déchets, secours, gestion des grands rassemblements.</td><td>Taux de raccordement à l'assainissement ; délais d'intervention des secours.</td></tr>
+  <tr><td><b>Rayonnement spirituel et intellectuel</b></td><td>Préservation des lieux saints, accueil des pèlerins, transmission du savoir religieux.</td><td>Qualité d'accueil lors du Magal ; fonds documentaires préservés.</td></tr>
+</table>
+</section>
+
+<!-- 6 -->
+<section id="axes">
+<h2><span class="num">6</span>Les axes et leur horizon</h2>
+<p>Pour rester crédible face aux ingénieurs, investisseurs et autorités, chaque composante est classée selon un horizon indicatif <span class="badge s-c">C</span>. Ce classement sera revu après les études.</p>
+<p>
+  <span class="tag h-ct">Court terme réaliste · 2027–2030</span>
+  <span class="tag h-mt">À étudier · 2030–2040</span>
+  <span class="tag h-lt">Vision long terme · 2040–2050+</span>
+  <span class="tag h-v">Conformité à valider</span>
+</p>
+
+<h3>6.1 Eau, énergie, alimentation — le socle</h3>
+<table>
+  <tr><th>Composante</th><th style="width:20%">Horizon</th><th>Commentaire</th></tr>
+  <tr><td>Diagnostic hydrogéologique et qualité de l'eau</td><td><span class="tag h-ct">Court terme</span></td><td>Préalable à tout : population, industries et forêts en dépendent.</td></tr>
+  <tr><td>Réduction des fuites, réservoirs, distribution</td><td><span class="tag h-ct">Court terme</span></td><td>Gain rapide ; lien direct avec les inondations.</td></tr>
+  <tr><td>Traitement (défluoruration, dessalement), réutilisation des eaux traitées, eaux pluviales</td><td><span class="tag h-mt">À étudier</span></td><td>Coûts et technologies à comparer.</td></tr>
+  <tr><td>Solaire sur bâtiments, centrales solaires, stockage</td><td><span class="tag h-ct">Court terme</span> → <span class="tag h-mt">Moyen</span></td><td>Fort potentiel en climat sahélien ; à dimensionner.</td></tr>
+  <tr><td>Réseaux intelligents, éolien, valorisation énergétique des déchets</td><td><span class="tag h-mt">À étudier</span></td><td>Selon mesures de vent et gisement de déchets.</td></tr>
+  <tr><td>Filières agricoles, élevage, lait, aviculture, transformation, chaîne du froid</td><td><span class="tag h-ct">Court terme</span> → <span class="tag h-mt">Moyen</span></td><td>Créatrices d'emplois rapidement ; dépendent de l'eau.</td></tr>
+</table>
+
+<h3>6.2 Transports et mobilité</h3>
+<table>
+  <tr><th>Composante</th><th style="width:20%">Horizon</th><th>Commentaire</th></tr>
+  <tr><td>Hiérarchie routière, trottoirs, passages sécurisés, contournements</td><td><span class="tag h-ct">Court terme</span></td><td>Base de tout le système.</td></tr>
+  <tr><td>Plan de mobilité du Grand Magal (flux, parkings, itinéraires d'urgence)</td><td><span class="tag h-ct">Court terme</span></td><td>Besoin immédiat et récurrent.</td></tr>
+  <tr><td>Bus électriques, BRT, navettes, taxis organisés</td><td><span class="tag h-mt">À étudier</span></td><td>Nécessite une étude de demande.</td></tr>
+  <tr><td>Tramway</td><td><span class="tag h-mt">À étudier</span></td><td>Selon densité et corridors.</td></tr>
+  <tr><td>Métro</td><td><span class="tag h-lt">Long terme</span></td><td>Uniquement si la densité le justifie.</td></tr>
+  <tr><td>Liaisons ferroviaires (voyageurs et marchandises), réseau express régional</td><td><span class="tag h-mt">À étudier</span></td><td>À relier aux corridors nationaux.</td></tr>
+  <tr><td>Train à grande vitesse</td><td><span class="tag h-lt">Long terme</span></td><td>Étude de fréquentation, tracé, coût et rentabilité indispensable.</td></tr>
+  <tr><td>Aéroport international, fret aérien, maintenance, formation</td><td><span class="tag h-mt">À étudier</span> → <span class="tag h-lt">Long</span></td><td>Pensé comme outil économique et logistique ; étude de marché préalable.</td></tr>
+  <tr><td>Héliports réglementés (secours, évacuations sanitaires)</td><td><span class="tag h-mt">À étudier</span></td><td>Utilité forte pour les urgences du Magal.</td></tr>
+</table>
+
+<h3>6.3 Urbanisme, habitat et forêts</h3>
+<table>
+  <tr><th>Composante</th><th style="width:20%">Horizon</th><th>Commentaire</th></tr>
+  <tr><td>Quartiers de nouvelle génération, logement accessible</td><td><span class="tag h-ct">Court terme</span> → <span class="tag h-mt">Moyen</span></td><td>Dépend du foncier et de l'assainissement.</td></tr>
+  <tr><td>Architecture bioclimatique à identité sénégalaise et mouride</td><td><span class="tag h-ct">Court terme</span></td><td>Charte architecturale à rédiger.</td></tr>
+  <tr><td>Arbres dans les avenues, quartiers, établissements, parkings</td><td><span class="tag h-ct">Court terme</span></td><td>Action visible, peu coûteuse, à fort impact thermique.</td></tr>
+  <tr><td>Forêt 3 — pépinières et recherche</td><td><span class="tag h-ct">Court terme</span></td><td>À lancer en premier : elle produit les plants des deux autres.</td></tr>
+  <tr><td>Forêt 2 — protection climatique</td><td><span class="tag h-mt">Moyen terme</span></td><td>Après choix des sites et des espèces.</td></tr>
+  <tr><td>Forêt 1 — biodiversité</td><td><span class="tag h-mt">Moyen</span> → <span class="tag h-lt">Long</span></td><td>Écosystème qui se construit sur plusieurs décennies.</td></tr>
+</table>
+
+<h3>6.4 Économie, savoir et santé</h3>
+<table>
+  <tr><th>Composante</th><th style="width:20%">Horizon</th><th>Commentaire</th></tr>
+  <tr><td>Grande école des métiers et du savoir-faire</td><td><span class="tag h-ct">Court terme</span></td><td>Proposée comme premier établissement : forme les bâtisseurs du projet lui-même.</td></tr>
+  <tr><td>Institut des sciences islamiques et du patrimoine intellectuel mouride</td><td><span class="tag h-ct">Court terme</span></td><td>En lien avec les autorités compétentes et les institutions existantes.</td></tr>
+  <tr><td>Universités (ingénierie, sciences du vivant, numérique et IA, médecine), instituts d'aéronautique et d'architecture</td><td><span class="tag h-mt">À étudier</span></td><td>Ouverture progressive, filière par filière.</td></tr>
+  <tr><td>Informatique quantique, biotechnologies avancées</td><td><span class="tag h-lt">Long terme</span></td><td>Recherche de pointe : partenariats internationaux indispensables.</td></tr>
+  <tr><td>Agroalimentaire (arachide, lait, céréales, aviculture), matériaux de construction</td><td><span class="tag h-ct">Court terme</span> → <span class="tag h-mt">Moyen</span></td><td>Lien avec la production agricole régionale.</td></tr>
+  <tr><td>Industrie technologique, électronique, équipements solaires</td><td><span class="tag h-mt">À étudier</span></td><td>Dépend de la formation et de l'énergie.</td></tr>
+  <tr><td>Industrie pharmaceutique et biomédicale</td><td><span class="tag h-lt">Long terme</span></td><td>Cadre réglementaire strict.</td></tr>
+  <tr><td>Marchés modernes, marchés de gros, entrepôts, stockage frigorifique</td><td><span class="tag h-ct">Court terme</span> → <span class="tag h-mt">Moyen</span></td><td>Besoin commercial existant.</td></tr>
+  <tr><td>Port sec, plateformes logistiques, centres d'affaires</td><td><span class="tag h-mt">À étudier</span></td><td>Lié aux corridors ferroviaires et routiers.</td></tr>
+  <tr><td>Services financiers et assurances</td><td><span class="tag h-mt">À étudier</span> <span class="tag h-v">À valider</span></td><td>Modalités de financement à soumettre aux autorités religieuses.</td></tr>
+  <tr><td>Centres de santé de proximité, urgences, maternité</td><td><span class="tag h-ct">Court terme</span></td><td>Besoin immédiat.</td></tr>
+  <tr><td>CHU, centres spécialisés (cardiologie, cancérologie, neurologie, traumatologie), recherche biomédicale</td><td><span class="tag h-mt">À étudier</span></td><td>Dépend des ressources humaines formées.</td></tr>
+</table>
+
+<h3>6.5 Services, sécurité et numérique</h3>
+<table>
+  <tr><th>Composante</th><th style="width:20%">Horizon</th><th>Commentaire</th></tr>
+  <tr><td>Collecte des déchets, centres de tri, assainissement</td><td><span class="tag h-ct">Court terme</span></td><td>Propreté : priorité de la ville.</td></tr>
+  <tr><td>Pompiers, protection civile, coordination des secours, systèmes d'alerte</td><td><span class="tag h-ct">Court terme</span></td><td>Indispensable au regard du Magal.</td></tr>
+  <tr><td>Bibliothèques, centres de conférences</td><td><span class="tag h-ct">Court terme</span> → <span class="tag h-mt">Moyen</span></td><td>Cohérents avec la cité du savoir.</td></tr>
+  <tr><td>Médiathèques, centres culturels, « espaces familiaux »</td><td><span class="tag h-v">À valider</span></td><td>Contenus et usages à soumettre aux autorités (voir section 7).</td></tr>
+  <tr><td>Plateforme numérique TOUBA 2050, version 1</td><td><span class="tag h-ct">Court terme</span></td><td>Après validation des livrables 5 à 8.</td></tr>
+  <tr><td>Jumeau numérique 3D/4D complet</td><td><span class="tag h-mt">Moyen terme</span></td><td>Construit progressivement avec les données collectées.</td></tr>
+</table>
+</section>
+
+<!-- 7 -->
+<section id="exclusions">
+<h2><span class="num">7</span>Ce que la charte change au cahier des charges</h2>
+<p>Le cahier des charges général contenait des éléments incompatibles avec la charte. La charte étant prioritaire, ils sont traités ainsi :</p>
+<table>
+  <tr><th>Élément du cahier des charges</th><th style="width:22%">Décision</th><th>Justification</th></tr>
+  <tr><td>Grands stades (partie XII)</td><td><span class="tag h-x">Exclu</span></td><td>Construction de stades exclue.</td></tr>
+  <tr><td>Palais des sports, complexes multisports, centres de formation sportive (partie XII)</td><td><span class="tag h-x">Exclu</span></td><td>Football sous toutes ses formes et tous les jeux formellement interdits.</td></tr>
+  <tr><td>Couche cartographique n° 18 « Équipements sportifs » (partie XIV)</td><td><span class="tag h-x">Retirée</span></td><td>Même motif ; la plateforme comptera 20 couches.</td></tr>
+  <tr><td>Centres de formation artistique (partie XII)</td><td><span class="tag h-v">Recentré, à valider</span></td><td>Musique et danse exclues ; pistes possibles : calligraphie, artisanat d'art, architecture, arts du livre et du patrimoine.</td></tr>
+  <tr><td>Centres culturels « adaptés à l'identité de Touba »</td><td><span class="tag h-v">À valider</span></td><td>Programmes à définir avec les autorités religieuses.</td></tr>
+  <tr><td>« Espaces familiaux compatibles avec les orientations de la ville »</td><td><span class="tag h-v">À valider</span></td><td>Aucun jeu ni divertissement ; contenu à préciser (jardins, promenades, espaces de repos).</td></tr>
+  <tr><td>Médiathèques</td><td><span class="tag h-v">À valider</span></td><td>Contenus audiovisuels à encadrer (musique exclue).</td></tr>
+  <tr><td>Services financiers, banques, assurances</td><td><span class="tag h-v">À valider</span></td><td>Modalités de financement à soumettre aux autorités compétentes.</td></tr>
+  <tr><td>Représentations visuelles (images 3D, scènes de vie)</td><td><span class="tag h-ct">Conforme si charte appliquée</span></td><td>Tenues pudiques, voile pour les femmes, aucune image banalisant l'identité de Touba.</td></tr>
+</table>
+<div class="box green">
+  <div class="bt">Ce qui reste et se renforce</div>
+  Jardins, promenades, parcs urbains, jardins botaniques, corridors verts et les trois forêts sont conservés : ils relèvent de l'environnement, de la santé et du cadre de vie.
+</div>
+</section>
+
+<!-- 8 -->
+<section id="forces">
+<h2><span class="num">8</span>Les forces de la vision</h2>
+<div class="grid2">
+  <div class="card"><h4>1. Une identité qui différencie</h4><p>Là où beaucoup de projets urbains misent sur le divertissement, TOUBA 2050 mise sur le savoir, le travail et les services. C'est un positionnement unique et cohérent avec la ville.</p></div>
+  <div class="card"><h4>2. Une réponse à des besoins réels</h4><p>Croissance démographique rapide, tensions sur l'eau, inondations, accueil du Magal <span class="badge s-b">B</span> : la vision s'attaque à des problèmes existants.</p></div>
+  <div class="card"><h4>3. La place centrale de l'écologie</h4><p>Les trois forêts complémentaires (biodiversité, protection climatique, recherche et pépinières) sont structurantes et adaptées au contexte sahélien.</p></div>
+  <div class="card"><h4>4. Le savoir-faire autant que le savoir</h4><p>L'école des métiers et la formation tout au long de la vie ancrent la vision dans l'emploi concret.</p></div>
+  <div class="card"><h4>5. Une méthode exigeante</h4><p>Statuts des données, refus de l'invention, phases successives, gouvernance concertée : la vision se donne les moyens d'être prise au sérieux.</p></div>
+  <div class="card"><h4>6. Une force communautaire</h4><p>La capacité de mobilisation de la communauté mouride, y compris de sa diaspora, est un atout potentiel de financement et de réalisation, à documenter <span class="badge s-c">C</span>.</p></div>
+</div>
+</section>
+
+<!-- 9 -->
+<section id="risques">
+<h2><span class="num">9</span>Risques et points critiques</h2>
+<table>
+  <tr><th style="width:20%">Risque</th><th>Description</th><th style="width:10%">Gravité</th><th style="width:30%">Réponse proposée <span class="badge s-c">C</span></th></tr>
+  <tr><td><b>Eau</b></td><td>Ressource limitée, qualité inégale (fluor, salinité), pénuries signalées <span class="badge s-b">B</span>. Une grande ville, des industries et trois forêts augmentent fortement la demande.</td><td><span class="tag h-x">Très élevée</span></td><td>Bilan hydrique avant tout dimensionnement ; forêts sobres en eau ; réutilisation des eaux traitées ; industries peu consommatrices.</td></tr>
+  <tr><td><b>Foncier</b></td><td>Statut particulier, étendue du titre foncier incertaine selon les sources, litiges fonciers rapportés <span class="badge s-b">B</span>.</td><td><span class="tag h-x">Très élevée</span></td><td>Aucune implantation précise sans validation foncière ; cartographie des contraintes foncières en phase 1.</td></tr>
+  <tr><td><b>Échelle et financement</b></td><td>Aéroport, TGV, métro, universités : investissements de très grande ampleur.</td><td><span class="tag h-mt">Élevée</span></td><td>Classement par horizon ; projets pilotes ; études économiques en phase 5 ; aucun coût inventé.</td></tr>
+  <tr><td><b>Crédibilité</b></td><td>Une vision trop spectaculaire peut être perçue comme irréaliste.</td><td><span class="tag h-mt">Élevée</span></td><td>Statuts A/B/C/D visibles partout ; projections présentées comme scénarios.</td></tr>
+  <tr><td><b>Données</b></td><td>Peu de données urbaines publiques et détaillées.</td><td><span class="tag h-mt">Élevée</span></td><td>Sources ouvertes (satellite, OpenStreetMap, ANSD) + documents fournis par les partenaires.</td></tr>
+  <tr><td><b>Gouvernance</b></td><td>Multiplicité des acteurs : autorités religieuses, État, collectivités, techniciens, populations.</td><td><span class="tag h-mt">Élevée</span></td><td>Circuit de validation explicite ; aucune infrastructure présentée comme autorisée sans preuve.</td></tr>
+  <tr><td><b>Grands rassemblements</b></td><td>Le Magal multiplie temporairement la population <span class="badge s-b">B</span> : réseaux et services doivent absorber ce pic.</td><td><span class="tag h-mt">Élevée</span></td><td>Dimensionnement « double » : régime courant et régime Magal.</td></tr>
+  <tr><td><b>Climat</b></td><td>Chaleur, poussières, pluies concentrées, inondations.</td><td><span class="tag h-mt">Moyenne</span></td><td>Architecture bioclimatique, ombrage végétal, drainage, forêt de protection.</td></tr>
+  <tr><td><b>Maintenance</b></td><td>Des équipements construits sans budget d'entretien se dégradent vite.</td><td><span class="tag h-mt">Moyenne</span></td><td>Coût d'exploitation intégré dans chaque fiche projet ; formation des techniciens locaux.</td></tr>
+</table>
+</section>
+
+<!-- 10 -->
+<section id="oublies">
+<h2><span class="num">10</span>Domaines à ajouter</h2>
+<p>Premiers domaines absents ou insuffisamment traités dans le cahier des charges. Ils seront détaillés dans le <b>livrable 2</b> <span class="badge s-c">C</span>.</p>
+<div class="grid2">
+  <div class="card"><h4>Vie religieuse et accueil</h4><ul>
+    <li>Cimetières : extension, accès, gestion.</li>
+    <li>Hébergement et restauration des pèlerins.</li>
+    <li>Gestion des dahiras et des lieux d'accueil communautaires.</li></ul></div>
+  <div class="card"><h4>Territoire et administration</h4><ul>
+    <li>Cadastre, adressage des rues, numérotation.</li>
+    <li>État civil et services administratifs numériques.</li>
+    <li>Statistiques et observatoire du territoire.</li></ul></div>
+  <div class="card"><h4>Réseaux</h4><ul>
+    <li>Télécommunications, fibre optique, couverture mobile.</li>
+    <li>Drainage urbain et lutte contre les inondations.</li>
+    <li>Qualité de l'air et poussières.</li></ul></div>
+  <div class="card"><h4>Économie et société</h4><ul>
+    <li>Financement communautaire et apport de la diaspora.</li>
+    <li>Artisanat traditionnel et petits métiers.</li>
+    <li>Solidarité et protection sociale.</li>
+    <li>Animaux en ville et élevage périurbain.</li></ul></div>
+</div>
+</section>
+
+<!-- 11 -->
+<section id="principes">
+<h2><span class="num">11</span>Principes de conception retenus <span class="badge s-c">C</span></h2>
+<ol class="doc">
+  <li><b>La charte d'abord</b> : tout élément passe par le filtre de la charte religieuse, culturelle et sociale.</li>
+  <li><b>L'eau d'abord</b> : aucun dimensionnement (population, industrie, forêts) sans bilan hydrique.</li>
+  <li><b>La preuve d'abord</b> : aucune limite, coordonnée, superficie, statistique, coût ou projet officiel inventé.</li>
+  <li><b>Un seul système</b> : routes, quartiers, universités, industries, forêts, eau et transports conçus ensemble.</li>
+  <li><b>Progressivité</b> : projets pilotes, puis extension ; chaque phase utile par elle-même.</li>
+  <li><b>Double régime</b> : la ville doit fonctionner au quotidien et pendant le Grand Magal.</li>
+  <li><b>Climat sahélien</b> : bioclimatisme, ombre, sobriété en eau et en énergie.</li>
+  <li><b>Identité propre</b> : architecture contemporaine inspirée du patrimoine sénégalais et mouride.</li>
+  <li><b>Durabilité</b> : coût d'exploitation et maintenance pris en compte dès la conception.</li>
+  <li><b>Gouvernance</b> : concertation et validation par les autorités compétentes avant toute présentation comme projet officiel.</li>
+</ol>
+</section>
+
+<!-- 12 -->
+<section id="questions">
+<h2><span class="num">12</span>Questions à trancher</h2>
+<p>Ces questions conditionnent les livrables suivants. Elles relèvent du porteur du projet ou des autorités compétentes.</p>
+<table>
+  <tr><th style="width:5%">N°</th><th>Question</th><th style="width:28%">Concerne</th></tr>
+  <tr><td>1</td><td>Quel est le <b>périmètre géographique</b> exact du projet : commune de Touba Mosquée, agglomération Touba–Mbacké, département de Mbacké, ou un territoire plus large ?</td><td>Livrables 3, 4 et la plateforme</td></tr>
+  <tr><td>2</td><td>Quels <b>documents officiels</b> (plans, études, décisions du Khalifat) pouvez-vous obtenir ?</td><td>Phase 1 — diagnostic</td></tr>
+  <tr><td>3</td><td>Quelles <b>modalités de financement</b> sont acceptables au regard des orientations religieuses ?</td><td>Phase 5, services financiers</td></tr>
+  <tr><td>4</td><td>Quels usages sont admis dans les <b>espaces publics</b>, les jardins et les espaces familiaux ?</td><td>Livrables 3 et 4</td></tr>
+  <tr><td>5</td><td>Les <b>centres culturels, médiathèques et formations artistiques</b> recentrés (calligraphie, artisanat, patrimoine) sont-ils acceptables ?</td><td>Livrable 2</td></tr>
+  <tr><td>6</td><td>Quelle place donner à l'<b>hébergement</b> des visiteurs (résidences, accueil communautaire) ?</td><td>Livrables 2 et 3</td></tr>
+  <tr><td>7</td><td>Qui sont les <b>premiers destinataires</b> de la présentation : autorités religieuses, État, investisseurs, chercheurs ?</td><td>Livrables 5 et 7 (ton et contenu de la plateforme)</td></tr>
+</table>
+</section>
+
+<!-- 13 -->
+<section id="suite">
+<h2><span class="num">13</span>Prochaine étape</h2>
+<div class="box green">
+  <div class="bt">Après votre validation</div>
+  <b>Livrable 2 — Inventaire exhaustif des domaines</b> : liste structurée de tous les domaines à développer, avec pour chacun son statut au regard de la charte (conforme / exclu / à valider), son horizon et ses dépendances (eau, foncier, énergie, formation), ainsi que les domaines oubliés identifiés en section 10.
+</div>
+<p>Merci d'indiquer vos corrections ou compléments sur ce document, en particulier sur les sections 3 (charte), 6 (horizons) et 12 (questions).</p>
+</section>
+
+<!-- Sources -->
+<section id="sources">
+<h2><span class="num">◆</span>Sources consultées</h2>
+<p class="small">Sources secondaires consultées le 7 décembre 2026. Elles justifient le statut <span class="badge s-b">B</span> des données de la section 4 ; leur confirmation dans les sources officielles est prévue en phase 1.</p>
+<ul class="sources">
+  <li>Population de Touba Mosquée (RGPH-5, 2023) — <a href="https://www.vie-publique.sn/collectivites-territoriales/communes/touba-mosquee">vie-publique.sn</a> ; <a href="https://www.citypopulation.de/en/senegal/mun/admin/diourbel/SN02030115__touba_mosquée">citypopulation.de</a></li>
+  <li>Département de Mbacké le plus peuplé — <a href="https://senego.com/mbacke-touba-devient-le-departement-le-plus-peuple-du-senegal-surpassant-dakar_1617836.html">senego.com</a></li>
+  <li>Rapport régional RGPH-5 Diourbel (source officielle à exploiter) — <a href="https://www.ansd.sn/sites/default/files/recensements/rapport/RGPH-5%20RR_DIOURBEL_27112025_Version%20Formate%CC%81%20ok_Avril%202026.pdf">ansd.sn</a></li>
+  <li>Origine du titre foncier de Touba — <a href="https://seneplus.com/node/178637">seneplus.com</a></li>
+  <li>Commission technique sur le statut spécial de Touba — <a href="https://senego.com/communique-de-presse-de-la-commission-technique-sur-le-statut-special-de-touba_166296.html">senego.com</a></li>
+  <li>Bornage du titre foncier (74 km, 159 bornes) — <a href="https://www.dakaractu.com/TITRE-FONCIER-DE-TOUBA-Le-bornage-acheve-sur-les-74-kms-159-bornes-effectivement-installees-Les-empietements-identifies_a202190.html">dakaractu.com</a></li>
+  <li>Statut spécial et activités dans la cité — <a href="https://www.dakaractu.com/Reportage-Touba-les-activites-politiques-bannies-de-la-cite-et-le-plaidoyer-sur-son-statut-special_a234521.html">dakaractu.com</a></li>
+  <li>Fluor et sel dans l'eau du bassin arachidier (PEPAM, 2013) — <a href="https://www.pseau.org/outils/ouvrages/ctb_pepam_ba_fluor_et_sel_dans_l_eau_defis_et_solutions_2013.pdf">pseau.org</a></li>
+  <li>Qualité de l'eau dans la région de Diourbel (2024) — <a href="https://fr.allafrica.com/stories/202408150342.html">allafrica.com</a></li>
+  <li>Nouveaux forages à Touba (2026) — <a href="https://fr.allafrica.com/stories/202607040104.html">allafrica.com</a> ; <a href="https://senego.com/touba-trois-nouveaux-forages-de-690-m%c2%b3-h-pour-plus-de-637-000-habitants_1979924.html">senego.com</a></li>
+  <li>Pénuries d'eau signalées — <a href="https://www.dakaractu.com/TOUBA-Nouvelle-grave-penurie-d-eau-plusieurs-quartiers-prives-de-leurs-forages-en-plus-d-une-enorme-baisse-de-debit-a_a260905.amp.html">dakaractu.com</a></li>
+  <li>Inondations, nappe phréatique et fuites — <a href="https://seneweb.com/fr/news/73/special-magal-inondations-a-touba-nappe-phreatique-et-fuites-deau-un-cocktail-explosif_n_464695.html">seneweb.com</a></li>
+  <li>Climat et pluviométrie — <a href="https://www.populationreview.org/climate/senegal/touba">populationreview.org</a> ; <a href="https://www.climate-zone.com/climate/sn/touba/">climate-zone.com</a> ; <a href="https://weatherandclimate.com/senegal/touba">weatherandclimate.com</a></li>
+</ul>
+</section>
+
+<footer>
+  TOUBA 2050 — Livrable 1 · Analyse structurée de la vision · Version 1.0 du 7 décembre 2026 · Document de travail, non officiel, soumis à validation. Les projections et propositions sont des scénarios et non des réalisations certaines.
+</footer>
+</main>
+</div>
+<button class="printbtn" onclick="window.print()">Imprimer / PDF</button>
+<script>document.getElementById('mtocList').innerHTML=document.querySelector('nav ol').innerHTML;document.querySelectorAll('.mtoc a').forEach(a=>a.onclick=()=>document.querySelector('.mtoc').open=false);</script>
+</body>
+</html>
