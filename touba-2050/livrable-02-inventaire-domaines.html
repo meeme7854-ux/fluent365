@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOUBA 2050 — Livrable 2 : Inventaire exhaustif des domaines</title>
+<style>
+
+:root{
+  --green:#0b5d45;--green-d:#073f2f;--green-l:#e9f2ee;--gold:#b8912a;--gold-l:#faf4e2;
+  --ink:#1c2622;--muted:#5f6b66;--line:#e2e0d6;--bg:#f7f6f1;--red:#a8322a;--red-l:#fbecea;
+  --a:#1f7a3f;--b:#b7791f;--c:#2563a8;--d:#7a4bb0;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:var(--bg);line-height:1.62;font-size:17px}
+.sans,h1,h2,h3,h4,nav,table,.badge,.legend,.tag,.kpi,.cover .meta,button{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--green)}
+.layout{display:grid;grid-template-columns:280px 1fr;max-width:1280px;margin:0 auto}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 18px 28px 22px;font-size:13.5px;border-right:1px solid var(--line);background:#fbfaf6}
+nav .t{font-weight:700;color:var(--green-d);text-transform:uppercase;letter-spacing:.06em;font-size:12px;margin-bottom:10px}
+nav ol{list-style:none;padding:0;margin:0;counter-reset:n}
+nav li{margin:2px 0}
+nav a{display:block;padding:5px 8px;border-radius:6px;text-decoration:none;color:var(--ink)}
+nav a:hover{background:var(--green-l);color:var(--green-d)}
+main{padding:0 0 80px;min-width:0}
+.cover{background:linear-gradient(135deg,var(--green-d),var(--green) 60%,#11735a);color:#fff;padding:64px 56px 52px;position:relative;overflow:hidden}
+.cover:after{content:"";position:absolute;right:-80px;top:-80px;width:360px;height:360px;border-radius:50%;border:40px solid rgba(184,145,42,.25)}
+.cover .kicker{font-family:system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;font-size:13px;color:#f1dfa6}
+.cover h1{font-size:44px;line-height:1.1;margin:12px 0 10px;font-weight:750;max-width:780px}
+.cover .subtitle{font-size:20px;opacity:.92;max-width:720px}
+.cover .meta{margin-top:30px;display:flex;flex-wrap:wrap;gap:10px 26px;font-size:13.5px;opacity:.95}
+.cover .meta b{color:#f1dfa6;font-weight:600}
+section{padding:8px 56px 10px}
+h2{font-size:27px;color:var(--green-d);margin:46px 0 14px;padding-top:12px;border-top:3px solid var(--gold);display:flex;gap:12px;align-items:baseline}
+h2 .num{color:var(--gold);font-size:22px}
+h3{font-size:19px;color:var(--green);margin:28px 0 8px}
+h4{font-size:15.5px;margin:18px 0 6px;color:var(--ink)}
+p{margin:10px 0}
+.lead{font-size:19px;color:#2b3632}
+.box{border-radius:12px;padding:16px 20px;margin:16px 0;border:1px solid var(--line);background:#fff}
+.box.green{background:var(--green-l);border-color:#cfe2d9}
+.box.gold{background:var(--gold-l);border-color:#eedfb0}
+.box.red{background:var(--red-l);border-color:#f0c9c4}
+.box .bt{font-family:system-ui,sans-serif;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.box.green .bt{color:var(--green-d)}.box.gold .bt{color:#8a6a12}.box.red .bt{color:var(--red)}
+.badge{display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;border-radius:5px;padding:1px 7px;color:#fff;vertical-align:2px;white-space:nowrap}
+.s-a{background:var(--a)}.s-b{background:var(--b)}.s-c{background:var(--c)}.s-d{background:var(--d)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;font-size:14px;margin:14px 0}
+.legend div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.legend .badge{margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:14px 0;background:#fff;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+th{background:var(--green-d);color:#fff;text-align:left;padding:10px 12px;font-weight:600;font-size:13.5px}
+td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#fbfaf6}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:1px 9px;white-space:nowrap}
+.h-ct{background:#dff3e6;color:#17663a}.h-mt{background:#fdf0d2;color:#8a5a00}.h-lt{background:#ece4f7;color:#5b3596}.h-x{background:var(--red-l);color:var(--red)}.h-v{background:#e5effa;color:#1d4f8a}
+ul,ol.doc{padding-left:22px}
+li{margin:4px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h4{margin-top:0;color:var(--green-d)}
+.card p,.card li{font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi .v{font-size:24px;font-weight:800;color:var(--green-d)}
+.kpi .l{font-size:13px;color:var(--muted);margin-top:2px}
+.kpi .badge{margin-top:8px}
+.charter{background:#fff;border:2px solid var(--gold);border-radius:14px;padding:18px 22px;margin:16px 0}
+.charter li{margin:6px 0}
+.small{font-size:13.5px;color:var(--muted)}
+.sources li{font-size:14px;word-break:break-word}
+footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui,sans-serif;border-top:1px solid var(--line);margin-top:40px}
+.mtoc{display:none;margin:16px 20px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-family:system-ui,sans-serif;font-size:14px}
+.mtoc summary{font-weight:700;color:var(--green-d);cursor:pointer}
+.mtoc ol{list-style:none;padding:0;margin:8px 0 0}
+.mtoc a{display:block;padding:5px 0;text-decoration:none;color:var(--ink)}
+.printbtn{position:fixed;right:18px;bottom:18px;background:var(--green);color:#fff;border:0;border-radius:30px;padding:11px 18px;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav{display:none}
+  .mtoc{display:block!important}
+  section,.cover,footer{padding-left:20px;padding-right:20px}
+  .cover h1{font-size:32px}
+  .grid2{grid-template-columns:1fr}
+  body{font-size:16px}
+  table{display:block;overflow-x:auto}
+}
+@media print{
+  nav,.printbtn,.mtoc{display:none!important}
+  .layout{display:block}
+  body{background:#fff;font-size:12pt}
+  .cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  h2{break-after:avoid}
+  table,.box,.card,.charter{break-inside:avoid}
+  .badge,.tag,th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+
+.h-okc{background:#dff3e6;color:#17663a}
+.h-new{background:#fff1c9;color:#7a5a00}
+.dom-head{display:flex;flex-wrap:wrap;gap:8px 16px;font-family:system-ui,sans-serif;font-size:13.5px;color:var(--muted);margin:-4px 0 10px}
+.dom-head b{color:var(--ink)}
+.sub{background:#fff;border:1px solid var(--line);border-radius:12px;margin:14px 0;overflow:hidden}
+.sub-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:11px 16px;background:var(--green-l);border-bottom:1px solid #d5e6dd}
+.sub-h h4{margin:0;font-size:16px;color:var(--green-d);flex:1 1 220px}
+.sub-b{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;padding:10px 16px 12px}
+.sub-b .lbl{font-family:system-ui,sans-serif;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--gold);margin-top:6px}
+.sub-b ul{margin:4px 0 6px;padding-left:18px}
+.sub-b li{font-size:14.5px;margin:2px 0}
+.deps{padding:8px 16px 12px;border-top:1px dashed var(--line);font-family:system-ui,sans-serif;font-size:12.5px;color:var(--muted)}
+.dep{display:inline-block;border:1px solid #cfd8d3;border-radius:14px;padding:0 8px;margin:2px 3px 2px 0;color:var(--ink);background:#fbfaf6}
+.mx td,.mx th{text-align:center;padding:6px 5px;font-size:12.5px}
+.mx td:first-child,.mx th:first-child{text-align:left}
+.mx .on{background:var(--green)!important;color:#fff;font-weight:700}
+@media (max-width:900px){ .sub-b{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav aria-label="Sommaire"><div class="t">Sommaire</div><ol>
+<li><a href="#lecture">0. Comment lire ce document</a></li><li><a href="#synthese">1. Synthèse</a></li><li><a href="#ensemble">2. Vue d'ensemble</a></li><li><a href="#quartier">3. Ce que chaque quartier doit offrir</a></li><li><a href="#D01">01. Patrimoine religieux, vie spirituelle et grands rassemblements</a></li><li><a href="#D02">02. Gouvernance, administration et services publics</a></li><li><a href="#D03">03. Foncier, planification et urbanisme</a></li><li><a href="#D04">04. Habitat et quartiers</a></li><li><a href="#D05">05. Mobilité et transports</a></li><li><a href="#D06">06. Eau</a></li><li><a href="#D07">07. Assainissement, propreté et déchets</a></li><li><a href="#D08">08. Énergie</a></li><li><a href="#D09">09. Télécommunications et infrastructures numériques</a></li><li><a href="#D10">10. Environnement, forêts et végétalisation</a></li><li><a href="#D11">11. Agriculture, élevage et alimentation</a></li><li><a href="#D12">12. Industrie</a></li><li><a href="#D13">13. Artisanat et métiers traditionnels</a></li><li><a href="#D14">14. Commerce, finance et logistique</a></li><li><a href="#D15">15. Éducation, savoir et recherche</a></li><li><a href="#D16">16. Santé</a></li><li><a href="#D17">17. Solidarité et protection sociale</a></li><li><a href="#D18">18. Sécurité, secours et gestion des risques</a></li><li><a href="#D19">19. Patrimoine, culture compatible et connaissance</a></li><li><a href="#D20">20. Espaces publics et cadre de vie</a></li><li><a href="#D21">21. Économie, emploi et financement du développement</a></li><li><a href="#D22">22. Données et plateforme numérique TOUBA 2050</a></li><li><a href="#matrice">Matrice des dépendances</a></li><li><a href="#avalider">Éléments à valider</a></li><li><a href="#ajouts">Ajouts au cahier des charges</a></li><li><a href="#principes">Les dix principes</a></li><li><a href="#suite">Prochaine étape</a></li>
+</ol></nav>
+<main>
+<header class="cover">
+  <div class="kicker">TOUBA 2050 · Plan directeur et plateforme numérique</div>
+  <h1>Livrable 2 — Inventaire exhaustif des domaines</h1>
+  <div class="subtitle">Tous les domaines, sous-domaines, infrastructures, équipements, services, activités économiques, institutions et fonctions nécessaires au développement de tout Touba.</div>
+  <div class="meta">
+    <span><b>Version</b> 1.0 — document de travail</span>
+    <span><b>Date</b> 7 décembre 2026</span>
+    <span><b>Périmètre</b> tout Touba</span>
+    <span><b>Statut</b> soumis à validation du porteur du projet</span>
+    <span><b>Suite</b> Livrable 3 — Organisation territoriale et pôles</span>
+  </div>
+</header>
+<details class="mtoc"><summary>Sommaire</summary><ol id="mtocList"></ol></details>
+
+<section id="lecture">
+<h2><span class="num">0</span>Comment lire ce document</h2>
+<p>L'inventaire est organisé en <b>22 domaines</b>, chacun découpé en sous-domaines. Pour chaque sous-domaine sont indiqués :</p>
+<table>
+  <tr><th style="width:26%">Rubrique</th><th>Contenu</th></tr>
+  <tr><td><b>Infrastructures et équipements</b></td><td>Ce qui doit être construit ou aménagé.</td></tr>
+  <tr><td><b>Services et fonctions</b></td><td>Ce que ces équipements permettent de faire, et comment ils sont gérés.</td></tr>
+  <tr><td><b>Activités économiques et emplois</b></td><td>Les métiers et activités créés ou soutenus.</td></tr>
+  <tr><td><b>Acteurs et institutions à associer</b></td><td>Les institutions concernées. <b>Leur rôle exact reste à confirmer</b> : la mention d'une institution ne signifie pas qu'elle est engagée dans le projet.</td></tr>
+  <tr><td><b>Conformité à la charte</b></td><td><span class="tag h-okc">Conforme</span> ou <span class="tag h-v">À valider</span> par les autorités religieuses compétentes (contenu, usages ou modalités à préciser).</td></tr>
+  <tr><td><b>Horizon indicatif</b> <span class="badge s-c">C</span></td><td><span class="tag h-ct">Court terme</span> 2027–2030 · <span class="tag h-mt">À étudier</span> 2030–2040 · <span class="tag h-lt">Long terme</span> 2040–2050 et au-delà.</td></tr>
+  <tr><td><b>Dépendances</b></td><td>Ce dont le sous-domaine a besoin pour exister : Eau, Foncier, Énergie, Transport, Formation, Financement, Validation religieuse, Numérique, Données de base.</td></tr>
+  <tr><td><span class="tag h-new">Ajouté</span></td><td>Élément absent du cahier des charges initial, ajouté pour rendre l'inventaire exhaustif.</td></tr>
+</table>
+<div class="box gold">
+  <div class="bt">Règles appliquées</div>
+  <b>Charte</b> : conformément à la charte religieuse, culturelle et sociale, aucun équipement ni aucune activité exclus n'apparaît dans cet inventaire. <br>
+  <b>Aucune invention</b> : ce document ne contient ni emplacement, ni superficie, ni coût, ni capacité chiffrée. Ces valeurs seront établies après les études (eau, foncier, démographie). Tout le contenu de l'inventaire est une <b>proposition du projet</b> <span class="badge s-c">C</span>, sauf mention contraire. <br>
+  <b>Tout Touba</b> : chaque domaine concerne l'ensemble de la ville, quartier par quartier, et sa périphérie.
+</div>
+</section>
+
+<section id="synthese">
+<h2><span class="num">1</span>Synthèse</h2>
+<div class="kpis">
+  <div class="kpi"><div class="v">22</div><div class="l">domaines</div></div>
+  <div class="kpi"><div class="v">135</div><div class="l">sous-domaines</div></div>
+  <div class="kpi"><div class="v">985</div><div class="l">éléments recensés (équipements, services, activités)</div></div>
+  <div class="kpi"><div class="v">45</div><div class="l">sous-domaines ajoutés au cahier des charges</div></div>
+  <div class="kpi"><div class="v">33</div><div class="l">sous-domaines à faire valider</div></div>
+</div>
+<p>Les comptes ci-dessus sont calculés automatiquement à partir de l'inventaire. Ce sont des comptes de catégories, pas des statistiques sur Touba.</p>
+<div class="grid2">
+  <div class="card"><h4>Les fondations</h4><p>Patrimoine religieux, gouvernance, foncier, eau, assainissement, énergie, données : sans eux, rien d'autre ne tient.</p></div>
+  <div class="card"><h4>La structure</h4><p>Habitat, mobilité, environnement et forêts, espaces publics, sécurité : ce qui organise la ville au quotidien et pendant le Magal.</p></div>
+  <div class="card"><h4>Le développement</h4><p>Agriculture, industrie, artisanat, commerce, économie : ce qui crée du travail et de l'autonomie.</p></div>
+  <div class="card"><h4>Le rayonnement</h4><p>Éducation et recherche, santé, patrimoine et connaissance, solidarité, plateforme numérique : ce qui fait de Touba une référence.</p></div>
+</div>
+</section>
+
+<section id="ensemble">
+<h2><span class="num">2</span>Vue d'ensemble des 22 domaines</h2>
+<table>
+<tr><th>N°</th><th>Domaine</th><th>Sous-domaines</th><th>À valider</th><th>Ajoutés</th><th>Pôles concernés</th><th>Origine</th></tr>
+<tr><td>01</td><td><a href="#D01"><b>Patrimoine religieux, vie spirituelle et grands rassemblements</b></a></td><td>7</td><td>6</td><td>3</td><td>Pôle spirituel et religieux</td><td>Cahier des charges, parties I, II (3.1) et III (4.5) — complété</td></tr><tr><td>02</td><td><a href="#D02"><b>Gouvernance, administration et services publics</b></a></td><td>7</td><td>1</td><td>5</td><td>Pôle administratif</td><td>Cahier des charges, parties II (3.2) et XVI — complété</td></tr><tr><td>03</td><td><a href="#D03"><b>Foncier, planification et urbanisme</b></a></td><td>5</td><td>4</td><td>3</td><td>Tous les pôles</td><td>Cahier des charges, parties II, IV et XV — complété</td></tr><tr><td>04</td><td><a href="#D04"><b>Habitat et quartiers</b></a></td><td>5</td><td>1</td><td>0</td><td>Pôle résidentiel</td><td>Cahier des charges, partie IV</td></tr><tr><td>05</td><td><a href="#D05"><b>Mobilité et transports</b></a></td><td>9</td><td>0</td><td>1</td><td>Pôle logistique et transport ; liaisons entre tous les pôles</td><td>Cahier des charges, partie III</td></tr><tr><td>06</td><td><a href="#D06"><b>Eau</b></a></td><td>7</td><td>1</td><td>2</td><td>Tous les pôles ; préalable aux forêts et aux industries</td><td>Cahier des charges, partie IX — renforcé</td></tr><tr><td>07</td><td><a href="#D07"><b>Assainissement, propreté et déchets</b></a></td><td>7</td><td>0</td><td>2</td><td>Tous les pôles</td><td>Cahier des charges, parties IX et XI — complété</td></tr><tr><td>08</td><td><a href="#D08"><b>Énergie</b></a></td><td>7</td><td>0</td><td>1</td><td>Tous les pôles</td><td>Cahier des charges, partie IX — complété</td></tr><tr><td>09</td><td><a href="#D09"><b>Télécommunications et infrastructures numériques</b></a></td><td>4</td><td>0</td><td>4</td><td>Tous les pôles ; pôle scientifique</td><td><span class="tag h-new">Ajouté</span></td></tr><tr><td>10</td><td><a href="#D10"><b>Environnement, forêts et végétalisation</b></a></td><td>9</td><td>0</td><td>1</td><td>Pôle écologique ; tout Touba</td><td>Cahier des charges, partie V — axe stratégique</td></tr><tr><td>11</td><td><a href="#D11"><b>Agriculture, élevage et alimentation</b></a></td><td>8</td><td>0</td><td>2</td><td>Pôle agricole et agroalimentaire</td><td>Cahier des charges, parties II (3.9) et IX</td></tr><tr><td>12</td><td><a href="#D12"><b>Industrie</b></a></td><td>7</td><td>1</td><td>0</td><td>Pôle industriel</td><td>Cahier des charges, partie VI</td></tr><tr><td>13</td><td><a href="#D13"><b>Artisanat et métiers traditionnels</b></a></td><td>4</td><td>1</td><td>4</td><td>Pôle commercial ; tous les quartiers</td><td><span class="tag h-new">Ajouté</span></td></tr><tr><td>14</td><td><a href="#D14"><b>Commerce, finance et logistique</b></a></td><td>5</td><td>2</td><td>0</td><td>Pôle commercial et financier ; pôle logistique</td><td>Cahier des charges, partie X</td></tr><tr><td>15</td><td><a href="#D15"><b>Éducation, savoir et recherche</b></a></td><td>9</td><td>5</td><td>1</td><td>Pôle scientifique et universitaire ; tous les quartiers</td><td>Cahier des charges, partie VII</td></tr><tr><td>16</td><td><a href="#D16"><b>Santé</b></a></td><td>9</td><td>0</td><td>2</td><td>Pôle sanitaire ; tous les quartiers</td><td>Cahier des charges, partie VIII — complété</td></tr><tr><td>17</td><td><a href="#D17"><b>Solidarité et protection sociale</b></a></td><td>4</td><td>2</td><td>4</td><td>Tous les quartiers</td><td><span class="tag h-new">Ajouté</span></td></tr><tr><td>18</td><td><a href="#D18"><b>Sécurité, secours et gestion des risques</b></a></td><td>5</td><td>1</td><td>0</td><td>Tous les pôles</td><td>Cahier des charges, partie XII — complété</td></tr><tr><td>19</td><td><a href="#D19"><b>Patrimoine, culture compatible et connaissance</b></a></td><td>4</td><td>3</td><td>2</td><td>Pôle spirituel ; pôle scientifique</td><td>Cahier des charges, partie XII — recentré selon la charte</td></tr><tr><td>20</td><td><a href="#D20"><b>Espaces publics et cadre de vie</b></a></td><td>4</td><td>2</td><td>2</td><td>Tous les quartiers</td><td>Cahier des charges, partie IV (5.2) — complété</td></tr><tr><td>21</td><td><a href="#D21"><b>Économie, emploi et financement du développement</b></a></td><td>5</td><td>3</td><td>5</td><td>Tous les pôles</td><td><span class="tag h-new">Ajouté</span></td></tr><tr><td>22</td><td><a href="#D22"><b>Données et plateforme numérique TOUBA 2050</b></a></td><td>4</td><td>0</td><td>1</td><td>Transversal</td><td>Cahier des charges, partie XIII</td></tr>
+</table>
+</section>
+
+<section id="quartier">
+<h2><span class="num">3</span>Ce que chaque quartier de Touba doit offrir <span class="badge s-c">C</span></h2>
+<p>Le projet couvre <b>tout Touba</b>. Pour qu'aucun quartier ne soit oublié, chaque quartier sera évalué selon la grille ci-dessous. Les distances et les capacités seront fixées après le diagnostic, sans valeurs inventées.</p>
+<table>
+<tr><th style="width:24%">Besoin</th><th>Équipements et services de proximité</th><th style="width:16%">Domaines</th></tr>
+<tr><td><b>Vie spirituelle</b></td><td>Mosquée de quartier ; points d'ablutions ; daara</td><td>D01, D15</td></tr>
+<tr><td><b>Eau</b></td><td>Raccordement au réseau ; eau conforme aux normes ; point d'eau public</td><td>D06</td></tr>
+<tr><td><b>Assainissement et propreté</b></td><td>Évacuation des eaux usées ; drainage des eaux de pluie ; collecte régulière des déchets ; toilettes publiques</td><td>D06, D07</td></tr>
+<tr><td><b>Énergie</b></td><td>Électricité ; éclairage public des rues</td><td>D08</td></tr>
+<tr><td><b>Éducation</b></td><td>École ; accès à un collège et un lycée ; bibliothèque de quartier</td><td>D15</td></tr>
+<tr><td><b>Santé</b></td><td>Poste ou centre de santé ; pharmacie ; accès rapide aux urgences</td><td>D16</td></tr>
+<tr><td><b>Commerce</b></td><td>Marché de quartier ; commerces de proximité</td><td>D14</td></tr>
+<tr><td><b>Mobilité</b></td><td>Rues praticables en toute saison ; trottoirs ombragés ; arrêt de transport collectif</td><td>D05</td></tr>
+<tr><td><b>Végétation</b></td><td>Arbres dans chaque rue ; jardin de quartier ; lien avec les corridors verts</td><td>D10, D20</td></tr>
+<tr><td><b>Sécurité</b></td><td>Accès des pompiers et ambulances ; bouches d'incendie ; alerte</td><td>D18</td></tr>
+<tr><td><b>Numérique</b></td><td>Couverture mobile et internet ; adresse pour chaque maison</td><td>D02, D09</td></tr>
+<tr><td><b>Solidarité</b></td><td>Relais d'aide sociale ; accessibilité pour personnes âgées et handicapées</td><td>D17</td></tr>
+</table>
+</section>
+
+<section id="D01">
+<h2><span class="num">01</span>Patrimoine religieux, vie spirituelle et grands rassemblements</h2>
+<div class="dom-head"><span><b>Origine :</b> Cahier des charges, parties I, II (3.1) et III (4.5) — complété</span><span><b>Pôles :</b> Pôle spirituel et religieux</span><span><b>Sous-domaines :</b> 7</span></div>
+<p class="lead" style="font-size:17px">Cœur de l&#x27;identité de Touba et raison d&#x27;être de la ville. Tout le projet s&#x27;organise autour de la préservation des lieux saints et de l&#x27;accueil des fidèles.</p>
+<div class="sub"><div class="sub-h"><h4>01.1 Lieux saints et mausolées</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-lt">Long terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Grande Mosquée et ses abords</li><li>Mausolées</li><li>Lieux de mémoire</li><li>Parvis et esplanades</li><li>Accès piétons dédiés</li><li>Locaux techniques</li><li>Sanitaires et points d&#x27;ablutions</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Entretien et restauration</li><li>Gestion des accès et des flux</li><li>Sécurité et surveillance</li><li>Propreté</li><li>Éclairage</li><li>Signalétique respectueuse</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Restauration du patrimoine</li><li>Métiers de la pierre, du bois, de la calligraphie</li><li>Entretien</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat général des Mourides</li><li>Comités de gestion des lieux saints</li><li>Architectes du patrimoine</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span><span class="dep">Foncier</span></div></div>
+<div class="sub"><div class="sub-h"><h4>01.2 Mosquées de quartier</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Mosquées de quartier dans tout Touba</li><li>Salles d&#x27;ablutions</li><li>Logements des imams</li><li>Parvis ombragés</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Répartition équilibrée dans chaque quartier</li><li>Entretien</li><li>Accessibilité</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Construction</li><li>Entretien</li><li>Artisanat décoratif</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>Communautés de quartier</li><li>Dahiras</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span><span class="dep">Foncier</span><span class="dep">Eau</span></div></div>
+<div class="sub"><div class="sub-h"><h4>01.3 Grand Magal et grands événements</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Aires d&#x27;accueil temporaires</li><li>Points d&#x27;eau et sanitaires de grande capacité</li><li>Postes de secours avancés</li><li>Parkings périphériques</li><li>Centres de coordination</li><li>Zones de restauration</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Plan d&#x27;accueil</li><li>Gestion des foules</li><li>Distribution d&#x27;eau</li><li>Collecte renforcée des déchets</li><li>Transport renforcé</li><li>Information des pèlerins</li><li>Coordination des services</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Restauration</li><li>Logistique</li><li>Transport</li><li>Services temporaires</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Comité d&#x27;organisation du Magal</li><li>Khalifat</li><li>Services de l&#x27;État</li><li>Protection civile</li><li>Collectivités</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span><span class="dep">Transport</span><span class="dep">Énergie</span><span class="dep">Numérique</span></div></div>
+<div class="sub"><div class="sub-h"><h4>01.4 Hébergement et accueil des pèlerins</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Résidences d&#x27;accueil</li><li>Hébergement communautaire des dahiras</li><li>Aires d&#x27;accueil aménagées</li><li>Espaces de repos</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Réservation et orientation</li><li>Sécurité</li><li>Hygiène</li><li>Restauration</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Gestion de l&#x27;hébergement</li><li>Restauration</li><li>Entretien</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>Dahiras</li><li>Collectivités</li><li>Investisseurs (à valider)</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span><span class="dep">Foncier</span><span class="dep">Eau</span></div></div>
+<div class="sub"><div class="sub-h"><h4>01.5 Cimetières</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Cimetières existants et extensions</li><li>Voies d&#x27;accès</li><li>Locaux de préparation</li><li>Clôtures</li><li>Points d&#x27;eau</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Gestion des inhumations</li><li>Registre</li><li>Entretien</li><li>Planification des réserves foncières</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Entretien</li><li>Services funéraires</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>Collectivités</li><li>Services d&#x27;état civil</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span><span class="dep">Foncier</span><span class="dep">Eau</span></div></div>
+<div class="sub"><div class="sub-h"><h4>01.6 Dahiras et organisations communautaires</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Sièges de dahiras</li><li>Salles de réunion</li><li>Espaces de travail communautaire</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Mobilisation communautaire</li><li>Organisation du travail collectif</li><li>Solidarité</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Contribution à la réalisation des projets</li><li>Financement communautaire</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Dahiras</li><li>Khalifat</li><li>Diaspora</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span></div></div>
+<div class="sub"><div class="sub-h"><h4>01.7 Patrimoine écrit et intellectuel mouride</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Bibliothèque patrimoniale</li><li>Salles de conservation climatisées</li><li>Ateliers de restauration de manuscrits</li><li>Centre de numérisation</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Conservation</li><li>Catalogage</li><li>Numérisation</li><li>Consultation encadrée</li><li>Transmission</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Métiers de la conservation</li><li>Édition</li><li>Imprimerie</li><li>Calligraphie</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>Institutions religieuses</li><li>Universités</li><li>Archivistes</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span><span class="dep">Énergie</span><span class="dep">Numérique</span><span class="dep">Formation</span></div></div>
+</section>
+<section id="D02">
+<h2><span class="num">02</span>Gouvernance, administration et services publics</h2>
+<div class="dom-head"><span><b>Origine :</b> Cahier des charges, parties II (3.2) et XVI — complété</span><span><b>Pôles :</b> Pôle administratif</span><span><b>Sous-domaines :</b> 7</span></div>
+<p class="lead" style="font-size:17px">Sans organisation claire des décisions et des services, aucun projet ne peut être réalisé ni entretenu. Le statut particulier de Touba impose une gouvernance spécifique.</p>
+<div class="sub"><div class="sub-h"><h4>02.1 Gouvernance du projet TOUBA 2050</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Siège du projet</li><li>Salle de concertation</li><li>Centre de documentation</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Pilotage</li><li>Circuit de validation religieuse, administrative et technique</li><li>Suivi des décisions</li><li>Communication</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Ingénierie de projet</li><li>Expertise</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>État</li><li>Collectivités</li><li>Experts</li><li>Représentants des populations</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span><span class="dep">Données de base</span></div></div>
+<div class="sub"><div class="sub-h"><h4>02.2 Administration locale et services de l&#x27;État</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Hôtel de ville</li><li>Maisons de services publics dans chaque grand secteur</li><li>Services déconcentrés</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Accueil des usagers</li><li>Délivrance de documents</li><li>Coordination des services</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Emplois publics</li><li>Prestataires</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune de Touba Mosquée</li><li>Services déconcentrés de l&#x27;État</li><li>Khalifat</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Numérique</span></div></div>
+<div class="sub"><div class="sub-h"><h4>02.3 État civil et identité</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Centres d&#x27;état civil</li><li>Archives</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Naissances, mariages, décès</li><li>Numérisation des registres</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Services administratifs</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Services de l&#x27;État</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Numérique</span></div></div>
+<div class="sub"><div class="sub-h"><h4>02.4 Cadastre, adressage et numérotation</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Bureau du cadastre</li><li>Plaques de rues et numéros</li><li>Bornes géodésiques</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Nommage des rues</li><li>Numérotation des parcelles et des maisons</li><li>Adressage numérique</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Géomètres</li><li>Topographes</li><li>Signalétique</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>Direction des domaines et du cadastre</li><li>Commune</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Numérique</span><span class="dep">Données de base</span><span class="dep">Validation religieuse</span></div></div>
+<div class="sub"><div class="sub-h"><h4>02.5 Administration numérique</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Portail de services en ligne</li><li>Guichets numériques</li><li>Centre de données</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Démarches en ligne</li><li>Paiement de services</li><li>Information des habitants</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Développement logiciel</li><li>Support</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Services de l&#x27;État</li><li>Opérateurs numériques</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Numérique</span><span class="dep">Énergie</span><span class="dep">Formation</span></div></div>
+<div class="sub"><div class="sub-h"><h4>02.6 Observatoire du territoire</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Cellule d&#x27;observation</li><li>Base de données géographique</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Statistiques locales</li><li>Suivi des indicateurs</li><li>Publication des données vérifiées</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Statisticiens</li><li>Géomaticiens</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>ANSD</li><li>Commune</li><li>Universités</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Données de base</span><span class="dep">Numérique</span><span class="dep">Formation</span></div></div>
+<div class="sub"><div class="sub-h"><h4>02.7 Participation des populations</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Lieux de concertation par quartier</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Information</li><li>Recueil des besoins</li><li>Restitution des projets</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Animation</li><li>Médiation</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Délégués de quartier</li><li>Dahiras</li><li>Associations</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span></div></div>
+</section>
+<section id="D03">
+<h2><span class="num">03</span>Foncier, planification et urbanisme</h2>
+<div class="dom-head"><span><b>Origine :</b> Cahier des charges, parties II, IV et XV — complété</span><span><b>Pôles :</b> Tous les pôles</span><span><b>Sous-domaines :</b> 5</span></div>
+<p class="lead" style="font-size:17px">Le foncier est le premier préalable avec l&#x27;eau. Le titre foncier de Touba et le statut particulier de la ville conditionnent toute implantation.</p>
+<div class="sub"><div class="sub-h"><h4>03.1 Gestion foncière</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Registre foncier</li><li>Bornage</li><li>Système d&#x27;information foncière</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Attribution des terrains selon les règles de Touba</li><li>Règlement des litiges</li><li>Constitution de réserves foncières</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Géomètres</li><li>Juristes</li><li>Médiateurs</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>Direction des domaines</li><li>Commune</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span><span class="dep">Données de base</span></div></div>
+<div class="sub"><div class="sub-h"><h4>03.2 Planification territoriale</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Plan directeur TOUBA 2050</li><li>Plans de secteurs</li><li>Plans de quartiers</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Organisation des pôles</li><li>Réserves pour équipements, forêts, réseaux</li><li>Phasage</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Urbanistes</li><li>Bureaux d&#x27;études</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>Services de l&#x27;urbanisme</li><li>Commune</li><li>Experts</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Données de base</span><span class="dep">Validation religieuse</span></div></div>
+<div class="sub"><div class="sub-h"><h4>03.3 Règles d&#x27;urbanisme et charte architecturale</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Règlement d&#x27;urbanisme</li><li>Charte architecturale de Touba</li><li>Guide des matériaux et du bioclimatisme</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Hauteurs, alignements, retraits</li><li>Prescriptions climatiques</li><li>Respect des abords des lieux saints</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Architectes</li><li>Ingénieurs</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>Services de l&#x27;urbanisme</li><li>Ordre des architectes</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span></div></div>
+<div class="sub"><div class="sub-h"><h4>03.4 Contrôle des constructions</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Service d&#x27;instruction des permis</li><li>Laboratoire de contrôle des matériaux</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Instruction</li><li>Contrôle de conformité</li><li>Sécurité des bâtiments</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Contrôleurs techniques</li><li>Laboratoires</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services de l&#x27;urbanisme</li><li>Commune</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Formation</span><span class="dep">Numérique</span></div></div>
+<div class="sub"><div class="sub-h"><h4>03.5 Restructuration des quartiers existants</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-lt">Long terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Voies d&#x27;accès élargies</li><li>Réseaux</li><li>Places</li><li>Équipements de proximité</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Amélioration sans expulsion brutale</li><li>Concertation</li><li>Relogement si nécessaire</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>BTP</li><li>Ingénierie sociale</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>Commune</li><li>Habitants</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Financement</span><span class="dep">Validation religieuse</span></div></div>
+</section>
+<section id="D04">
+<h2><span class="num">04</span>Habitat et quartiers</h2>
+<div class="dom-head"><span><b>Origine :</b> Cahier des charges, partie IV</span><span><b>Pôles :</b> Pôle résidentiel</span><span><b>Sous-domaines :</b> 5</span></div>
+<p class="lead" style="font-size:17px">Plus d&#x27;un million d&#x27;habitants selon les sources secondaires, en forte croissance : le logement et la qualité des quartiers concernent toute la ville.</p>
+<div class="sub"><div class="sub-h"><h4>04.1 Logement individuel et familial</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-lt">Long terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Maisons familiales</li><li>Parcelles viabilisées</li><li>Concessions</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Viabilisation (eau, électricité, assainissement, voirie)</li><li>Modèles bioclimatiques</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>BTP</li><li>Artisans du bâtiment</li><li>Matériaux locaux</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>Promoteurs</li><li>Coopératives d&#x27;habitat</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Eau</span><span class="dep">Énergie</span><span class="dep">Financement</span></div></div>
+<div class="sub"><div class="sub-h"><h4>04.2 Logement collectif et accessible</h4><span class="tag h-v">À valider</span> <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Immeubles de hauteur adaptée</li><li>Logements à coût maîtrisé</li><li>Résidences</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Accession</li><li>Location</li><li>Entretien des parties communes</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Promotion immobilière</li><li>Gestion locative</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Promoteurs</li><li>Sociétés d&#x27;habitat</li><li>Institutions (à valider)</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Financement</span><span class="dep">Validation religieuse</span></div></div>
+<div class="sub"><div class="sub-h"><h4>04.3 Équipements de proximité de quartier</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Mosquée</li><li>École</li><li>Daara</li><li>Poste de santé</li><li>Marché de quartier</li><li>Jardin</li><li>Point de collecte des déchets</li><li>Arrêt de transport</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Accès à pied aux services essentiels dans chaque quartier</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Commerces</li><li>Services de proximité</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Khalifat</li><li>Habitants</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Eau</span><span class="dep">Énergie</span></div></div>
+<div class="sub"><div class="sub-h"><h4>04.4 Construction durable</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Bâtiments bioclimatiques</li><li>Toitures solaires</li><li>Récupération d&#x27;eau de pluie</li><li>Ventilation naturelle</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Normes de performance</li><li>Formation des artisans</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Matériaux locaux (terre stabilisée, briques)</li><li>Installateurs solaires</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Architectes</li><li>Ingénieurs</li><li>École des métiers</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Formation</span><span class="dep">Énergie</span></div></div>
+<div class="sub"><div class="sub-h"><h4>04.5 Bâtiments publics</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-lt">Long terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Bâtiments administratifs, scolaires, sanitaires exemplaires</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Conception, construction et maintenance</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>BTP</li><li>Maintenance</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Maîtres d&#x27;ouvrage publics et communautaires</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Financement</span></div></div>
+</section>
+<section id="D05">
+<h2><span class="num">05</span>Mobilité et transports</h2>
+<div class="dom-head"><span><b>Origine :</b> Cahier des charges, partie III</span><span><b>Pôles :</b> Pôle logistique et transport ; liaisons entre tous les pôles</span><span><b>Sous-domaines :</b> 9</span></div>
+<p class="lead" style="font-size:17px">Relier tous les quartiers de Touba entre eux, aux pôles et au reste du pays, et absorber les flux exceptionnels du Magal.</p>
+<div class="sub"><div class="sub-h"><h4>05.1 Voirie urbaine hiérarchisée</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-lt">Long terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Grandes avenues</li><li>Boulevards</li><li>Voies structurantes</li><li>Voies de contournement</li><li>Dessertes de quartier</li><li>Voies industrielles</li><li>Ouvrages de franchissement</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Aménagement</li><li>Entretien</li><li>Éclairage</li><li>Plantations d&#x27;alignement</li><li>Drainage</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>BTP</li><li>Entretien routier</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>AGEROUTE</li><li>Commune</li><li>Khalifat</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Financement</span></div></div>
+<div class="sub"><div class="sub-h"><h4>05.2 Piétons et accessibilité</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Trottoirs ombragés</li><li>Passages sécurisés</li><li>Passerelles</li><li>Cheminements vers les lieux saints</li><li>Aménagements pour personnes à mobilité réduite</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Continuité des parcours</li><li>Sécurité</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>BTP</li><li>Mobilier urbain</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Services techniques</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span></div></div>
+<div class="sub"><div class="sub-h"><h4>05.3 Transport collectif urbain</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span> → <span class="tag h-lt">Long terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Réseau de bus (électriques à étudier)</li><li>BRT</li><li>Tramway (à étudier)</li><li>Métro (long terme)</li><li>Gares et abris</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Lignes desservant tous les quartiers</li><li>Billettique</li><li>Information voyageurs</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Exploitation</li><li>Conduite</li><li>Maintenance</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Autorités de transport</li><li>Opérateurs</li><li>Commune</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Transport</span><span class="dep">Énergie</span><span class="dep">Financement</span><span class="dep">Numérique</span></div></div>
+<div class="sub"><div class="sub-h"><h4>05.4 Transport interurbain routier</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Gares routières</li><li>Aires de stationnement des cars</li><li>Taxis organisés</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Régulation</li><li>Information</li><li>Sécurité</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Transporteurs</li><li>Services aux voyageurs</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Collectivités</li><li>Organisations de transporteurs</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span></div></div>
+<div class="sub"><div class="sub-h"><h4>05.5 Transport ferroviaire</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span> → <span class="tag h-lt">Long terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Gare centrale</li><li>Liaisons voyageurs</li><li>Réseau express régional</li><li>Fret ferroviaire</li><li>TGV (étude long terme)</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Études de fréquentation, de tracé, de coût et de rentabilité</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Exploitation ferroviaire</li><li>Maintenance</li><li>Logistique</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>État</li><li>Sociétés ferroviaires nationales</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Financement</span><span class="dep">Énergie</span></div></div>
+<div class="sub"><div class="sub-h"><h4>05.6 Transport aérien</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span> → <span class="tag h-lt">Long terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Aéroport (étude)</li><li>Fret aérien</li><li>Aérodrome régional</li><li>Héliports réglementés</li><li>Maintenance aéronautique</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Étude de marché</li><li>Sécurité aéroportuaire</li><li>Secours</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Aviation</li><li>Fret</li><li>Maintenance</li><li>Formation</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>État</li><li>Aviation civile</li><li>ANACIM</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Financement</span><span class="dep">Transport</span></div></div>
+<div class="sub"><div class="sub-h"><h4>05.7 Stationnement</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Parkings périphériques</li><li>Parkings à étages</li><li>Parkings souterrains (selon nappe)</li><li>Aires pour cars de pèlerins</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Gestion</li><li>Tarification éventuelle</li><li>Information</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Exploitation de parkings</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Opérateurs</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span></div></div>
+<div class="sub"><div class="sub-h"><h4>05.8 Gestion du trafic</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Centre de régulation</li><li>Feux</li><li>Caméras</li><li>Panneaux d&#x27;information</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Régulation en temps réel</li><li>Plans de circulation du Magal</li><li>Itinéraires d&#x27;urgence</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Ingénierie du trafic</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Police</li><li>Services techniques</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Numérique</span><span class="dep">Énergie</span></div></div>
+<div class="sub"><div class="sub-h"><h4>05.9 Mobilité électrique</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Bornes de recharge</li><li>Dépôts de bus électriques</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Recharge</li><li>Maintenance des véhicules</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Installation</li><li>Maintenance</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Opérateurs d&#x27;énergie</li><li>Transporteurs</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Énergie</span></div></div>
+</section>
+<section id="D06">
+<h2><span class="num">06</span>Eau</h2>
+<div class="dom-head"><span><b>Origine :</b> Cahier des charges, partie IX — renforcé</span><span><b>Pôles :</b> Tous les pôles ; préalable aux forêts et aux industries</span><span><b>Sous-domaines :</b> 7</span></div>
+<p class="lead" style="font-size:17px">Ressource la plus critique : qualité inégale (fluor, salinité) et pénuries signalées selon les sources secondaires. Préalable à tout dimensionnement.</p>
+<div class="sub"><div class="sub-h"><h4>06.1 Connaissance de la ressource</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Piézomètres</li><li>Réseau de mesure</li><li>Modèle hydrogéologique</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Bilan hydrique de Touba</li><li>Suivi des nappes</li><li>Scénarios de demande</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Hydrogéologues</li><li>Laboratoires</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Ministère chargé de l&#x27;Hydraulique</li><li>Universités</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Données de base</span><span class="dep">Formation</span></div></div>
+<div class="sub"><div class="sub-h"><h4>06.2 Production d&#x27;eau potable</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Forages</li><li>Transferts d&#x27;eau (projets évoqués)</li><li>Unités de traitement du fluor et du sel</li><li>Usines de traitement</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Production</li><li>Traitement</li><li>Contrôle de qualité</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Exploitation</li><li>Maintenance</li><li>Génie des procédés</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>SONES</li><li>SEN&#x27;EAU</li><li>OFOR (rôles à confirmer pour Touba)</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span><span class="dep">Énergie</span><span class="dep">Financement</span></div></div>
+<div class="sub"><div class="sub-h"><h4>06.3 Stockage et distribution</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Réservoirs</li><li>Châteaux d&#x27;eau</li><li>Réseau de distribution dans tous les quartiers</li><li>Compteurs</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Réduction des fuites</li><li>Continuité du service</li><li>Renforcement pendant le Magal</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Plomberie</li><li>Maintenance des réseaux</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Opérateurs de l&#x27;eau</li><li>Commune</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span><span class="dep">Énergie</span><span class="dep">Foncier</span></div></div>
+<div class="sub"><div class="sub-h"><h4>06.4 Qualité et santé</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Laboratoire de contrôle de l&#x27;eau</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Analyses régulières</li><li>Information du public</li><li>Alertes</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Analyses</li><li>Laboratoires</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services de santé</li><li>Opérateurs</li><li>Laboratoires</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Formation</span></div></div>
+<div class="sub"><div class="sub-h"><h4>06.5 Eaux pluviales et drainage</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Caniveaux</li><li>Bassins de rétention</li><li>Zones d&#x27;infiltration</li><li>Ouvrages anti-inondation</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Prévention des inondations</li><li>Récupération des eaux pour la végétation</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>BTP</li><li>Entretien</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>ONAS</li><li>Commune</li><li>Services techniques</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Données de base</span></div></div>
+<div class="sub"><div class="sub-h"><h4>06.6 Réutilisation des eaux usées traitées</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Réseaux d&#x27;eau traitée pour l&#x27;arrosage et l&#x27;industrie</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Usage pour forêts, jardins, industries, selon normes sanitaires</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Exploitation</li><li>Maintenance</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>ONAS</li><li>Services forestiers</li><li>Industriels</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span><span class="dep">Énergie</span></div></div>
+<div class="sub"><div class="sub-h"><h4>06.7 Points d&#x27;eau publics</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Fontaines d&#x27;eau potable dans l&#x27;espace public</li><li>Points d&#x27;eau pour les ablutions</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Accès gratuit ou organisé</li><li>Entretien</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Entretien</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Khalifat</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span></div></div>
+</section>
+<section id="D07">
+<h2><span class="num">07</span>Assainissement, propreté et déchets</h2>
+<div class="dom-head"><span><b>Origine :</b> Cahier des charges, parties IX et XI — complété</span><span><b>Pôles :</b> Tous les pôles</span><span><b>Sous-domaines :</b> 7</span></div>
+<p class="lead" style="font-size:17px">La propreté est une exigence de la ville. Avec une population importante et le Magal, la gestion des eaux usées et des déchets est vitale pour la santé.</p>
+<div class="sub"><div class="sub-h"><h4>07.1 Eaux usées</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-lt">Long terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Réseaux d&#x27;égouts</li><li>Stations d&#x27;épuration</li><li>Assainissement autonome</li><li>Stations de traitement des boues de vidange</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Raccordement progressif de tous les quartiers</li><li>Vidange</li><li>Traitement</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Exploitation</li><li>Vidangeurs</li><li>Maintenance</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>ONAS</li><li>Commune</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span><span class="dep">Énergie</span><span class="dep">Foncier</span><span class="dep">Financement</span></div></div>
+<div class="sub"><div class="sub-h"><h4>07.2 Sanitaires publics</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Toilettes publiques entretenues</li><li>Blocs sanitaires du Magal</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Entretien permanent</li><li>Renforcement pendant les événements</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Entretien</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Comité du Magal</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span></div></div>
+<div class="sub"><div class="sub-h"><h4>07.3 Collecte des déchets</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Points de regroupement</li><li>Bacs</li><li>Véhicules</li><li>Centres de transfert</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Collecte régulière dans tous les quartiers</li><li>Collecte renforcée du Magal</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Collecteurs</li><li>Transport</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Opérateurs de propreté</li><li>Habitants</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Transport</span><span class="dep">Foncier</span></div></div>
+<div class="sub"><div class="sub-h"><h4>07.4 Tri, recyclage et valorisation</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Centres de tri</li><li>Centres de recyclage</li><li>Plateformes de compostage</li><li>Unités de valorisation</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Tri à la source</li><li>Recyclage des plastiques, métaux, papiers</li><li>Compost pour les forêts et l&#x27;agriculture</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Recyclage</li><li>Compostage</li><li>Économie circulaire</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Entreprises</li><li>Coopératives</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Énergie</span></div></div>
+<div class="sub"><div class="sub-h"><h4>07.5 Déchets spéciaux</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Filières pour déchets médicaux, industriels et dangereux</li><li>Incinérateur médical</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Collecte séparée</li><li>Traitement conforme</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Traitement spécialisé</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services de santé</li><li>Industriels</li><li>Services de l&#x27;environnement</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Énergie</span></div></div>
+<div class="sub"><div class="sub-h"><h4>07.6 Décharges contrôlées</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Centre d&#x27;enfouissement technique</li><li>Réhabilitation des dépôts sauvages</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Suppression des dépôts sauvages</li><li>Surveillance</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Exploitation</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Services de l&#x27;environnement</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span></div></div>
+<div class="sub"><div class="sub-h"><h4>07.7 Propreté urbaine</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Équipes de nettoiement</li><li>Matériel</li><li>Corbeilles publiques</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Nettoyage des rues</li><li>Journées de propreté communautaires</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Emplois de propreté</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Dahiras</li><li>Habitants</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="small">aucune dépendance majeure</span></div></div>
+</section>
+<section id="D08">
+<h2><span class="num">08</span>Énergie</h2>
+<div class="dom-head"><span><b>Origine :</b> Cahier des charges, partie IX — complété</span><span><b>Pôles :</b> Tous les pôles</span><span><b>Sous-domaines :</b> 7</span></div>
+<p class="lead" style="font-size:17px">Fort ensoleillement en climat sahélien : l&#x27;énergie solaire peut soutenir l&#x27;autonomie, à condition de dimensionner la demande (industries, eau, transports).</p>
+<div class="sub"><div class="sub-h"><h4>08.1 Production solaire</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Centrales solaires</li><li>Toitures photovoltaïques</li><li>Ombrières solaires de parkings</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Production</li><li>Injection au réseau</li><li>Autoconsommation</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Installation</li><li>Maintenance</li><li>Fabrication d&#x27;équipements</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>SENELEC</li><li>Producteurs</li><li>Collectivités</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Financement</span><span class="dep">Formation</span></div></div>
+<div class="sub"><div class="sub-h"><h4>08.2 Stockage et secours</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Batteries</li><li>Stockage centralisé</li><li>Groupes de secours pour services essentiels</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Continuité pour hôpitaux, eau, secours</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Maintenance</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>SENELEC</li><li>Services essentiels</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Financement</span></div></div>
+<div class="sub"><div class="sub-h"><h4>08.3 Réseau électrique</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-lt">Long terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Postes de transformation</li><li>Lignes</li><li>Réseau intelligent</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Desserte de tous les quartiers</li><li>Comptage</li><li>Gestion de la demande</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Électriciens</li><li>Maintenance</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>SENELEC</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Financement</span><span class="dep">Numérique</span></div></div>
+<div class="sub"><div class="sub-h"><h4>08.4 Éclairage public</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Lampadaires solaires ou raccordés</li><li>Éclairage des avenues, places, abords des lieux saints</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Sécurité</li><li>Entretien</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Installation</li><li>Maintenance</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>SENELEC</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Énergie</span></div></div>
+<div class="sub"><div class="sub-h"><h4>08.5 Efficacité énergétique</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Bâtiments bioclimatiques</li><li>Équipements économes</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Normes</li><li>Audits énergétiques</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Conseil</li><li>Installation</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Architectes</li><li>Services de l&#x27;énergie</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Formation</span></div></div>
+<div class="sub"><div class="sub-h"><h4>08.6 Autres sources</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Éolien (selon mesures)</li><li>Biogaz</li><li>Valorisation énergétique des déchets</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Études de gisement</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Exploitation</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services de l&#x27;énergie</li><li>Chercheurs</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Données de base</span></div></div>
+<div class="sub"><div class="sub-h"><h4>08.7 Énergie de cuisson</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Distribution de gaz</li><li>Foyers améliorés</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Réduction de l&#x27;usage du bois de chauffe (protection des forêts)</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Distribution</li><li>Artisanat</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Distributeurs</li><li>Associations</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="small">aucune dépendance majeure</span></div></div>
+</section>
+<section id="D09">
+<h2><span class="num">09</span>Télécommunications et infrastructures numériques</h2>
+<div class="dom-head"><span><b>Origine :</b> <span class="tag h-new">Ajouté</span> livrable 1, section 12</span><span><b>Pôles :</b> Tous les pôles ; pôle scientifique</span><span><b>Sous-domaines :</b> 4</span></div>
+<p class="lead" style="font-size:17px">Indispensable à l&#x27;administration numérique, à la cité du savoir, à la gestion du trafic, à la sécurité et à la plateforme TOUBA 2050.</p>
+<div class="sub"><div class="sub-h"><h4>09.1 Réseaux</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Fibre optique</li><li>Antennes mobiles</li><li>Couverture renforcée pour le Magal</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Connectivité de tous les quartiers, écoles, centres de santé</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Opérateurs</li><li>Techniciens réseaux</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Opérateurs de télécommunications</li><li>Régulateur</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Énergie</span><span class="dep">Foncier</span></div></div>
+<div class="sub"><div class="sub-h"><h4>09.2 Centre de données</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Centre de données local</li><li>Salles serveurs sécurisées</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Hébergement des services publics, universitaires, de la plateforme</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Exploitation informatique</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Universités</li><li>Opérateurs</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Énergie</span><span class="dep">Formation</span></div></div>
+<div class="sub"><div class="sub-h"><h4>09.3 Cybersécurité</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Centre de sécurité informatique</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Protection des données et des services</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Experts en cybersécurité</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Université du numérique</li><li>Services de l&#x27;État</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Formation</span></div></div>
+<div class="sub"><div class="sub-h"><h4>09.4 Capteurs et ville connectée</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Capteurs (eau, air, trafic, inondations)</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Collecte de données en temps réel</li><li>Alertes</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Électronique</li><li>Maintenance</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services techniques</li><li>Observatoire</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Énergie</span><span class="dep">Numérique</span></div></div>
+</section>
+<section id="D10">
+<h2><span class="num">10</span>Environnement, forêts et végétalisation</h2>
+<div class="dom-head"><span><b>Origine :</b> Cahier des charges, partie V — axe stratégique</span><span><b>Pôles :</b> Pôle écologique ; tout Touba</span><span><b>Sous-domaines :</b> 9</span></div>
+<p class="lead" style="font-size:17px">Axe stratégique du projet : un système forestier, écologique, scientifique et environnemental couvrant tout Touba et sa périphérie.</p>
+<div class="sub"><div class="sub-h"><h4>10.1 Forêt n° 1 — biodiversité</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span> → <span class="tag h-lt">Long terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Massif forestier</li><li>Zones de conservation</li><li>Points d&#x27;eau pour la faune</li><li>Pistes d&#x27;entretien</li><li>Postes de surveillance</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Restauration écologique</li><li>Conservation des espèces locales</li><li>Recherche</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Emplois forestiers</li><li>Écogardes</li><li>Chercheurs</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services des eaux et forêts</li><li>Khalifat</li><li>Chercheurs</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span><span class="dep">Foncier</span><span class="dep">Formation</span><span class="dep">Données de base</span></div></div>
+<div class="sub"><div class="sub-h"><h4>10.2 Forêt n° 2 — protection climatique</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Barrières végétales</li><li>Bandes boisées</li><li>Ouvrages de rétention d&#x27;eau</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Réduction des poussières</li><li>Lutte contre la désertification</li><li>Protection des sols</li><li>Régulation thermique</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Plantation</li><li>Entretien</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services forestiers</li><li>Agence chargée de la reforestation et de la Grande Muraille verte</li><li>Collectivités</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span><span class="dep">Foncier</span><span class="dep">Données de base</span></div></div>
+<div class="sub"><div class="sub-h"><h4>10.3 Forêt n° 3 — recherche et pépinières</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Pépinières</li><li>Parcelles d&#x27;essai</li><li>Laboratoire</li><li>Serres ombragées</li><li>Centre pédagogique</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Production de plants</li><li>Sélection d&#x27;espèces</li><li>Agroforesterie</li><li>Formation</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Pépiniéristes</li><li>Techniciens</li><li>Chercheurs</li><li>Valorisation de produits non ligneux</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Instituts de recherche agronomique et forestière</li><li>Universités</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span><span class="dep">Foncier</span><span class="dep">Formation</span></div></div>
+<div class="sub"><div class="sub-h"><h4>10.4 Végétalisation intérieure</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Arbres d&#x27;alignement dans toutes les avenues et rues</li><li>Arbres dans écoles, hôpitaux, marchés, parkings, zones industrielles</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Programme de plantation quartier par quartier</li><li>Arrosage d&#x27;établissement</li><li>Entretien</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Pépinières</li><li>Jardiniers</li><li>Entretien</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Dahiras</li><li>Habitants</li><li>Établissements</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span></div></div>
+<div class="sub"><div class="sub-h"><h4>10.5 Parcs, jardins et corridors verts</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Grands parcs urbains</li><li>Jardin botanique</li><li>Jardins de quartier</li><li>Corridors verts reliant les forêts</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Continuité écologique</li><li>Ombre</li><li>Repos</li><li>Pédagogie</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Entretien</li><li>Jardinage</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Services de l&#x27;environnement</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span><span class="dep">Foncier</span></div></div>
+<div class="sub"><div class="sub-h"><h4>10.6 Sols et lutte contre la dégradation</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Ouvrages anti-érosion</li><li>Restauration des sols</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Cartographie des sols</li><li>Restauration</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Travaux de restauration</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Pédologues</li><li>Services agricoles</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Données de base</span></div></div>
+<div class="sub"><div class="sub-h"><h4>10.7 Qualité de l&#x27;air et climat urbain</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Stations de mesure de l&#x27;air</li><li>Cartographie des îlots de chaleur</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Surveillance</li><li>Réduction des poussières et de la chaleur</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Mesures</li><li>Analyses</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services de l&#x27;environnement</li><li>ANACIM</li><li>Universités</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Numérique</span><span class="dep">Données de base</span></div></div>
+<div class="sub"><div class="sub-h"><h4>10.8 Protection et gestion forestière</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-lt">Long terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Pare-feu</li><li>Tours de guet</li><li>Clôtures contre la divagation animale</li><li>Brigades</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Surveillance des incendies</li><li>Lutte contre les ravageurs</li><li>Plans de gestion</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Gardes forestiers</li><li>Entretien</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services des eaux et forêts</li><li>Communauté</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Formation</span><span class="dep">Financement</span></div></div>
+<div class="sub"><div class="sub-h"><h4>10.9 Éducation environnementale</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Centres d&#x27;interprétation dans les forêts</li><li>Sentiers pédagogiques</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Programmes scolaires</li><li>Sensibilisation des habitants</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Animateurs</li><li>Enseignants</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Écoles</li><li>Daaras</li><li>Universités</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Formation</span></div></div>
+</section>
+<section id="D11">
+<h2><span class="num">11</span>Agriculture, élevage et alimentation</h2>
+<div class="dom-head"><span><b>Origine :</b> Cahier des charges, parties II (3.9) et IX</span><span><b>Pôles :</b> Pôle agricole et agroalimentaire</span><span><b>Sous-domaines :</b> 8</span></div>
+<p class="lead" style="font-size:17px">Renforcer la sécurité alimentaire de la ville, y compris pendant le Magal, et alimenter les industries agroalimentaires.</p>
+<div class="sub"><div class="sub-h"><h4>11.1 Production végétale</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Périmètres agricoles</li><li>Maraîchage</li><li>Vergers</li><li>Serres</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Appui technique</li><li>Semences</li><li>Irrigation économe</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Agriculteurs</li><li>Maraîchers</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services agricoles</li><li>ISRA</li><li>Coopératives</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span><span class="dep">Foncier</span></div></div>
+<div class="sub"><div class="sub-h"><h4>11.2 Élevage</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Fermes</li><li>Centres d&#x27;élevage</li><li>Parcs à bétail</li><li>Postes vétérinaires</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Santé animale</li><li>Amélioration génétique</li><li>Alimentation du bétail</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Éleveurs</li><li>Vétérinaires</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services de l&#x27;élevage</li><li>Vétérinaires</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span><span class="dep">Foncier</span></div></div>
+<div class="sub"><div class="sub-h"><h4>11.3 Production laitière et avicole</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Fermes laitières</li><li>Centres de collecte du lait</li><li>Élevages avicoles</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Collecte</li><li>Contrôle sanitaire</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Producteurs</li><li>Transformateurs</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services de l&#x27;élevage</li><li>Coopératives</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span><span class="dep">Énergie</span></div></div>
+<div class="sub"><div class="sub-h"><h4>11.4 Abattoirs et contrôle sanitaire</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Abattoir moderne</li><li>Aires d&#x27;abattage du Magal</li><li>Chambres froides</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Inspection sanitaire</li><li>Traitement des déchets d&#x27;abattage</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Bouchers</li><li>Techniciens</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services vétérinaires</li><li>Commune</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span><span class="dep">Énergie</span></div></div>
+<div class="sub"><div class="sub-h"><h4>11.5 Stockage et chaîne du froid</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Magasins de stockage</li><li>Entrepôts frigorifiques</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Réduction des pertes</li><li>Réserves alimentaires</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Logistique</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Opérateurs privés</li><li>Coopératives</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Énergie</span><span class="dep">Transport</span></div></div>
+<div class="sub"><div class="sub-h"><h4>11.6 Sécurité alimentaire</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Stocks de sécurité</li><li>Dispositifs de ravitaillement du Magal</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Suivi des prix et des stocks</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Commerce</li><li>Logistique</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services de l&#x27;État</li><li>Comité du Magal</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Transport</span><span class="dep">Données de base</span></div></div>
+<div class="sub"><div class="sub-h"><h4>11.7 Recherche agronomique</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Stations expérimentales</li><li>Laboratoires</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Variétés adaptées</li><li>Agroécologie</li><li>Agroforesterie</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Chercheurs</li><li>Techniciens</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>ISRA</li><li>Universités</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Formation</span><span class="dep">Eau</span></div></div>
+<div class="sub"><div class="sub-h"><h4>11.8 Animaux en ville</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Fourrière</li><li>Aires d&#x27;élevage périurbaines</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Encadrement de la divagation animale</li><li>Protection des plantations</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Gestion</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Éleveurs</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span></div></div>
+</section>
+<section id="D12">
+<h2><span class="num">12</span>Industrie</h2>
+<div class="dom-head"><span><b>Origine :</b> Cahier des charges, partie VI</span><span><b>Pôles :</b> Pôle industriel</span><span><b>Sous-domaines :</b> 7</span></div>
+<p class="lead" style="font-size:17px">Créer des emplois, réduire les dépendances et valoriser la production locale, avec un contrôle environnemental strict.</p>
+<div class="sub"><div class="sub-h"><h4>12.1 Zones industrielles</h4><span class="tag h-v">À valider</span> <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Zones spécialisées</li><li>Voiries</li><li>Réseaux d&#x27;eau, d&#x27;énergie, d&#x27;assainissement</li><li>Traitement des rejets</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Aménagement</li><li>Gestion</li><li>Contrôle environnemental</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Gestion de zones</li><li>Services aux entreprises</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>État</li><li>Aménageurs</li><li>Investisseurs</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Eau</span><span class="dep">Énergie</span><span class="dep">Transport</span><span class="dep">Financement</span></div></div>
+<div class="sub"><div class="sub-h"><h4>12.2 Agroalimentaire</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Huileries et transformation de l&#x27;arachide</li><li>Transformation des céréales</li><li>Laiteries</li><li>Transformation fruits et légumes</li><li>Produits carnés</li><li>Aliments pour animaux</li><li>Boissons</li><li>Emballages alimentaires</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Contrôle qualité</li><li>Normes sanitaires</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Ouvriers</li><li>Techniciens</li><li>Commerciaux</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Industriels</li><li>Coopératives</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span><span class="dep">Énergie</span><span class="dep">Transport</span></div></div>
+<div class="sub"><div class="sub-h"><h4>12.3 Matériaux de construction</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Briqueteries</li><li>Fabrication de blocs</li><li>Ciment et dérivés (sous réserve d&#x27;études environnementales)</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Contrôle qualité</li><li>Approvisionnement des chantiers</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Ouvriers</li><li>Techniciens</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Industriels</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span><span class="dep">Énergie</span></div></div>
+<div class="sub"><div class="sub-h"><h4>12.4 Industrie manufacturière</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Métallurgie</li><li>Pièces mécaniques</li><li>Plasturgie responsable</li><li>Papier et carton</li><li>Textile</li><li>Menuiserie industrielle</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Production</li><li>Maintenance</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Ouvriers qualifiés</li><li>Ingénieurs</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Industriels</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Énergie</span><span class="dep">Formation</span></div></div>
+<div class="sub"><div class="sub-h"><h4>12.5 Industrie technologique</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span> → <span class="tag h-lt">Long terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Électronique</li><li>Assemblage d&#x27;équipements</li><li>Équipements électriques</li><li>Équipements solaires</li><li>Technologies agricoles</li><li>Robotique industrielle</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Production</li><li>Recherche appliquée</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Ingénieurs</li><li>Techniciens</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Industriels</li><li>Universités</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Énergie</span><span class="dep">Formation</span><span class="dep">Numérique</span></div></div>
+<div class="sub"><div class="sub-h"><h4>12.6 Industrie pharmaceutique et biomédicale</h4><span class="tag h-okc">Conforme</span> <span class="tag h-lt">Long terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Dispositifs médicaux</li><li>Laboratoires de contrôle</li><li>Production pharmaceutique réglementée</li><li>Biotechnologies</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Conformité réglementaire</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Pharmaciens</li><li>Biologistes</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Autorités de réglementation</li><li>Industriels</li><li>Universités</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span><span class="dep">Énergie</span><span class="dep">Formation</span></div></div>
+<div class="sub"><div class="sub-h"><h4>12.7 Maintenance industrielle</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Ateliers de maintenance</li><li>Pièces détachées</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Maintenance des équipements urbains et industriels</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Techniciens</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Entreprises</li><li>École des métiers</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Formation</span></div></div>
+</section>
+<section id="D13">
+<h2><span class="num">13</span>Artisanat et métiers traditionnels</h2>
+<div class="dom-head"><span><b>Origine :</b> <span class="tag h-new">Ajouté</span> livrable 1, section 12</span><span><b>Pôles :</b> Pôle commercial ; tous les quartiers</span><span><b>Sous-domaines :</b> 4</span></div>
+<p class="lead" style="font-size:17px">L&#x27;artisanat fait vivre de nombreuses familles et porte une part de l&#x27;identité de Touba. Il complète l&#x27;industrie sans la remplacer.</p>
+<div class="sub"><div class="sub-h"><h4>13.1 Métiers du bois, du métal et du cuir</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Villages artisanaux</li><li>Ateliers équipés</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Accès à l&#x27;énergie et aux outils</li><li>Formation</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Menuisiers</li><li>Forgerons</li><li>Cordonniers</li><li>Maroquiniers</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Chambre de métiers</li><li>Coopératives</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Énergie</span><span class="dep">Foncier</span></div></div>
+<div class="sub"><div class="sub-h"><h4>13.2 Couture et textile artisanal</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Ateliers de couture</li><li>Centres de formation</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Formation</li><li>Mutualisation des équipements</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Tailleurs</li><li>Brodeurs</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Chambre de métiers</li><li>Coopératives</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Énergie</span></div></div>
+<div class="sub"><div class="sub-h"><h4>13.3 Arts du livre et calligraphie</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Ateliers de calligraphie</li><li>Reliure</li><li>Impression</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Transmission</li><li>Production d&#x27;ouvrages religieux</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Calligraphes</li><li>Relieurs</li><li>Imprimeurs</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>Institutions religieuses</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span></div></div>
+<div class="sub"><div class="sub-h"><h4>13.4 Commercialisation de l&#x27;artisanat</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Espaces de vente</li><li>Boutiques</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Mise en marché</li><li>Labels de qualité</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Commerçants</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Chambre de métiers</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Transport</span></div></div>
+</section>
+<section id="D14">
+<h2><span class="num">14</span>Commerce, finance et logistique</h2>
+<div class="dom-head"><span><b>Origine :</b> Cahier des charges, partie X</span><span><b>Pôles :</b> Pôle commercial et financier ; pôle logistique</span><span><b>Sous-domaines :</b> 5</span></div>
+<p class="lead" style="font-size:17px">Touba est déjà un grand centre commercial. Il s&#x27;agit d&#x27;organiser les échanges, de les moderniser et d&#x27;en faire un centre économique international.</p>
+<div class="sub"><div class="sub-h"><h4>14.1 Marchés</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Marché central modernisé</li><li>Marchés de quartier</li><li>Marchés de gros</li><li>Marchés spécialisés (bétail, produits agricoles)</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Organisation</li><li>Hygiène</li><li>Sécurité incendie</li><li>Gestion des déchets</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Commerçants</li><li>Manutentionnaires</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Associations de commerçants</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Eau</span><span class="dep">Transport</span></div></div>
+<div class="sub"><div class="sub-h"><h4>14.2 Commerce et centres commerciaux</h4><span class="tag h-v">À valider</span> <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Centres commerciaux</li><li>Galeries</li><li>Commerces de proximité</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Règles d&#x27;implantation conformes à la charte</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Commerce</li><li>Services</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Investisseurs</li><li>Commune</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Validation religieuse</span></div></div>
+<div class="sub"><div class="sub-h"><h4>14.3 Logistique</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Plateformes logistiques</li><li>Entrepôts</li><li>Port sec</li><li>Centres de distribution</li><li>Entrepôts frigorifiques</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Stockage</li><li>Distribution</li><li>Dédouanement (port sec)</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Logisticiens</li><li>Transporteurs</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>État</li><li>Opérateurs logistiques</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Transport</span><span class="dep">Énergie</span></div></div>
+<div class="sub"><div class="sub-h"><h4>14.4 Services financiers</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Agences bancaires</li><li>Services de microfinance</li><li>Assurances</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Modalités conformes aux orientations religieuses</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Banque</li><li>Assurance</li><li>Microfinance</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Institutions financières</li><li>Khalifat</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span><span class="dep">Numérique</span></div></div>
+<div class="sub"><div class="sub-h"><h4>14.5 Affaires et entrepreneuriat</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Centres d&#x27;affaires</li><li>Centres d&#x27;entrepreneuriat</li><li>Incubateurs</li><li>Espaces de commerce international</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Accompagnement des entreprises</li><li>Mise en relation</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Conseil</li><li>Services aux entreprises</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Chambres consulaires</li><li>Universités</li><li>Investisseurs</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Numérique</span><span class="dep">Formation</span></div></div>
+</section>
+<section id="D15">
+<h2><span class="num">15</span>Éducation, savoir et recherche</h2>
+<div class="dom-head"><span><b>Origine :</b> Cahier des charges, partie VII</span><span><b>Pôles :</b> Pôle scientifique et universitaire ; tous les quartiers</span><span><b>Sous-domaines :</b> 9</span></div>
+<p class="lead" style="font-size:17px">Moteur principal du projet : faire de Touba une cité mondiale du savoir et du savoir-faire, de l&#x27;enfance à la formation continue.</p>
+<div class="sub"><div class="sub-h"><h4>15.1 Enseignement coranique et daaras</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Daaras modernisés</li><li>Internats</li><li>Salles d&#x27;étude</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Conditions d&#x27;hygiène, de santé et d&#x27;hébergement</li><li>Articulation avec les autres formations</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Enseignants</li><li>Personnel</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>Maîtres coraniques</li><li>Services de l&#x27;éducation</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span><span class="dep">Eau</span></div></div>
+<div class="sub"><div class="sub-h"><h4>15.2 Préscolaire, primaire et secondaire</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Écoles dans chaque quartier</li><li>Collèges</li><li>Lycées</li><li>Établissements franco-arabes</li><li>Cantines</li><li>Laboratoires scolaires</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Couverture de tout Touba</li><li>Qualité de l&#x27;enseignement</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Enseignants</li><li>Personnel</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services de l&#x27;éducation</li><li>Khalifat</li><li>Commune</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Validation religieuse</span><span class="dep">Formation</span></div></div>
+<div class="sub"><div class="sub-h"><h4>15.3 Grande école des métiers et du savoir-faire</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Ateliers</li><li>Laboratoires</li><li>Plateaux techniques (électricité, plomberie, soudure, mécanique, construction, menuiserie, froid, électronique, automatisation)</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Formation pratique</li><li>Stages</li><li>Certification</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Formateurs</li><li>Techniciens</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services de la formation professionnelle</li><li>Entreprises</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Énergie</span><span class="dep">Financement</span></div></div>
+<div class="sub"><div class="sub-h"><h4>15.4 Universités</h4><span class="tag h-v">À valider</span> <span class="tag h-mt">À étudier</span> → <span class="tag h-lt">Long terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Université des sciences et de l&#x27;ingénierie</li><li>Université des sciences du vivant</li><li>Université du numérique et de l&#x27;intelligence artificielle</li><li>Université des sciences médicales</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Enseignement</li><li>Recherche</li><li>Partenariats internationaux</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Enseignants-chercheurs</li><li>Personnel</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>État</li><li>Partenaires universitaires</li><li>Khalifat</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Financement</span><span class="dep">Énergie</span><span class="dep">Numérique</span><span class="dep">Validation religieuse</span></div></div>
+<div class="sub"><div class="sub-h"><h4>15.5 Instituts spécialisés</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-lt">Long terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Institut d&#x27;aéronautique et des transports</li><li>Institut d&#x27;architecture et d&#x27;urbanisme</li><li>Institut des sciences islamiques et du patrimoine intellectuel mouride</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Formations spécialisées</li><li>Recherche</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Formateurs</li><li>Chercheurs</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>Partenaires</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span><span class="dep">Financement</span></div></div>
+<div class="sub"><div class="sub-h"><h4>15.6 Recherche et innovation</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span> → <span class="tag h-lt">Long terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Centres de recherche</li><li>Laboratoires</li><li>Plateformes technologiques</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Recherche appliquée</li><li>Transfert vers l&#x27;industrie</li><li>Brevets</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Chercheurs</li><li>Ingénieurs</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Universités</li><li>Industriels</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Énergie</span><span class="dep">Financement</span><span class="dep">Numérique</span></div></div>
+<div class="sub"><div class="sub-h"><h4>15.7 Formation tout au long de la vie</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Centres de formation continue</li><li>Formation à distance</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Reconversion</li><li>Perfectionnement</li><li>Alphabétisation</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Formateurs</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Établissements</li><li>Entreprises</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Numérique</span></div></div>
+<div class="sub"><div class="sub-h"><h4>15.8 Vie étudiante</h4><span class="tag h-v">À valider</span> <span class="tag h-mt">À étudier</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Résidences étudiantes</li><li>Restaurants</li><li>Bibliothèques universitaires</li><li>Services de santé</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Accueil des étudiants et chercheurs</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Gestion</li><li>Restauration</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Universités</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Validation religieuse</span></div></div>
+<div class="sub"><div class="sub-h"><h4>15.9 Bibliothèques et centres de conférences</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Bibliothèques publiques</li><li>Centres de conférences</li><li>Salles de lecture</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Accès au savoir</li><li>Colloques scientifiques et religieux</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Bibliothécaires</li><li>Logistique d&#x27;événements</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Universités</li><li>Khalifat</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Numérique</span></div></div>
+</section>
+<section id="D16">
+<h2><span class="num">16</span>Santé</h2>
+<div class="dom-head"><span><b>Origine :</b> Cahier des charges, partie VIII — complété</span><span><b>Pôles :</b> Pôle sanitaire ; tous les quartiers</span><span><b>Sous-domaines :</b> 9</span></div>
+<p class="lead" style="font-size:17px">Une grande ville et des rassemblements de masse exigent un système de santé complet, de la proximité à la recherche biomédicale.</p>
+<div class="sub"><div class="sub-h"><h4>16.1 Soins de proximité</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Postes et centres de santé dans tous les quartiers</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Soins de base</li><li>Vaccination</li><li>Suivi des grossesses</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Médecins</li><li>Infirmiers</li><li>Sages-femmes</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services de santé</li><li>Commune</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Eau</span><span class="dep">Énergie</span></div></div>
+<div class="sub"><div class="sub-h"><h4>16.2 Hôpitaux</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Hôpitaux généraux</li><li>Centre hospitalier universitaire</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Hospitalisation</li><li>Chirurgie</li><li>Formation</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Personnel médical et technique</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Ministère chargé de la Santé</li><li>Khalifat</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Financement</span><span class="dep">Formation</span><span class="dep">Énergie</span></div></div>
+<div class="sub"><div class="sub-h"><h4>16.3 Centres spécialisés</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span> → <span class="tag h-lt">Long terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Cardiologie</li><li>Cancérologie</li><li>Neurologie</li><li>Traumatologie</li><li>Maternité</li><li>Pédiatrie</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Soins spécialisés</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Spécialistes</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Ministère chargé de la Santé</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Formation</span><span class="dep">Financement</span></div></div>
+<div class="sub"><div class="sub-h"><h4>16.4 Urgences et secours médicaux</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Service d&#x27;aide médicale urgente</li><li>Ambulances</li><li>Postes avancés du Magal</li><li>Héliport sanitaire</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Régulation des urgences</li><li>Évacuations</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Urgentistes</li><li>Ambulanciers</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services de santé</li><li>Protection civile</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Transport</span><span class="dep">Numérique</span></div></div>
+<div class="sub"><div class="sub-h"><h4>16.5 Santé mentale</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Services de santé mentale</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Prise en charge</li><li>Accompagnement</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Psychiatres</li><li>Psychologues</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services de santé</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Formation</span></div></div>
+<div class="sub"><div class="sub-h"><h4>16.6 Laboratoires et médicaments</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Laboratoires d&#x27;analyses</li><li>Pharmacies</li><li>Dépôt de médicaments</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Diagnostic</li><li>Approvisionnement</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Biologistes</li><li>Pharmaciens</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services de santé</li><li>Pharmaciens</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Énergie</span></div></div>
+<div class="sub"><div class="sub-h"><h4>16.7 Santé publique et prévention</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Service d&#x27;hygiène</li><li>Surveillance épidémiologique</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Prévention</li><li>Hygiène des lieux publics</li><li>Dispositif sanitaire du Magal</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Agents de santé publique</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services de santé</li><li>Commune</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Données de base</span></div></div>
+<div class="sub"><div class="sub-h"><h4>16.8 Télémédecine</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Plateforme de télémédecine</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Consultations à distance</li><li>Appui aux postes de quartier</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Médecins</li><li>Informaticiens</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services de santé</li><li>Université des sciences médicales</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Numérique</span></div></div>
+<div class="sub"><div class="sub-h"><h4>16.9 Formation et recherche médicale</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span> → <span class="tag h-lt">Long terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Écoles de santé</li><li>Centres de recherche biomédicale</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Formation des médecins, infirmiers, techniciens</li><li>Recherche</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Enseignants</li><li>Chercheurs</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Université des sciences médicales</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Financement</span><span class="dep">Formation</span></div></div>
+</section>
+<section id="D17">
+<h2><span class="num">17</span>Solidarité et protection sociale</h2>
+<div class="dom-head"><span><b>Origine :</b> <span class="tag h-new">Ajouté</span> livrable 1, section 12</span><span><b>Pôles :</b> Tous les quartiers</span><span><b>Sous-domaines :</b> 4</span></div>
+<p class="lead" style="font-size:17px">Une ville de référence se juge aussi à la manière dont elle prend soin des plus vulnérables.</p>
+<div class="sub"><div class="sub-h"><h4>17.1 Personnes âgées et personnes handicapées</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Centres d&#x27;accueil de jour</li><li>Aménagements d&#x27;accessibilité</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Accompagnement</li><li>Aide à domicile</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Aides-soignants</li><li>Travailleurs sociaux</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services sociaux</li><li>Dahiras</li><li>Associations</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Formation</span></div></div>
+<div class="sub"><div class="sub-h"><h4>17.2 Enfance et familles</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Centres d&#x27;accueil de l&#x27;enfance</li><li>Structures pour enfants vulnérables</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Protection</li><li>Scolarisation</li><li>Santé</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Travailleurs sociaux</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services sociaux</li><li>Khalifat</li><li>Associations</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span></div></div>
+<div class="sub"><div class="sub-h"><h4>17.3 Aide alimentaire et sociale</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Banques alimentaires</li><li>Centres d&#x27;aide</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Distribution</li><li>Accompagnement</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Bénévoles</li><li>Agents</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Dahiras</li><li>Associations</li><li>Services sociaux</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="small">aucune dépendance majeure</span></div></div>
+<div class="sub"><div class="sub-h"><h4>17.4 Mutuelles et couverture santé</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Mutuelles de santé</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Couverture des soins</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Gestion</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Mutuelles</li><li>Services de l&#x27;État</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Financement</span><span class="dep">Validation religieuse</span></div></div>
+</section>
+<section id="D18">
+<h2><span class="num">18</span>Sécurité, secours et gestion des risques</h2>
+<div class="dom-head"><span><b>Origine :</b> Cahier des charges, partie XII — complété</span><span><b>Pôles :</b> Tous les pôles</span><span><b>Sous-domaines :</b> 5</span></div>
+<p class="lead" style="font-size:17px">Inondations, incendies, foules du Magal, épidémies : la ville doit anticiper les risques et coordonner ses secours.</p>
+<div class="sub"><div class="sub-h"><h4>18.1 Incendie et secours</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Casernes de pompiers réparties dans tout Touba</li><li>Bouches d&#x27;incendie</li><li>Véhicules</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Intervention</li><li>Prévention dans marchés et zones industrielles</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Sapeurs-pompiers</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services d&#x27;incendie et de secours</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span><span class="dep">Transport</span></div></div>
+<div class="sub"><div class="sub-h"><h4>18.2 Protection civile et gestion des crises</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Centre de coordination des secours</li><li>Centre de crise</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Plans de secours</li><li>Exercices</li><li>Coordination pendant le Magal</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Agents de protection civile</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Protection civile</li><li>Commune</li><li>Comité du Magal</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Numérique</span></div></div>
+<div class="sub"><div class="sub-h"><h4>18.3 Sécurité publique</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Postes de sécurité</li><li>Vidéoprotection (à valider)</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Sécurité des personnes et des biens selon le statut particulier de Touba</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Agents de sécurité</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>Services de l&#x27;État</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span><span class="dep">Numérique</span></div></div>
+<div class="sub"><div class="sub-h"><h4>18.4 Alerte et prévention des risques</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Systèmes d&#x27;alerte (inondations, chaleur, épidémies)</li><li>Cartes des risques</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Information de la population</li><li>Prévention</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Techniciens</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Protection civile</li><li>ANACIM</li><li>Services de santé</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Numérique</span><span class="dep">Données de base</span></div></div>
+<div class="sub"><div class="sub-h"><h4>18.5 Continuité des services essentiels</h4><span class="tag h-okc">Conforme</span> <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Alimentation de secours de l&#x27;eau, de la santé, des télécommunications</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Plans de continuité</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Maintenance</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Opérateurs</li><li>Services essentiels</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Énergie</span></div></div>
+</section>
+<section id="D19">
+<h2><span class="num">19</span>Patrimoine, culture compatible et connaissance</h2>
+<div class="dom-head"><span><b>Origine :</b> Cahier des charges, partie XII — recentré selon la charte</span><span><b>Pôles :</b> Pôle spirituel ; pôle scientifique</span><span><b>Sous-domaines :</b> 4</span></div>
+<p class="lead" style="font-size:17px">Transmettre l&#x27;histoire et le savoir de Touba sous des formes conformes à la charte.</p>
+<div class="sub"><div class="sub-h"><h4>19.1 Centre du patrimoine mouride</h4><span class="tag h-v">À valider</span> <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Centre d&#x27;interprétation de l&#x27;histoire de Touba</li><li>Salles d&#x27;exposition</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Transmission de l&#x27;histoire</li><li>Accueil des visiteurs</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Guides</li><li>Conservateurs</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>Historiens</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span></div></div>
+<div class="sub"><div class="sub-h"><h4>19.2 Archives</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Archives de la ville et du projet</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Conservation des documents</li><li>Consultation</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Archivistes</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Khalifat</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Numérique</span></div></div>
+<div class="sub"><div class="sub-h"><h4>19.3 Médiathèques</h4><span class="tag h-v">À valider</span> <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Médiathèques à contenus encadrés</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Accès au savoir scientifique et religieux</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Médiathécaires</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Khalifat</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span><span class="dep">Numérique</span></div></div>
+<div class="sub"><div class="sub-h"><h4>19.4 Édition et imprimerie</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Imprimeries</li><li>Maisons d&#x27;édition</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Publication d&#x27;ouvrages religieux, scientifiques et éducatifs</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Imprimeurs</li><li>Éditeurs</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>Entreprises</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span></div></div>
+</section>
+<section id="D20">
+<h2><span class="num">20</span>Espaces publics et cadre de vie</h2>
+<div class="dom-head"><span><b>Origine :</b> Cahier des charges, partie IV (5.2) — complété</span><span><b>Pôles :</b> Tous les quartiers</span><span><b>Sous-domaines :</b> 4</span></div>
+<p class="lead" style="font-size:17px">Partout dans Touba, l&#x27;espace public doit être propre, ombragé, sûr et respectueux de la pudeur.</p>
+<div class="sub"><div class="sub-h"><h4>20.1 Places et parvis</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Places publiques</li><li>Parvis des mosquées</li><li>Esplanades ombragées</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Entretien</li><li>Éclairage</li><li>Propreté</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Entretien</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Khalifat</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Validation religieuse</span></div></div>
+<div class="sub"><div class="sub-h"><h4>20.2 Promenades et espaces de repos</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Promenades ombragées</li><li>Bancs</li><li>Espaces de repos</li><li>« espaces familiaux » sans aucun jeu</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Usages conformes à la charte</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Entretien</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Khalifat</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Foncier</span><span class="dep">Validation religieuse</span><span class="dep">Eau</span></div></div>
+<div class="sub"><div class="sub-h"><h4>20.3 Mobilier et signalétique</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Bancs</li><li>Abris</li><li>Corbeilles</li><li>Signalétique</li><li>Plaques de rues</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Orientation des habitants et des pèlerins</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Fabrication locale</li><li>Entretien</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="small">aucune dépendance majeure</span></div></div>
+<div class="sub"><div class="sub-h"><h4>20.4 Ombre et confort thermique</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Arbres</li><li>Ombrières</li><li>Brumisation économe (à étudier)</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Lutte contre la chaleur dans l&#x27;espace public</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Installation</li><li>Entretien</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Commune</li><li>Services techniques</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Eau</span><span class="dep">Énergie</span></div></div>
+</section>
+<section id="D21">
+<h2><span class="num">21</span>Économie, emploi et financement du développement</h2>
+<div class="dom-head"><span><b>Origine :</b> <span class="tag h-new">Ajouté</span> livrable 1, sections 10 et 12</span><span><b>Pôles :</b> Tous les pôles</span><span><b>Sous-domaines :</b> 5</span></div>
+<p class="lead" style="font-size:17px">Le projet doit créer du travail pour les habitants et s&#x27;appuyer sur des financements solides et conformes.</p>
+<div class="sub"><div class="sub-h"><h4>21.1 Emploi et insertion</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Service de l&#x27;emploi</li><li>Centres d&#x27;orientation</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Mise en relation</li><li>Insertion des jeunes</li><li>Suivi de l&#x27;emploi</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Conseillers</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Services de l&#x27;emploi</li><li>Entreprises</li><li>École des métiers</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Formation</span><span class="dep">Numérique</span></div></div>
+<div class="sub"><div class="sub-h"><h4>21.2 Financement communautaire</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Mécanismes de collecte et de gestion transparente</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Mobilisation des contributions communautaires</li><li>Reddition des comptes</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Gestion financière</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>Dahiras</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span></div></div>
+<div class="sub"><div class="sub-h"><h4>21.3 Diaspora</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Guichet d&#x27;investissement de la diaspora</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Information</li><li>Accompagnement des projets</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Conseil</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>Dahiras de la diaspora</li><li>Services de l&#x27;État</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span><span class="dep">Numérique</span></div></div>
+<div class="sub"><div class="sub-h"><h4>21.4 Partenariats et investisseurs</h4><span class="tag h-v">À valider</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Structure d&#x27;accueil des investisseurs</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Montage de projets</li><li>Partenariats (modalités à valider)</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Conseil</li><li>Ingénierie financière</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Khalifat</li><li>État</li><li>Partenaires</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Validation religieuse</span><span class="dep">Financement</span></div></div>
+<div class="sub"><div class="sub-h"><h4>21.5 Observatoire économique</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Cellule de suivi économique</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Suivi de l&#x27;emploi, des prix, des entreprises</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Économistes</li><li>Statisticiens</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>ANSD</li><li>Universités</li><li>Chambres consulaires</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Données de base</span></div></div>
+</section>
+<section id="D22">
+<h2><span class="num">22</span>Données et plateforme numérique TOUBA 2050</h2>
+<div class="dom-head"><span><b>Origine :</b> Cahier des charges, partie XIII</span><span><b>Pôles :</b> Transversal</span><span><b>Sous-domaines :</b> 4</span></div>
+<p class="lead" style="font-size:17px">La plateforme est un livrable central : elle doit reposer sur des données sourcées, avec leur statut A, B, C ou D toujours visible.</p>
+<div class="sub"><div class="sub-h"><h4>22.1 Collecte des données</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Base documentaire</li><li>Base géographique</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Collecte des cartes, plans, études, données démographiques, environnementales, foncières</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Géomaticiens</li><li>Documentalistes</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>ANSD</li><li>Services de l&#x27;État</li><li>Khalifat</li><li>Universités</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Données de base</span></div></div>
+<div class="sub"><div class="sub-h"><h4>22.2 Système d&#x27;information géographique</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Serveur de données géographiques</li><li>Outils SIG</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Cartographie de tout Touba quartier par quartier</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Géomaticiens</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Équipe du projet</li><li>Universités</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Données de base</span><span class="dep">Numérique</span><span class="dep">Formation</span></div></div>
+<div class="sub"><div class="sub-h"><h4>22.3 Plateforme interactive 3D/4D</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> → <span class="tag h-mt">À étudier</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Application web</li><li>Modèles 3D</li><li>Curseur temporel</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Exploration</li><li>Fiches projets</li><li>Tableau de bord</li><li>Modes d&#x27;affichage</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Développeurs</li><li>Modeleurs 3D</li><li>Concepteurs d&#x27;interfaces</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Équipe du projet</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Données de base</span><span class="dep">Numérique</span></div></div>
+<div class="sub"><div class="sub-h"><h4>22.4 Gestion documentaire</h4><span class="tag h-okc">Conforme</span> <span class="tag h-ct">Court terme</span> <span class="tag h-new">Ajouté</span></div>
+<div class="sub-b">
+<div><div class="lbl">Infrastructures et équipements</div><ul><li>Archives numériques des études et décisions</li></ul></div>
+<div><div class="lbl">Services et fonctions</div><ul><li>Traçabilité des sources et des validations</li></ul></div>
+<div><div class="lbl">Activités économiques et emplois</div><ul><li>Documentalistes</li></ul></div>
+<div><div class="lbl">Acteurs et institutions à associer</div><ul><li>Équipe du projet</li></ul></div>
+</div>
+<div class="deps"><b>Dépend de :</b> <span class="dep">Numérique</span></div></div>
+</section>
+<section id="matrice">
+<h2><span class="num">◆</span>Matrice des dépendances</h2>
+<p>Quels domaines dépendent de quelles conditions. Cette matrice confirme le principe « un seul système » : aucun domaine ne peut être développé indépendamment des autres.</p>
+<table class="mx"><tr><th>Domaine</th><th>Eau</th><th>Foncier</th><th>Énergie</th><th>Transport</th><th>Formation</th><th>Financement</th><th>Validation religieuse</th><th>Numérique</th><th>Données de base</th></tr><tr><td><a href="#D01">01. Patrimoine religieux, vie spirituelle et grands rassemblements</a></td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class=""></td><td class="on">●</td><td class="on">●</td><td class=""></td></tr><tr><td><a href="#D02">02. Gouvernance, administration et services publics</a></td><td class=""></td><td class="on">●</td><td class="on">●</td><td class=""></td><td class="on">●</td><td class=""></td><td class="on">●</td><td class="on">●</td><td class="on">●</td></tr><tr><td><a href="#D03">03. Foncier, planification et urbanisme</a></td><td class=""></td><td class="on">●</td><td class=""></td><td class=""></td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class="on">●</td></tr><tr><td><a href="#D04">04. Habitat et quartiers</a></td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class=""></td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class=""></td><td class=""></td></tr><tr><td><a href="#D05">05. Mobilité et transports</a></td><td class=""></td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class=""></td><td class="on">●</td><td class=""></td><td class="on">●</td><td class=""></td></tr><tr><td><a href="#D06">06. Eau</a></td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class=""></td><td class="on">●</td><td class="on">●</td><td class=""></td><td class=""></td><td class="on">●</td></tr><tr><td><a href="#D07">07. Assainissement, propreté et déchets</a></td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class=""></td><td class="on">●</td><td class=""></td><td class=""></td><td class=""></td></tr><tr><td><a href="#D08">08. Énergie</a></td><td class=""></td><td class="on">●</td><td class="on">●</td><td class=""></td><td class="on">●</td><td class="on">●</td><td class=""></td><td class="on">●</td><td class="on">●</td></tr><tr><td><a href="#D09">09. Télécommunications et infrastructures numériques</a></td><td class=""></td><td class="on">●</td><td class="on">●</td><td class=""></td><td class="on">●</td><td class=""></td><td class=""></td><td class="on">●</td><td class=""></td></tr><tr><td><a href="#D10">10. Environnement, forêts et végétalisation</a></td><td class="on">●</td><td class="on">●</td><td class=""></td><td class=""></td><td class="on">●</td><td class="on">●</td><td class=""></td><td class="on">●</td><td class="on">●</td></tr><tr><td><a href="#D11">11. Agriculture, élevage et alimentation</a></td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class=""></td><td class=""></td><td class=""></td><td class="on">●</td></tr><tr><td><a href="#D12">12. Industrie</a></td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class=""></td><td class="on">●</td><td class=""></td></tr><tr><td><a href="#D13">13. Artisanat et métiers traditionnels</a></td><td class=""></td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class=""></td><td class=""></td><td class="on">●</td><td class=""></td><td class=""></td></tr><tr><td><a href="#D14">14. Commerce, finance et logistique</a></td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class=""></td><td class="on">●</td><td class="on">●</td><td class=""></td></tr><tr><td><a href="#D15">15. Éducation, savoir et recherche</a></td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class=""></td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class=""></td></tr><tr><td><a href="#D16">16. Santé</a></td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class=""></td><td class="on">●</td><td class="on">●</td></tr><tr><td><a href="#D17">17. Solidarité et protection sociale</a></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class=""></td><td class=""></td></tr><tr><td><a href="#D18">18. Sécurité, secours et gestion des risques</a></td><td class="on">●</td><td class=""></td><td class="on">●</td><td class="on">●</td><td class=""></td><td class=""></td><td class="on">●</td><td class="on">●</td><td class="on">●</td></tr><tr><td><a href="#D19">19. Patrimoine, culture compatible et connaissance</a></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="on">●</td><td class="on">●</td><td class=""></td></tr><tr><td><a href="#D20">20. Espaces publics et cadre de vie</a></td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class=""></td><td class=""></td><td class=""></td><td class="on">●</td><td class=""></td><td class=""></td></tr><tr><td><a href="#D21">21. Économie, emploi et financement du développement</a></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class="on">●</td><td class="on">●</td></tr><tr><td><a href="#D22">22. Données et plateforme numérique TOUBA 2050</a></td><td class=""></td><td class=""></td><td class=""></td><td class=""></td><td class="on">●</td><td class=""></td><td class=""></td><td class="on">●</td><td class="on">●</td></tr></table>
+<p><b>Nombre de sous-domaines dépendant de chaque condition</b> : Foncier : 46 ; Énergie : 40 ; Validation religieuse : 33 ; Eau : 32 ; Numérique : 32 ; Formation : 29 ; Financement : 24 ; Données de base : 19 ; Transport : 13.</p>
+<div class="box green"><div class="bt">Lecture</div>Les conditions qui reviennent le plus souvent doivent être traitées en premier. C'est la confirmation, par l'inventaire, des principes « l'eau d'abord », « la preuve d'abord » et du rôle central du foncier et de la validation religieuse.</div>
+</section>
+
+<section id="avalider">
+<h2><span class="num">◆</span>Éléments à soumettre aux autorités religieuses compétentes (33)</h2>
+<p>Ces sous-domaines ne sont pas contraires à la charte, mais leur contenu, leurs usages, leur implantation ou leurs modalités (financement notamment) doivent être validés avant d'être présentés comme acquis.</p>
+<table><tr><th style="width:8%">Réf.</th><th>Sous-domaine</th><th>Domaine</th></tr><tr><td>01.1</td><td><b>Lieux saints et mausolées</b></td><td>Patrimoine religieux, vie spirituelle et grands rassemblements</td></tr><tr><td>01.2</td><td><b>Mosquées de quartier</b></td><td>Patrimoine religieux, vie spirituelle et grands rassemblements</td></tr><tr><td>01.4</td><td><b>Hébergement et accueil des pèlerins</b></td><td>Patrimoine religieux, vie spirituelle et grands rassemblements</td></tr><tr><td>01.5</td><td><b>Cimetières</b></td><td>Patrimoine religieux, vie spirituelle et grands rassemblements</td></tr><tr><td>01.6</td><td><b>Dahiras et organisations communautaires</b></td><td>Patrimoine religieux, vie spirituelle et grands rassemblements</td></tr><tr><td>01.7</td><td><b>Patrimoine écrit et intellectuel mouride</b></td><td>Patrimoine religieux, vie spirituelle et grands rassemblements</td></tr><tr><td>02.4</td><td><b>Cadastre, adressage et numérotation</b></td><td>Gouvernance, administration et services publics</td></tr><tr><td>03.1</td><td><b>Gestion foncière</b></td><td>Foncier, planification et urbanisme</td></tr><tr><td>03.2</td><td><b>Planification territoriale</b></td><td>Foncier, planification et urbanisme</td></tr><tr><td>03.3</td><td><b>Règles d&#x27;urbanisme et charte architecturale</b></td><td>Foncier, planification et urbanisme</td></tr><tr><td>03.5</td><td><b>Restructuration des quartiers existants</b></td><td>Foncier, planification et urbanisme</td></tr><tr><td>04.2</td><td><b>Logement collectif et accessible</b></td><td>Habitat et quartiers</td></tr><tr><td>06.7</td><td><b>Points d&#x27;eau publics</b></td><td>Eau</td></tr><tr><td>12.1</td><td><b>Zones industrielles</b></td><td>Industrie</td></tr><tr><td>13.3</td><td><b>Arts du livre et calligraphie</b></td><td>Artisanat et métiers traditionnels</td></tr><tr><td>14.2</td><td><b>Commerce et centres commerciaux</b></td><td>Commerce, finance et logistique</td></tr><tr><td>14.4</td><td><b>Services financiers</b></td><td>Commerce, finance et logistique</td></tr><tr><td>15.1</td><td><b>Enseignement coranique et daaras</b></td><td>Éducation, savoir et recherche</td></tr><tr><td>15.2</td><td><b>Préscolaire, primaire et secondaire</b></td><td>Éducation, savoir et recherche</td></tr><tr><td>15.4</td><td><b>Universités</b></td><td>Éducation, savoir et recherche</td></tr><tr><td>15.5</td><td><b>Instituts spécialisés</b></td><td>Éducation, savoir et recherche</td></tr><tr><td>15.8</td><td><b>Vie étudiante</b></td><td>Éducation, savoir et recherche</td></tr><tr><td>17.2</td><td><b>Enfance et familles</b></td><td>Solidarité et protection sociale</td></tr><tr><td>17.4</td><td><b>Mutuelles et couverture santé</b></td><td>Solidarité et protection sociale</td></tr><tr><td>18.3</td><td><b>Sécurité publique</b></td><td>Sécurité, secours et gestion des risques</td></tr><tr><td>19.1</td><td><b>Centre du patrimoine mouride</b></td><td>Patrimoine, culture compatible et connaissance</td></tr><tr><td>19.3</td><td><b>Médiathèques</b></td><td>Patrimoine, culture compatible et connaissance</td></tr><tr><td>19.4</td><td><b>Édition et imprimerie</b></td><td>Patrimoine, culture compatible et connaissance</td></tr><tr><td>20.1</td><td><b>Places et parvis</b></td><td>Espaces publics et cadre de vie</td></tr><tr><td>20.2</td><td><b>Promenades et espaces de repos</b></td><td>Espaces publics et cadre de vie</td></tr><tr><td>21.2</td><td><b>Financement communautaire</b></td><td>Économie, emploi et financement du développement</td></tr><tr><td>21.3</td><td><b>Diaspora</b></td><td>Économie, emploi et financement du développement</td></tr><tr><td>21.4</td><td><b>Partenariats et investisseurs</b></td><td>Économie, emploi et financement du développement</td></tr></table>
+</section>
+
+<section id="ajouts">
+<h2><span class="num">◆</span>Ajouts au cahier des charges</h2>
+<p>4 domaines entiers et 45 sous-domaines ont été ajoutés pour rendre l'inventaire exhaustif. Ils reprennent et complètent les « domaines oubliés » identifiés dans le livrable 1 (section 12).</p>
+<table><tr><th style="width:8%">Réf.</th><th>Sous-domaine ajouté</th><th>Domaine</th></tr><tr><td>01.4</td><td><b>Hébergement et accueil des pèlerins</b></td><td>Patrimoine religieux, vie spirituelle et grands rassemblements</td></tr><tr><td>01.5</td><td><b>Cimetières</b></td><td>Patrimoine religieux, vie spirituelle et grands rassemblements</td></tr><tr><td>01.6</td><td><b>Dahiras et organisations communautaires</b></td><td>Patrimoine religieux, vie spirituelle et grands rassemblements</td></tr><tr><td>02.3</td><td><b>État civil et identité</b></td><td>Gouvernance, administration et services publics</td></tr><tr><td>02.4</td><td><b>Cadastre, adressage et numérotation</b></td><td>Gouvernance, administration et services publics</td></tr><tr><td>02.5</td><td><b>Administration numérique</b></td><td>Gouvernance, administration et services publics</td></tr><tr><td>02.6</td><td><b>Observatoire du territoire</b></td><td>Gouvernance, administration et services publics</td></tr><tr><td>02.7</td><td><b>Participation des populations</b></td><td>Gouvernance, administration et services publics</td></tr><tr><td>03.1</td><td><b>Gestion foncière</b></td><td>Foncier, planification et urbanisme</td></tr><tr><td>03.4</td><td><b>Contrôle des constructions</b></td><td>Foncier, planification et urbanisme</td></tr><tr><td>03.5</td><td><b>Restructuration des quartiers existants</b></td><td>Foncier, planification et urbanisme</td></tr><tr><td>05.9</td><td><b>Mobilité électrique</b></td><td>Mobilité et transports</td></tr><tr><td>06.4</td><td><b>Qualité et santé</b></td><td>Eau</td></tr><tr><td>06.7</td><td><b>Points d&#x27;eau publics</b></td><td>Eau</td></tr><tr><td>07.2</td><td><b>Sanitaires publics</b></td><td>Assainissement, propreté et déchets</td></tr><tr><td>07.5</td><td><b>Déchets spéciaux</b></td><td>Assainissement, propreté et déchets</td></tr><tr><td>08.7</td><td><b>Énergie de cuisson</b></td><td>Énergie</td></tr><tr><td>09.1</td><td><b>Réseaux</b></td><td>Télécommunications et infrastructures numériques</td></tr><tr><td>09.2</td><td><b>Centre de données</b></td><td>Télécommunications et infrastructures numériques</td></tr><tr><td>09.3</td><td><b>Cybersécurité</b></td><td>Télécommunications et infrastructures numériques</td></tr><tr><td>09.4</td><td><b>Capteurs et ville connectée</b></td><td>Télécommunications et infrastructures numériques</td></tr><tr><td>10.7</td><td><b>Qualité de l&#x27;air et climat urbain</b></td><td>Environnement, forêts et végétalisation</td></tr><tr><td>11.4</td><td><b>Abattoirs et contrôle sanitaire</b></td><td>Agriculture, élevage et alimentation</td></tr><tr><td>11.8</td><td><b>Animaux en ville</b></td><td>Agriculture, élevage et alimentation</td></tr><tr><td>13.1</td><td><b>Métiers du bois, du métal et du cuir</b></td><td>Artisanat et métiers traditionnels</td></tr><tr><td>13.2</td><td><b>Couture et textile artisanal</b></td><td>Artisanat et métiers traditionnels</td></tr><tr><td>13.3</td><td><b>Arts du livre et calligraphie</b></td><td>Artisanat et métiers traditionnels</td></tr><tr><td>13.4</td><td><b>Commercialisation de l&#x27;artisanat</b></td><td>Artisanat et métiers traditionnels</td></tr><tr><td>15.8</td><td><b>Vie étudiante</b></td><td>Éducation, savoir et recherche</td></tr><tr><td>16.5</td><td><b>Santé mentale</b></td><td>Santé</td></tr><tr><td>16.7</td><td><b>Santé publique et prévention</b></td><td>Santé</td></tr><tr><td>17.1</td><td><b>Personnes âgées et personnes handicapées</b></td><td>Solidarité et protection sociale</td></tr><tr><td>17.2</td><td><b>Enfance et familles</b></td><td>Solidarité et protection sociale</td></tr><tr><td>17.3</td><td><b>Aide alimentaire et sociale</b></td><td>Solidarité et protection sociale</td></tr><tr><td>17.4</td><td><b>Mutuelles et couverture santé</b></td><td>Solidarité et protection sociale</td></tr><tr><td>19.2</td><td><b>Archives</b></td><td>Patrimoine, culture compatible et connaissance</td></tr><tr><td>19.4</td><td><b>Édition et imprimerie</b></td><td>Patrimoine, culture compatible et connaissance</td></tr><tr><td>20.3</td><td><b>Mobilier et signalétique</b></td><td>Espaces publics et cadre de vie</td></tr><tr><td>20.4</td><td><b>Ombre et confort thermique</b></td><td>Espaces publics et cadre de vie</td></tr><tr><td>21.1</td><td><b>Emploi et insertion</b></td><td>Économie, emploi et financement du développement</td></tr><tr><td>21.2</td><td><b>Financement communautaire</b></td><td>Économie, emploi et financement du développement</td></tr><tr><td>21.3</td><td><b>Diaspora</b></td><td>Économie, emploi et financement du développement</td></tr><tr><td>21.4</td><td><b>Partenariats et investisseurs</b></td><td>Économie, emploi et financement du développement</td></tr><tr><td>21.5</td><td><b>Observatoire économique</b></td><td>Économie, emploi et financement du développement</td></tr><tr><td>22.4</td><td><b>Gestion documentaire</b></td><td>Données et plateforme numérique TOUBA 2050</td></tr></table>
+</section>
+
+<section id="principes">
+<h2><span class="num">◆</span>Les dix principes de conception (rappel du livrable 1)</h2>
+<ol class="doc">
+  <li><b>La charte d'abord</b> : tout élément passe par le filtre de la charte religieuse, culturelle et sociale.</li>
+  <li><b>L'eau d'abord</b> : aucun dimensionnement (population, industrie, forêts) sans bilan hydrique.</li>
+  <li><b>La preuve d'abord</b> : aucune limite, coordonnée, superficie, statistique, coût ou projet officiel inventé.</li>
+  <li><b>Un seul système</b> : routes, quartiers, universités, industries, forêts, eau et transports conçus ensemble.</li>
+  <li><b>Progressivité</b> : projets pilotes, puis extension ; chaque phase utile par elle-même.</li>
+  <li><b>Double régime</b> : la ville doit fonctionner au quotidien et pendant le Grand Magal.</li>
+  <li><b>Climat sahélien</b> : bioclimatisme, ombre, sobriété en eau et en énergie.</li>
+  <li><b>Identité propre</b> : architecture contemporaine inspirée du patrimoine sénégalais et mouride.</li>
+  <li><b>Durabilité</b> : coût d'exploitation et maintenance pris en compte dès la conception.</li>
+  <li><b>Gouvernance</b> : concertation et validation par les autorités compétentes avant toute présentation comme projet officiel.</li>
+</ol>
+</section>
+
+<section id="suite">
+<h2><span class="num">◆</span>Prochaine étape</h2>
+<div class="box green">
+  <div class="bt">Après votre validation</div>
+  <b>Livrable 3 — Organisation territoriale et pôles</b> : comment répartir ces domaines sur tout Touba, quels pôles créer, comment les relier entre eux et aux quartiers, en respectant les lieux saints, le foncier et les contraintes de l'eau — sous forme de principes et de schémas, sans emplacements inventés.
+</div>
+<p>Merci d'indiquer tout domaine, sous-domaine ou équipement manquant : l'inventaire restera ouvert et sera complété à chaque étape.</p>
+</section>
+
+<footer>TOUBA 2050 — Livrable 2 · Inventaire exhaustif des domaines · Version 1.0 du 7 décembre 2026 · Document de travail, non officiel, soumis à validation. L'inventaire est une proposition du projet ; il ne présente aucune infrastructure comme officiellement programmée.</footer>
+</main></div>
+<button class="printbtn" onclick="window.print()">Imprimer / PDF</button>
+<script>document.getElementById('mtocList').innerHTML=document.querySelector('nav ol').innerHTML;document.querySelectorAll('.mtoc a').forEach(a=>a.onclick=()=>document.querySelector('.mtoc').open=false);</script>
+</body></html>

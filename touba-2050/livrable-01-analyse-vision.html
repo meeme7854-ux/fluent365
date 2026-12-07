@@ -105,17 +105,19 @@ footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui
     <li><a href="#lecture">0. Comment lire ce document</a></li>
     <li><a href="#synthese">1. Synthèse</a></li>
     <li><a href="#vision">2. La vision reformulée</a></li>
-    <li><a href="#charte">3. Le cadre non négociable</a></li>
-    <li><a href="#depart">4. Point de départ : Touba aujourd'hui</a></li>
-    <li><a href="#ambitions">5. Les neuf ambitions décomposées</a></li>
-    <li><a href="#axes">6. Les axes et leur horizon</a></li>
-    <li><a href="#exclusions">7. Ce que la charte change au cahier des charges</a></li>
-    <li><a href="#forces">8. Les forces de la vision</a></li>
-    <li><a href="#risques">9. Risques et points critiques</a></li>
-    <li><a href="#oublies">10. Domaines à ajouter</a></li>
-    <li><a href="#principes">11. Principes de conception</a></li>
-    <li><a href="#questions">12. Questions à trancher</a></li>
-    <li><a href="#suite">13. Prochaine étape</a></li>
+    <li><a href="#perimetre">3. Périmètre : tout Touba</a></li>
+    <li><a href="#charte">4. Le cadre non négociable</a></li>
+    <li><a href="#depart">5. Point de départ : données et sources</a></li>
+    <li><a href="#ambitions">6. Les neuf ambitions décomposées</a></li>
+    <li><a href="#axes">7. Les axes et leur horizon</a></li>
+    <li><a href="#forets">8. Le système des trois forêts</a></li>
+    <li><a href="#exclusions">9. Application de la charte</a></li>
+    <li><a href="#forces">10. Les forces de la vision</a></li>
+    <li><a href="#risques">11. Risques et points critiques</a></li>
+    <li><a href="#oublies">12. Domaines à ajouter</a></li>
+    <li><a href="#principes">13. Principes de conception</a></li>
+    <li><a href="#questions">14. Points à valider plus tard</a></li>
+    <li><a href="#suite">15. Prochaine étape</a></li>
     <li><a href="#sources">Sources</a></li>
   </ol>
 </nav>
@@ -127,9 +129,10 @@ footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui
   <h1>Livrable 1 — Analyse structurée de la vision</h1>
   <div class="subtitle">Comprendre l'ambition, en fixer le cadre, mesurer le point de départ et identifier ce qui doit être étudié avant toute conception.</div>
   <div class="meta">
-    <span><b>Version</b> 1.0 — document de travail</span>
+    <span><b>Version</b> 1.1 — document de travail (corrections du 7 décembre 2026)</span>
     <span><b>Date</b> 7 décembre 2026</span>
     <span><b>Statut</b> soumis à validation du porteur du projet</span>
+    <span><b>Périmètre</b> tout Touba</span>
     <span><b>Suite</b> Livrable 2 — Inventaire des domaines</span>
   </div>
 </header>
@@ -145,16 +148,24 @@ footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui
   <div><span class="badge s-c">C</span><b>Proposition du projet</b><br><span class="small">Choix, classement ou recommandation formulés dans le cadre de TOUBA 2050.</span></div>
   <div><span class="badge s-d">D</span><b>Hypothèse de simulation</b><br><span class="small">Valeur supposée pour modéliser un scénario. Jamais présentée comme un fait.</span></div>
 </div>
+<h3>Niveau de fiabilité des données B</h3>
+<table>
+  <tr><th style="width:18%">Fiabilité</th><th>Signification</th></tr>
+  <tr><td><b>Élevée</b></td><td>Au moins deux sources concordantes reprenant explicitement une source officielle (par exemple l'ANSD). Confirmation officielle encore nécessaire pour passer en A.</td></tr>
+  <tr><td><b>Moyenne</b></td><td>Une source de presse ou une étude technique, non recoupée, ou ancienne, ou portant sur un territoire plus large que Touba.</td></tr>
+  <tr><td><b>Faible</b></td><td>Sources divergentes entre elles, ou sites non spécialisés. À ne pas utiliser pour dimensionner quoi que ce soit.</td></tr>
+</table>
+<p>Pour chaque donnée importante sont indiqués : <b>la valeur, le territoire concerné, la source exacte, la date et le statut avec son niveau de fiabilité.</b></p>
 <div class="box gold">
   <div class="bt">Transparence</div>
-  À ce stade, <b>aucune donnée n'est classée A</b> : les sources officielles primaires (rapport RGPH-5 de la région de Diourbel, textes fonciers, études hydrogéologiques) n'ont pas encore été consultées directement. Leur collecte fait partie de la phase 1 « Recherche et diagnostic ». Ce document est une <b>analyse de vision</b> : il ne prétend pas que le projet est réalisable dans son intégralité sans études complémentaires.
+  À ce stade, <b>aucune donnée n'est classée A</b> : les sources officielles primaires (rapport RGPH-5 de la région de Diourbel publié par l'ANSD, textes fonciers, études hydrogéologiques) n'ont pas encore pu être consultées directement — le site de l'ANSD n'était pas accessible depuis l'environnement de travail le 7 décembre 2026. Leur collecte fait partie de la phase 1 « Recherche et diagnostic ». Ce document est une <b>analyse de vision</b> : il ne prétend pas que le projet est réalisable dans son intégralité sans études complémentaires.
 </div>
 </section>
 
 <!-- 1 -->
 <section id="synthese">
 <h2><span class="num">1</span>Synthèse</h2>
-<p class="lead">TOUBA 2050 vise à faire de la ville sainte un territoire de référence mondiale par la connaissance, l'industrie, l'environnement, la santé et l'organisation, <b>sans jamais sacrifier son identité spirituelle</b>.</p>
+<p class="lead">TOUBA 2050 vise à faire de <b>tout Touba</b>, la ville sainte, un territoire de référence mondiale par la connaissance, l'industrie, l'environnement, la santé et l'organisation, <b>sans jamais sacrifier son identité spirituelle</b>.</p>
 <div class="grid2">
   <div class="card">
     <h4>Ce qui rend la vision forte</h4>
@@ -204,9 +215,27 @@ footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui
 </table>
 </section>
 
+<!-- P -->
+<section id="perimetre">
+<h2><span class="num">3</span>Périmètre : tout Touba</h2>
+<div class="box green">
+  <div class="bt">Décision du porteur du projet — 7 décembre 2026</div>
+  TOUBA 2050 porte sur <b>l'ensemble de Touba</b> : tous ses quartiers, son centre et ses périphéries. Ce n'est pas le projet d'une zone ou d'un côté de la ville : partout où l'on va dans Touba, le projet s'applique.
+</div>
+<h3>3.1 Traduction territoriale <span class="badge s-c">C</span></h3>
+<table>
+  <tr><th style="width:26%">Niveau</th><th>Contenu</th></tr>
+  <tr><td><b>Cœur du projet</b></td><td>La totalité de la ville de Touba : au minimum toute la commune de Touba Mosquée, quartier par quartier, sans exception.</td></tr>
+  <tr><td><b>Continuités urbaines</b></td><td>Les zones bâties contiguës à la ville et les communes voisines portant le nom de Touba dans le département de Mbacké (Touba Fall, Touba Mboul <span class="badge s-b">B</span>) seront examinées sur la base des limites administratives officielles et des images satellite.</td></tr>
+  <tr><td><b>Ceinture périphérique</b></td><td>Les terrains autour de la ville nécessaires aux trois forêts, aux réserves d'eau, aux zones industrielles, logistiques et agricoles et aux grandes infrastructures de transport.</td></tr>
+  <tr><td><b>Territoire de relations</b></td><td>Mbacké, le département et la région, ainsi que les corridors nationaux : pris en compte pour les liaisons, l'eau, l'énergie et l'économie, sans être l'objet principal du plan.</td></tr>
+</table>
+<p class="small">Conséquence méthodologique : toutes les analyses (équipements, réseaux, végétalisation, services) seront menées <b>pour chaque quartier de Touba</b>, afin qu'aucune partie de la ville ne soit oubliée.</p>
+</section>
+
 <!-- 3 -->
 <section id="charte">
-<h2><span class="num">3</span>Le cadre non négociable</h2>
+<h2><span class="num">4</span>Le cadre non négociable</h2>
 <p>La <b>Charte religieuse, culturelle et sociale de TOUBA 2050</b> s'applique à toutes les conceptions : architecturales, urbanistiques, économiques, éducatives, sociales et numériques. Elle prime sur toute autre disposition du cahier des charges.</p>
 <div class="charter">
   <h4 style="margin-top:0;color:#8a6a12">Exigences de conception (fournies par le porteur du projet)</h4>
@@ -239,34 +268,45 @@ footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui
 
 <!-- 4 -->
 <section id="depart">
-<h2><span class="num">4</span>Point de départ : Touba aujourd'hui</h2>
-<p>Une vision crédible part d'un diagnostic. Voici les premiers éléments réunis, tous à confirmer dans les sources officielles.</p>
+<h2><span class="num">5</span>Point de départ : données et sources</h2>
+<p>Une vision crédible part d'un diagnostic. Les chiffres ci-dessous sont classés B : ils proviennent de sources secondaires et devront être confirmés dans les sources officielles avant tout usage de dimensionnement.</p>
 
-<div class="kpis">
-  <div class="kpi"><div class="v">≈ 1,12 million</div><div class="l">habitants dans la commune de Touba Mosquée (RGPH-5, 2023)</div><span class="badge s-b">B — sources secondaires</span></div>
-  <div class="kpi"><div class="v">≈ 753 000</div><div class="l">habitants en 2013 (RGPH-4), soit une forte croissance en 10 ans</div><span class="badge s-b">B</span></div>
-  <div class="kpi"><div class="v">≈ 370–480 mm</div><div class="l">de pluie par an selon les normales utilisées, concentrées de juillet à septembre</div><span class="badge s-b">B</span></div>
-  <div class="kpi"><div class="v">Semi-aride chaud</div><div class="l">climat de type BSh (classification de Köppen)</div><span class="badge s-b">B</span></div>
-</div>
-
+<h3>5.1 Démographie : trois territoires à ne pas confondre</h3>
 <table>
-  <tr><th style="width:20%">Thème</th><th>Ce que disent les premières sources</th><th style="width:13%">Statut</th><th style="width:24%">À confirmer auprès de</th></tr>
-  <tr><td><b>Démographie</b></td><td>Commune de Touba Mosquée : 1 120 824 habitants en 2023, contre 753 315 en 2013. Le département de Mbacké serait devenu le plus peuplé du Sénégal, devant Dakar.</td><td><span class="badge s-b">B</span></td><td>Rapport régional RGPH-5 Diourbel (ANSD)</td></tr>
-  <tr><td><b>Foncier</b></td><td>Titre foncier n° 528, dont l'origine remonte à un bail de 1930 ; il aurait été élargi (environ 30 000 ha en 2005 selon une commission technique). Un bornage sur 74 km avec 159 bornes a été rapporté. Les sources divergent sur l'étendue exacte.</td><td><span class="badge s-b">B</span></td><td>Cadastre, Direction des domaines, autorités de Touba</td></tr>
-  <tr><td><b>Statut</b></td><td>Statut spécial « de fait » (police spéciale, pouvoir du Khalife reconnu) ; un statut spécial officiel est réclamé mais n'existerait pas encore dans la loi.</td><td><span class="badge s-b">B</span></td><td>Textes juridiques, commission technique</td></tr>
-  <tr><td><b>Eau potable</b></td><td>Approvisionnement par forages, notamment dans la nappe profonde du Maastrichtien. Dans le bassin arachidier, ces forages présentent souvent des teneurs en fluor supérieures aux normes (moyenne de 2,6 mg/L citée en 2013). Pénuries et baisses de débit signalées ; nouveaux forages mis en service en 2026 ; projets de transfert d'eau évoqués pour Mbacké, Diourbel et Touba.</td><td><span class="badge s-b">B</span></td><td>Ministère de l'Hydraulique, OFOR / SONES, études hydrogéologiques</td></tr>
-  <tr><td><b>Inondations</b></td><td>Remontées de la nappe phréatique et fuites du réseau associées aux inondations, notamment pendant l'hivernage.</td><td><span class="badge s-b">B</span></td><td>ONAS, services techniques, études hydrologiques</td></tr>
-  <tr><td><b>Grand Magal</b></td><td>Rassemblement annuel de plusieurs millions de pèlerins selon les estimations courantes ; aucun chiffre officiel consolidé consulté.</td><td><span class="badge s-b">B</span></td><td>Comité d'organisation, services de l'État</td></tr>
+  <tr><th style="width:17%">Territoire</th><th style="width:20%">Définition</th><th style="width:13%">Population 2023 (RGPH-5)</th><th style="width:10%">Population 2013 (RGPH-4)</th><th>Source exacte et date</th><th style="width:15%">Statut et fiabilité</th></tr>
+  <tr><td><b>Commune de Touba Mosquée</b></td><td>Collectivité territoriale du département de Mbacké (région de Diourbel). Cœur du périmètre TOUBA 2050.</td><td><b>1 120 824</b></td><td><b>753 315</b></td><td>Fiche « Touba Mosquée », vie-publique.sn (chiffre RGPH 2023) ; fiche « Touba Mosquée », citypopulation.de (2013 et 2023, d'après l'ANSD). Consultées le 7 déc. 2026.</td><td><span class="badge s-b">B</span> élevée</td></tr>
+  <tr><td><b>Commune de Mbacké</b></td><td>Collectivité territoriale, chef-lieu du département. Ville voisine, distincte de Touba.</td><td><b>101 451</b></td><td>non relevé</td><td>Fiche « Mbacké », vie-publique.sn ; fiche « Mbacké », citypopulation.de (52 082 hommes, 49 369 femmes). Consultées le 7 déc. 2026.</td><td><span class="badge s-b">B</span> élevée</td></tr>
+  <tr><td><b>Agglomération Touba–Mbacké</b></td><td>Ensemble urbain formé par les deux villes.</td><td colspan="2"><b>Non disponible</b></td><td>Aucune source consultée ne définit officiellement cette agglomération ni ne donne sa population. Elle ne doit pas être calculée en additionnant des communes sans définition officielle.</td><td>Aucune donnée</td></tr>
+  <tr><td><b>Département de Mbacké</b></td><td>Circonscription administrative comprenant 16 collectivités territoriales, dont Touba Mosquée et Mbacké.</td><td><b>1 359 757</b><br><span class="small">(1 359 756 à 1 359 758 selon les sources)</span></td><td>non relevé</td><td>Article dakaractu.com « Départements les plus peuplés du Sénégal : Mbacké en tête » (citant l'ANSD) ; fiche « Département de Mbacké », vie-publique.sn ; article Wikipédia « Mbacké Department ». Consultés le 7 déc. 2026.</td><td><span class="badge s-b">B</span> élevée (écart d'une unité entre sources)</td></tr>
+</table>
+<p class="small">Selon ces mêmes sources, le département de Mbacké serait devenu le plus peuplé du Sénégal, devant Dakar <span class="badge s-b">B</span> élevée. Source officielle à consulter pour passer en A : rapport régional RGPH-5 de Diourbel, ANSD.</p>
+
+<h3>5.2 Foncier, statut, eau, climat</h3>
+<table>
+  <tr><th style="width:20%">Donnée</th><th style="width:20%">Valeur</th><th style="width:13%">Territoire</th><th>Source exacte</th><th style="width:11%">Date</th><th style="width:12%">Statut et fiabilité</th></tr>
+  <tr><td>Titre foncier de Touba</td><td>N° 528 ; origine : bail de 1930 signé par l'autorité coloniale</td><td>Touba</td><td>seneplus.com, « À l'origine du titre foncier de Touba »</td><td>non relevée</td><td><span class="badge s-b">B</span> moyenne</td></tr>
+  <tr><td>Étendue du titre foncier</td><td>Environ 30 000 ha après élargissement en 2005 ; une autre source évoque un titre « mère » de quatre kilomètres autour de la Grande Mosquée</td><td>Titre foncier</td><td>Communiqué de la commission technique sur le statut spécial de Touba (senego.com) ; autres articles de presse</td><td>non relevée</td><td><span class="badge s-b">B</span> faible (sources divergentes)</td></tr>
+  <tr><td>Bornage du titre foncier</td><td>74 km ; 159 bornes installées ; empiètements identifiés</td><td>Titre foncier</td><td>dakaractu.com, « Titre foncier de Touba : le bornage achevé sur les 74 km »</td><td>non relevée</td><td><span class="badge s-b">B</span> moyenne</td></tr>
+  <tr><td>Statut de la ville</td><td>Statut spécial « de fait » ; statut officiel réclamé, non inscrit dans la loi selon les sources</td><td>Touba</td><td>dakaractu.com, reportage sur le statut spécial ; communiqué de la commission technique (senego.com)</td><td>non relevée</td><td><span class="badge s-b">B</span> moyenne</td></tr>
+  <tr><td>Fluor dans l'eau des forages</td><td>Teneur moyenne de 2,6 mg/L dans les forages captant la nappe du Maastrichtien, au-dessus de la norme retenue par l'étude</td><td>Bassin arachidier (pas spécifiquement Touba)</td><td>PEPAM / CTB, « Fluor et sel dans l'eau : défis et solutions » (pseau.org)</td><td>2013</td><td><span class="badge s-b">B</span> moyenne (étude technique, ancienne, régionale)</td></tr>
+  <tr><td>Qualité de l'eau</td><td>Excès de salinité et de fluor ; projets de transfert d'eau vers Mbacké, Diourbel et Touba envisagés</td><td>Région de Diourbel</td><td>allafrica.com, « Sénégal : la région de Diourbel confrontée à un problème de qualité d'eau (officiel) »</td><td>15 août 2024</td><td><span class="badge s-b">B</span> moyenne</td></tr>
+  <tr><td>Nouveaux forages</td><td>Mise en service de nouveaux forages pour renforcer l'approvisionnement</td><td>Touba</td><td>allafrica.com, « Touba — De nouveaux forages mis en service »</td><td>4 juillet 2026</td><td><span class="badge s-b">B</span> moyenne</td></tr>
+  <tr><td>Capacité annoncée</td><td>Trois forages de 690 m³/h pour plus de 637 000 habitants</td><td>Touba</td><td>senego.com, « Touba : trois nouveaux forages de 690 m³/h »</td><td>non relevée</td><td><span class="badge s-b">B</span> faible (non recoupé)</td></tr>
+  <tr><td>Pénuries d'eau</td><td>Quartiers privés de forages, baisse de débit</td><td>Touba</td><td>dakaractu.com, « Touba : nouvelle grave pénurie d'eau »</td><td>non relevée</td><td><span class="badge s-b">B</span> moyenne</td></tr>
+  <tr><td>Inondations</td><td>Remontée de la nappe phréatique et fuites du réseau</td><td>Touba</td><td>seneweb.com, « Spécial Magal — inondations à Touba »</td><td>non relevée</td><td><span class="badge s-b">B</span> moyenne</td></tr>
+  <tr><td>Pluviométrie annuelle</td><td>471 mm (normales 1970–2000, WorldClim) ; environ 483 mm (normales 1991–2020) ; 369 mm (normales 1991–2020, autre site). Pluies de juillet à septembre.</td><td>Touba (point)</td><td>populationreview.org ; climate-zone.com ; weatherandclimate.com</td><td>consultés le 7 déc. 2026</td><td><span class="badge s-b">B</span> faible (écarts entre sources non officielles) — source à consulter : ANACIM</td></tr>
+  <tr><td>Type de climat</td><td>Semi-aride chaud (BSh, Köppen)</td><td>Touba</td><td>climate-zone.com</td><td>consulté le 7 déc. 2026</td><td><span class="badge s-b">B</span> moyenne</td></tr>
+  <tr><td>Fréquentation du Grand Magal</td><td colspan="4">Aucune source fiable consultée : <b>aucun chiffre retenu</b>. À obtenir auprès du comité d'organisation et des services de l'État.</td><td>Aucune donnée</td></tr>
 </table>
 <div class="box">
   <div class="bt" style="color:var(--green-d)">Lecture</div>
-  Une ville de plus d'un million d'habitants <span class="badge s-b">B</span>, en croissance rapide, sous climat semi-aride, avec une ressource en eau sous tension et un pic de fréquentation exceptionnel lors du Magal : <b>la vision TOUBA 2050 répond à des besoins réels</b>, mais doit être dimensionnée sur ces contraintes.
+  Une ville de plus d'un million d'habitants <span class="badge s-b">B</span>, en forte croissance, sous climat semi-aride, avec une ressource en eau sous tension et un pic de fréquentation exceptionnel lors du Magal : <b>la vision TOUBA 2050 répond à des besoins réels</b>, mais doit être dimensionnée sur ces contraintes, une fois les données confirmées.
 </div>
 </section>
 
 <!-- 5 -->
 <section id="ambitions">
-<h2><span class="num">5</span>Les neuf ambitions décomposées</h2>
+<h2><span class="num">6</span>Les neuf ambitions décomposées</h2>
 <p>Le cahier des charges fixe neuf ambitions. Pour chacune : sa traduction concrète et des <b>indicateurs possibles</b> pour mesurer les progrès sans statistiques inventées <span class="badge s-c">C</span>.</p>
 <table>
   <tr><th style="width:21%">Ambition</th><th>Traduction concrète</th><th style="width:32%">Indicateurs possibles</th></tr>
@@ -284,7 +324,7 @@ footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui
 
 <!-- 6 -->
 <section id="axes">
-<h2><span class="num">6</span>Les axes et leur horizon</h2>
+<h2><span class="num">7</span>Les axes et leur horizon</h2>
 <p>Pour rester crédible face aux ingénieurs, investisseurs et autorités, chaque composante est classée selon un horizon indicatif <span class="badge s-c">C</span>. Ce classement sera revu après les études.</p>
 <p>
   <span class="tag h-ct">Court terme réaliste · 2027–2030</span>
@@ -293,7 +333,7 @@ footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui
   <span class="tag h-v">Conformité à valider</span>
 </p>
 
-<h3>6.1 Eau, énergie, alimentation — le socle</h3>
+<h3>7.1 Eau, énergie, alimentation — le socle</h3>
 <table>
   <tr><th>Composante</th><th style="width:20%">Horizon</th><th>Commentaire</th></tr>
   <tr><td>Diagnostic hydrogéologique et qualité de l'eau</td><td><span class="tag h-ct">Court terme</span></td><td>Préalable à tout : population, industries et forêts en dépendent.</td></tr>
@@ -304,7 +344,7 @@ footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui
   <tr><td>Filières agricoles, élevage, lait, aviculture, transformation, chaîne du froid</td><td><span class="tag h-ct">Court terme</span> → <span class="tag h-mt">Moyen</span></td><td>Créatrices d'emplois rapidement ; dépendent de l'eau.</td></tr>
 </table>
 
-<h3>6.2 Transports et mobilité</h3>
+<h3>7.2 Transports et mobilité</h3>
 <table>
   <tr><th>Composante</th><th style="width:20%">Horizon</th><th>Commentaire</th></tr>
   <tr><td>Hiérarchie routière, trottoirs, passages sécurisés, contournements</td><td><span class="tag h-ct">Court terme</span></td><td>Base de tout le système.</td></tr>
@@ -318,7 +358,7 @@ footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui
   <tr><td>Héliports réglementés (secours, évacuations sanitaires)</td><td><span class="tag h-mt">À étudier</span></td><td>Utilité forte pour les urgences du Magal.</td></tr>
 </table>
 
-<h3>6.3 Urbanisme, habitat et forêts</h3>
+<h3>7.3 Urbanisme, habitat et forêts</h3>
 <table>
   <tr><th>Composante</th><th style="width:20%">Horizon</th><th>Commentaire</th></tr>
   <tr><td>Quartiers de nouvelle génération, logement accessible</td><td><span class="tag h-ct">Court terme</span> → <span class="tag h-mt">Moyen</span></td><td>Dépend du foncier et de l'assainissement.</td></tr>
@@ -329,7 +369,7 @@ footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui
   <tr><td>Forêt 1 — biodiversité</td><td><span class="tag h-mt">Moyen</span> → <span class="tag h-lt">Long</span></td><td>Écosystème qui se construit sur plusieurs décennies.</td></tr>
 </table>
 
-<h3>6.4 Économie, savoir et santé</h3>
+<h3>7.4 Économie, savoir et santé</h3>
 <table>
   <tr><th>Composante</th><th style="width:20%">Horizon</th><th>Commentaire</th></tr>
   <tr><td>Grande école des métiers et du savoir-faire</td><td><span class="tag h-ct">Court terme</span></td><td>Proposée comme premier établissement : forme les bâtisseurs du projet lui-même.</td></tr>
@@ -346,43 +386,89 @@ footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui
   <tr><td>CHU, centres spécialisés (cardiologie, cancérologie, neurologie, traumatologie), recherche biomédicale</td><td><span class="tag h-mt">À étudier</span></td><td>Dépend des ressources humaines formées.</td></tr>
 </table>
 
-<h3>6.5 Services, sécurité et numérique</h3>
+<h3>7.5 Services, sécurité et numérique</h3>
 <table>
   <tr><th>Composante</th><th style="width:20%">Horizon</th><th>Commentaire</th></tr>
   <tr><td>Collecte des déchets, centres de tri, assainissement</td><td><span class="tag h-ct">Court terme</span></td><td>Propreté : priorité de la ville.</td></tr>
   <tr><td>Pompiers, protection civile, coordination des secours, systèmes d'alerte</td><td><span class="tag h-ct">Court terme</span></td><td>Indispensable au regard du Magal.</td></tr>
   <tr><td>Bibliothèques, centres de conférences</td><td><span class="tag h-ct">Court terme</span> → <span class="tag h-mt">Moyen</span></td><td>Cohérents avec la cité du savoir.</td></tr>
-  <tr><td>Médiathèques, centres culturels, « espaces familiaux »</td><td><span class="tag h-v">À valider</span></td><td>Contenus et usages à soumettre aux autorités (voir section 7).</td></tr>
+  <tr><td>Médiathèques, centres culturels, « espaces familiaux »</td><td><span class="tag h-v">À valider</span></td><td>Contenus et usages à soumettre aux autorités (voir section 9).</td></tr>
   <tr><td>Plateforme numérique TOUBA 2050, version 1</td><td><span class="tag h-ct">Court terme</span></td><td>Après validation des livrables 5 à 8.</td></tr>
   <tr><td>Jumeau numérique 3D/4D complet</td><td><span class="tag h-mt">Moyen terme</span></td><td>Construit progressivement avec les données collectées.</td></tr>
 </table>
 </section>
 
+<!-- F -->
+<section id="forets">
+<h2><span class="num">8</span>Le système des trois forêts : un axe stratégique</h2>
+<p class="lead">Les trois forêts ne sont pas un aménagement paysager. Elles forment un <b>véritable système forestier, écologique, scientifique et environnemental</b> à l'échelle de tout Touba, relié à la végétalisation intérieure de chaque quartier.</p>
+
+<h3>8.1 Pourquoi c'est stratégique <span class="badge s-c">C</span></h3>
+<ul>
+  <li><b>Climat</b> : ombre, régulation thermique, réduction des vents chargés de poussières.</li>
+  <li><b>Sols et eau</b> : protection contre l'érosion et la dégradation des terres, infiltration des eaux de pluie.</li>
+  <li><b>Biodiversité</b> : restauration d'habitats et conservation des espèces sahéliennes.</li>
+  <li><b>Science et savoir-faire</b> : pépinières, recherche, formation de forestiers et de techniciens.</li>
+  <li><b>Économie durable</b> : production de plants et valorisation raisonnée de produits forestiers non ligneux (fruits, gommes, feuilles), à étudier.</li>
+  <li><b>Identité</b> : faire de Touba une ville de référence pour la végétalisation en zone sahélienne.</li>
+</ul>
+
+<h3>8.2 Trois forêts complémentaires</h3>
+<table>
+  <tr><th style="width:18%">Forêt</th><th>Fonction principale</th><th>Fonctions associées</th><th style="width:22%">Première action <span class="badge s-c">C</span></th></tr>
+  <tr><td><b>Forêt n° 1</b><br>Biodiversité</td><td>Restaurer et développer les écosystèmes sahéliens ; préserver les espèces locales.</td><td>Habitats pour la faune ; conservation génétique ; recherche écologique ; protection des sols.</td><td>Inventaire écologique des sites possibles ; choix des espèces locales.</td></tr>
+  <tr><td><b>Forêt n° 2</b><br>Protection climatique</td><td>Barrière végétale là où elle est écologiquement pertinente.</td><td>Réduction des poussières ; lutte contre la désertification ; infiltration des eaux ; régulation thermique ; paysage.</td><td>Étude des vents dominants et des zones exposées.</td></tr>
+  <tr><td><b>Forêt n° 3</b><br>Recherche et pépinières</td><td>Produire les plants et le savoir nécessaires aux deux autres forêts et aux quartiers.</td><td>Pépinières ; essais d'espèces ; agroforesterie ; pédagogie ; valorisation durable.</td><td>Lancer en premier : pépinière pilote et parcelles d'essai.</td></tr>
+</table>
+<p>Les trois forêts seront reliées entre elles et à la ville par des <b>corridors verts</b> (avenues arborées, ceintures, jardins), de façon à former un seul réseau écologique couvrant tout Touba <span class="badge s-c">C</span>.</p>
+
+<h3>8.3 Programme d'études obligatoire avant toute implantation <span class="badge s-c">C</span></h3>
+<table>
+  <tr><th style="width:18%">Étude</th><th>Questions à résoudre</th><th style="width:28%">Acteurs à associer (rôle à confirmer)</th></tr>
+  <tr><td><b>1. Eau</b></td><td>Bilan hydrique complet ; besoins en eau de chaque espèce et de chaque phase (pépinière, plantation, établissement, maturité) ; apport des pluies ; récupération des eaux pluviales et bassins de rétention ; réutilisation d'eaux usées traitées conforme aux normes sanitaires ; irrigation localisée. <b>Règle : les forêts ne doivent jamais concurrencer l'eau potable de la population.</b></td><td>Services de l'hydraulique et de l'assainissement ; hydrogéologues ; chercheurs.</td></tr>
+  <tr><td><b>2. Foncier</b></td><td>Localisation possible des terrains par rapport au titre foncier de Touba ; statut des terres ; usages actuels (cultures, élevage, habitations) ; accord des autorités religieuses et administratives ; protection juridique durable des forêts.</td><td>Khalifat ; Direction des domaines et cadastre ; collectivités ; populations riveraines.</td></tr>
+  <tr><td><b>3. Sols, relief et climat</b></td><td>Nature des sols ; zones inondables ; vents dominants ; températures ; risques de sécheresse ; données climatiques officielles.</td><td>Pédologues ; ANACIM (météorologie) ; universités.</td></tr>
+  <tr><td><b>4. Espèces</b></td><td>Évaluation des espèces proposées par le cahier des charges — <i>Acacia senegal</i>, <i>Faidherbia albida</i>, <i>Balanites aegyptiaca</i>, <i>Ziziphus mauritiana</i>, <i>Adansonia digitata</i>, <i>Tamarindus indica</i>, <i>Moringa oleifera</i> — et d'autres espèces locales : besoins en eau, croissance, résistance, usages, risques d'invasivité ; exclusion des espèces exotiques invasives.</td><td>Services forestiers ; instituts de recherche agronomique et forestière ; botanistes.</td></tr>
+  <tr><td><b>5. Entretien et protection</b></td><td>Équipes forestières ; arrosage d'établissement ; protection des jeunes plants contre la divagation animale ; pare-feu et surveillance des incendies ; lutte contre les ravageurs ; budget d'entretien sur plusieurs décennies.</td><td>Services des eaux et forêts ; collectivités ; communauté.</td></tr>
+  <tr><td><b>6. Science et suivi</b></td><td>Parcelles expérimentales ; stations de suivi ; indicateurs mesurés et publiés ; partenariats universitaires.</td><td>Universités ; centres de recherche ; future cité du savoir de Touba.</td></tr>
+  <tr><td><b>7. Gouvernance et participation</b></td><td>Structure de gestion ; financement durable ; mobilisation de la communauté et des dahiras ; programmes éducatifs.</td><td>Autorités religieuses ; collectivités ; organisations communautaires.</td></tr>
+</table>
+
+<h3>8.4 Indicateurs de suivi <span class="badge s-c">C</span></h3>
+<p>Surface plantée par forêt ; nombre d'arbres plantés et <b>taux de survie</b> ; espèces présentes ; eau consommée par arbre et par hectare ; part d'eau non potable utilisée ; évolution de la température de surface ; inventaires de biodiversité ; production des pépinières. <b>Aucune valeur n'est fixée à ce stade</b> : elles seront établies après les études.</p>
+<div class="box gold">
+  <div class="bt">Ce qui n'est pas encore défini</div>
+  L'emplacement, la superficie et la forme de chaque forêt ne sont <b>pas fixés</b> : ils dépendront des études ci-dessus. Le <b>livrable 4</b> détaillera le concept complet des trois forêts et de la végétalisation intérieure quartier par quartier.
+</div>
+</section>
+
 <!-- 7 -->
 <section id="exclusions">
-<h2><span class="num">7</span>Ce que la charte change au cahier des charges</h2>
-<p>Le cahier des charges général contenait des éléments incompatibles avec la charte. La charte étant prioritaire, ils sont traités ainsi :</p>
+<h2><span class="num">9</span>Application de la charte à l'ensemble du cahier des charges</h2>
+<div class="box green">
+  <div class="bt">Vérification effectuée</div>
+  L'ensemble du cahier des charges a été relu au regard de la charte. <b>Tous les équipements, activités et couches cartographiques contraires à la charte ont été retirés</b> de la vision TOUBA 2050. Ils ne figureront dans aucun livrable, aucune carte, aucune image ni dans la plateforme. La liste des couches cartographiques sera établie en conséquence dans le livrable 5.
+</div>
+<h3>9.1 Éléments conservés sous condition de validation</h3>
+<p>Certains éléments ne sont pas contraires à la charte mais leur contenu doit être précisé par les autorités religieuses compétentes :</p>
 <table>
-  <tr><th>Élément du cahier des charges</th><th style="width:22%">Décision</th><th>Justification</th></tr>
-  <tr><td>Grands stades (partie XII)</td><td><span class="tag h-x">Exclu</span></td><td>Construction de stades exclue.</td></tr>
-  <tr><td>Palais des sports, complexes multisports, centres de formation sportive (partie XII)</td><td><span class="tag h-x">Exclu</span></td><td>Football sous toutes ses formes et tous les jeux formellement interdits.</td></tr>
-  <tr><td>Couche cartographique n° 18 « Équipements sportifs » (partie XIV)</td><td><span class="tag h-x">Retirée</span></td><td>Même motif ; la plateforme comptera 20 couches.</td></tr>
-  <tr><td>Centres de formation artistique (partie XII)</td><td><span class="tag h-v">Recentré, à valider</span></td><td>Musique et danse exclues ; pistes possibles : calligraphie, artisanat d'art, architecture, arts du livre et du patrimoine.</td></tr>
-  <tr><td>Centres culturels « adaptés à l'identité de Touba »</td><td><span class="tag h-v">À valider</span></td><td>Programmes à définir avec les autorités religieuses.</td></tr>
-  <tr><td>« Espaces familiaux compatibles avec les orientations de la ville »</td><td><span class="tag h-v">À valider</span></td><td>Aucun jeu ni divertissement ; contenu à préciser (jardins, promenades, espaces de repos).</td></tr>
-  <tr><td>Médiathèques</td><td><span class="tag h-v">À valider</span></td><td>Contenus audiovisuels à encadrer (musique exclue).</td></tr>
-  <tr><td>Services financiers, banques, assurances</td><td><span class="tag h-v">À valider</span></td><td>Modalités de financement à soumettre aux autorités compétentes.</td></tr>
-  <tr><td>Représentations visuelles (images 3D, scènes de vie)</td><td><span class="tag h-ct">Conforme si charte appliquée</span></td><td>Tenues pudiques, voile pour les femmes, aucune image banalisant l'identité de Touba.</td></tr>
+  <tr><th>Élément</th><th style="width:20%">Statut</th><th>Orientation proposée <span class="badge s-c">C</span></th></tr>
+  <tr><td>Formations artistiques</td><td><span class="tag h-v">Recentré, à valider</span></td><td>Calligraphie, artisanat d'art, arts du livre, architecture et patrimoine — sans musique ni danse.</td></tr>
+  <tr><td>Centres culturels « adaptés à l'identité de Touba »</td><td><span class="tag h-v">À valider</span></td><td>Patrimoine mouride, savoir, expositions sur l'histoire de la ville.</td></tr>
+  <tr><td>« Espaces familiaux »</td><td><span class="tag h-v">À valider</span></td><td>Jardins, promenades ombragées, espaces de repos — sans aucun jeu ni divertissement.</td></tr>
+  <tr><td>Médiathèques</td><td><span class="tag h-v">À valider</span></td><td>Contenus audiovisuels encadrés (savoir, sciences, religion), sans musique.</td></tr>
+  <tr><td>Services financiers, banques, assurances</td><td><span class="tag h-v">À valider</span></td><td>Modalités de financement conformes aux orientations religieuses.</td></tr>
+  <tr><td>Représentations visuelles (3D, scènes de vie)</td><td><span class="tag h-ct">Conforme si charte appliquée</span></td><td>Tenues pudiques, voile pour les femmes, aucune image banalisant l'identité de Touba.</td></tr>
 </table>
 <div class="box green">
   <div class="bt">Ce qui reste et se renforce</div>
-  Jardins, promenades, parcs urbains, jardins botaniques, corridors verts et les trois forêts sont conservés : ils relèvent de l'environnement, de la santé et du cadre de vie.
+  Jardins, promenades, parcs urbains, jardins botaniques, corridors verts et les trois forêts : ils relèvent de l'environnement, de la santé et du cadre de vie.
 </div>
 </section>
 
 <!-- 8 -->
 <section id="forces">
-<h2><span class="num">8</span>Les forces de la vision</h2>
+<h2><span class="num">10</span>Les forces de la vision</h2>
 <div class="grid2">
   <div class="card"><h4>1. Une identité qui différencie</h4><p>Là où beaucoup de projets urbains misent sur le divertissement, TOUBA 2050 mise sur le savoir, le travail et les services. C'est un positionnement unique et cohérent avec la ville.</p></div>
   <div class="card"><h4>2. Une réponse à des besoins réels</h4><p>Croissance démographique rapide, tensions sur l'eau, inondations, accueil du Magal <span class="badge s-b">B</span> : la vision s'attaque à des problèmes existants.</p></div>
@@ -395,7 +481,7 @@ footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui
 
 <!-- 9 -->
 <section id="risques">
-<h2><span class="num">9</span>Risques et points critiques</h2>
+<h2><span class="num">11</span>Risques et points critiques</h2>
 <table>
   <tr><th style="width:20%">Risque</th><th>Description</th><th style="width:10%">Gravité</th><th style="width:30%">Réponse proposée <span class="badge s-c">C</span></th></tr>
   <tr><td><b>Eau</b></td><td>Ressource limitée, qualité inégale (fluor, salinité), pénuries signalées <span class="badge s-b">B</span>. Une grande ville, des industries et trois forêts augmentent fortement la demande.</td><td><span class="tag h-x">Très élevée</span></td><td>Bilan hydrique avant tout dimensionnement ; forêts sobres en eau ; réutilisation des eaux traitées ; industries peu consommatrices.</td></tr>
@@ -404,7 +490,7 @@ footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui
   <tr><td><b>Crédibilité</b></td><td>Une vision trop spectaculaire peut être perçue comme irréaliste.</td><td><span class="tag h-mt">Élevée</span></td><td>Statuts A/B/C/D visibles partout ; projections présentées comme scénarios.</td></tr>
   <tr><td><b>Données</b></td><td>Peu de données urbaines publiques et détaillées.</td><td><span class="tag h-mt">Élevée</span></td><td>Sources ouvertes (satellite, OpenStreetMap, ANSD) + documents fournis par les partenaires.</td></tr>
   <tr><td><b>Gouvernance</b></td><td>Multiplicité des acteurs : autorités religieuses, État, collectivités, techniciens, populations.</td><td><span class="tag h-mt">Élevée</span></td><td>Circuit de validation explicite ; aucune infrastructure présentée comme autorisée sans preuve.</td></tr>
-  <tr><td><b>Grands rassemblements</b></td><td>Le Magal multiplie temporairement la population <span class="badge s-b">B</span> : réseaux et services doivent absorber ce pic.</td><td><span class="tag h-mt">Élevée</span></td><td>Dimensionnement « double » : régime courant et régime Magal.</td></tr>
+  <tr><td><b>Grands rassemblements</b></td><td>Le Magal multiplie temporairement la population (aucun chiffre fiable consulté à ce stade) : réseaux et services doivent absorber ce pic.</td><td><span class="tag h-mt">Élevée</span></td><td>Dimensionnement « double » : régime courant et régime Magal.</td></tr>
   <tr><td><b>Climat</b></td><td>Chaleur, poussières, pluies concentrées, inondations.</td><td><span class="tag h-mt">Moyenne</span></td><td>Architecture bioclimatique, ombrage végétal, drainage, forêt de protection.</td></tr>
   <tr><td><b>Maintenance</b></td><td>Des équipements construits sans budget d'entretien se dégradent vite.</td><td><span class="tag h-mt">Moyenne</span></td><td>Coût d'exploitation intégré dans chaque fiche projet ; formation des techniciens locaux.</td></tr>
 </table>
@@ -412,7 +498,7 @@ footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui
 
 <!-- 10 -->
 <section id="oublies">
-<h2><span class="num">10</span>Domaines à ajouter</h2>
+<h2><span class="num">12</span>Domaines à ajouter</h2>
 <p>Premiers domaines absents ou insuffisamment traités dans le cahier des charges. Ils seront détaillés dans le <b>livrable 2</b> <span class="badge s-c">C</span>.</p>
 <div class="grid2">
   <div class="card"><h4>Vie religieuse et accueil</h4><ul>
@@ -437,7 +523,7 @@ footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui
 
 <!-- 11 -->
 <section id="principes">
-<h2><span class="num">11</span>Principes de conception retenus <span class="badge s-c">C</span></h2>
+<h2><span class="num">13</span>Principes de conception retenus <span class="badge s-c">C</span></h2>
 <ol class="doc">
   <li><b>La charte d'abord</b> : tout élément passe par le filtre de la charte religieuse, culturelle et sociale.</li>
   <li><b>L'eau d'abord</b> : aucun dimensionnement (population, industrie, forêts) sans bilan hydrique.</li>
@@ -454,36 +540,38 @@ footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui
 
 <!-- 12 -->
 <section id="questions">
-<h2><span class="num">12</span>Questions à trancher</h2>
-<p>Ces questions conditionnent les livrables suivants. Elles relèvent du porteur du projet ou des autorités compétentes.</p>
+<h2><span class="num">14</span>Points à valider plus tard</h2>
+<p>Ces points n'empêchent pas d'avancer. Ils seront soumis, le moment venu, aux autorités compétentes. <b>Aucune réponse n'est attendue maintenant.</b></p>
 <table>
-  <tr><th style="width:5%">N°</th><th>Question</th><th style="width:28%">Concerne</th></tr>
-  <tr><td>1</td><td>Quel est le <b>périmètre géographique</b> exact du projet : commune de Touba Mosquée, agglomération Touba–Mbacké, département de Mbacké, ou un territoire plus large ?</td><td>Livrables 3, 4 et la plateforme</td></tr>
-  <tr><td>2</td><td>Quels <b>documents officiels</b> (plans, études, décisions du Khalifat) pouvez-vous obtenir ?</td><td>Phase 1 — diagnostic</td></tr>
-  <tr><td>3</td><td>Quelles <b>modalités de financement</b> sont acceptables au regard des orientations religieuses ?</td><td>Phase 5, services financiers</td></tr>
-  <tr><td>4</td><td>Quels usages sont admis dans les <b>espaces publics</b>, les jardins et les espaces familiaux ?</td><td>Livrables 3 et 4</td></tr>
-  <tr><td>5</td><td>Les <b>centres culturels, médiathèques et formations artistiques</b> recentrés (calligraphie, artisanat, patrimoine) sont-ils acceptables ?</td><td>Livrable 2</td></tr>
-  <tr><td>6</td><td>Quelle place donner à l'<b>hébergement</b> des visiteurs (résidences, accueil communautaire) ?</td><td>Livrables 2 et 3</td></tr>
-  <tr><td>7</td><td>Qui sont les <b>premiers destinataires</b> de la présentation : autorités religieuses, État, investisseurs, chercheurs ?</td><td>Livrables 5 et 7 (ton et contenu de la plateforme)</td></tr>
+  <tr><th style="width:5%">N°</th><th>Point</th><th style="width:30%">Concerne</th></tr>
+  <tr><td>1</td><td>Documents officiels disponibles (plans, études, limites administratives, décisions du Khalifat).</td><td>Phase 1 — diagnostic</td></tr>
+  <tr><td>2</td><td>Modalités de financement acceptables au regard des orientations religieuses.</td><td>Phase 5, services financiers</td></tr>
+  <tr><td>3</td><td>Usages admis dans les espaces publics, jardins et espaces familiaux.</td><td>Livrables 3 et 4</td></tr>
+  <tr><td>4</td><td>Contenu des centres culturels, médiathèques et formations recentrées.</td><td>Livrable 2</td></tr>
+  <tr><td>5</td><td>Formes d'hébergement des visiteurs et des pèlerins.</td><td>Livrables 2 et 3</td></tr>
+  <tr><td>6</td><td>Premiers destinataires de la présentation (autorités religieuses, État, investisseurs, chercheurs).</td><td>Livrables 5 et 7</td></tr>
 </table>
+<p class="small">Point résolu le 7 décembre 2026 : le périmètre du projet est <b>tout Touba</b> (voir section 3).</p>
 </section>
 
 <!-- 13 -->
 <section id="suite">
-<h2><span class="num">13</span>Prochaine étape</h2>
+<h2><span class="num">15</span>Prochaine étape</h2>
 <div class="box green">
   <div class="bt">Après votre validation</div>
-  <b>Livrable 2 — Inventaire exhaustif des domaines</b> : liste structurée de tous les domaines à développer, avec pour chacun son statut au regard de la charte (conforme / exclu / à valider), son horizon et ses dépendances (eau, foncier, énergie, formation), ainsi que les domaines oubliés identifiés en section 10.
+  <b>Livrable 2 — Inventaire exhaustif des domaines</b> : liste structurée de tous les domaines à développer, avec pour chacun son statut au regard de la charte (conforme / à valider), son horizon et ses dépendances (eau, foncier, énergie, formation), ainsi que les domaines oubliés identifiés en section 12.
 </div>
-<p>Merci d'indiquer vos corrections ou compléments sur ce document, en particulier sur les sections 3 (charte), 6 (horizons) et 12 (questions).</p>
+<p>Merci d'indiquer vos corrections ou compléments sur ce document, en particulier sur les sections 4 (charte), 7 (horizons) et 8 (forêts).</p>
 </section>
 
 <!-- Sources -->
 <section id="sources">
 <h2><span class="num">◆</span>Sources consultées</h2>
-<p class="small">Sources secondaires consultées le 7 décembre 2026. Elles justifient le statut <span class="badge s-b">B</span> des données de la section 4 ; leur confirmation dans les sources officielles est prévue en phase 1.</p>
+<p class="small">Sources secondaires consultées le 7 décembre 2026. Elles justifient le statut <span class="badge s-b">B</span> des données de la section 5 ; leur confirmation dans les sources officielles est prévue en phase 1.</p>
 <ul class="sources">
   <li>Population de Touba Mosquée (RGPH-5, 2023) — <a href="https://www.vie-publique.sn/collectivites-territoriales/communes/touba-mosquee">vie-publique.sn</a> ; <a href="https://www.citypopulation.de/en/senegal/mun/admin/diourbel/SN02030115__touba_mosquée">citypopulation.de</a></li>
+  <li>Commune de Mbacké — <a href="https://www.vie-publique.sn/collectivites-territoriales/communes/mbacke">vie-publique.sn</a> ; <a href="https://www.citypopulation.de/en/senegal/mun/admin/diourbel/SN02035100__mback%C3%A9/">citypopulation.de</a></li>
+  <li>Département de Mbacké — <a href="https://www.vie-publique.sn/collectivites-territoriales/departements/mbacke">vie-publique.sn</a> ; <a href="https://www.dakaractu.com/Departements-les-plus-peuples-du-Senegal-Mbacke-en-tete-avec-1-359-757-d-habitants-devant-Dakar-Mbour-et-Thies_a239855.html">dakaractu.com</a> ; <a href="https://en.wikipedia.org/wiki/Mbacke_Department">wikipedia.org</a></li>
   <li>Département de Mbacké le plus peuplé — <a href="https://senego.com/mbacke-touba-devient-le-departement-le-plus-peuple-du-senegal-surpassant-dakar_1617836.html">senego.com</a></li>
   <li>Rapport régional RGPH-5 Diourbel (source officielle à exploiter) — <a href="https://www.ansd.sn/sites/default/files/recensements/rapport/RGPH-5%20RR_DIOURBEL_27112025_Version%20Formate%CC%81%20ok_Avril%202026.pdf">ansd.sn</a></li>
   <li>Origine du titre foncier de Touba — <a href="https://seneplus.com/node/178637">seneplus.com</a></li>
@@ -500,7 +588,7 @@ footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui
 </section>
 
 <footer>
-  TOUBA 2050 — Livrable 1 · Analyse structurée de la vision · Version 1.0 du 7 décembre 2026 · Document de travail, non officiel, soumis à validation. Les projections et propositions sont des scénarios et non des réalisations certaines.
+  TOUBA 2050 — Livrable 1 · Analyse structurée de la vision · Version 1.1 du 7 décembre 2026 · Document de travail, non officiel, soumis à validation. Les projections et propositions sont des scénarios et non des réalisations certaines.
 </footer>
 </main>
 </div>
