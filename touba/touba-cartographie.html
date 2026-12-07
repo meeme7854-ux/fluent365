@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Touba — Cartographie des projets de rénovation</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{
+  --green:#0b6e4f;--green-d:#084f39;--gold:#c9a227;--bg:#f6f5f0;--panel:#fff;
+  --ink:#1d2a24;--muted:#69766f;--line:#e4e2d9;--danger:#b3261e;--soft:#eef4f0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+button,input,select,textarea{font:inherit}
+#app{display:grid;grid-template-columns:390px 1fr;grid-template-rows:58px 1fr;height:100vh}
+header{grid-column:1/-1;background:linear-gradient(90deg,var(--green-d),var(--green));color:#fff;display:flex;align-items:center;gap:12px;padding:0 14px;box-shadow:0 2px 6px rgba(0,0,0,.15);z-index:1001}
+header .logo{width:34px;height:34px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-weight:700;color:var(--green-d)}
+header h1{font-size:16px;margin:0;font-weight:650;line-height:1.1}
+header .sub{font-size:11.5px;opacity:.85}
+header .sp{flex:1}
+.hbtn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:7px 11px;cursor:pointer}
+.hbtn:hover{background:rgba(255,255,255,.25)}
+#toggleSide{display:none}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:none;border:0;padding:11px 4px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;font-weight:550}
+.tabs button.on{color:var(--green);border-bottom-color:var(--green)}
+.tabpane{display:none;overflow:auto;padding:14px;flex:1;min-height:0}
+.tabpane.on{display:block}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:16px 0 8px}
+h3:first-child{margin-top:0}
+.drawbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.btn{background:var(--green);color:#fff;border:0;border-radius:8px;padding:9px 10px;cursor:pointer;font-weight:550}
+.btn:hover{background:var(--green-d)}
+.btn.ghost{background:var(--soft);color:var(--green-d)}
+.btn.ghost:hover{background:#dfeae3}
+.btn.danger{background:var(--danger)}
+.btn.small{padding:5px 9px;font-size:12.5px}
+.drawbar .btn{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px}
+.drawbar .btn b{font-size:18px;line-height:1}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+input[type=text],input[type=number],input[type=search],select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 9px;background:#fff;color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12.5px}
+.legend label{display:flex;align-items:center;gap:6px;cursor:pointer;padding:2px 0}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.legend-actions{display:flex;gap:8px;margin-top:6px}
+.legend-actions a{font-size:12px;color:var(--green);cursor:pointer}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin-bottom:8px;cursor:pointer;background:#fff;transition:.15s}
+.card:hover{border-color:var(--green);box-shadow:0 2px 8px rgba(11,110,79,.12)}
+.card .t{display:flex;align-items:center;gap:7px;font-weight:600}
+.card .m{font-size:12px;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.badge{display:inline-block;border-radius:20px;padding:1px 8px;font-size:11.5px;font-weight:600;background:#eee;color:#333}
+.st-existant{background:#e6e6e6;color:#444}.st-idee{background:#f3e8ff;color:#6b21a8}.st-etude{background:#e0f2fe;color:#075985}
+.st-financement{background:#fef3c7;color:#92400e}.st-cours{background:#dcfce7;color:#166534}.st-termine{background:#0b6e4f;color:#fff}
+.pr-haute{color:var(--danger);font-weight:700}
+.empty{color:var(--muted);text-align:center;padding:20px 10px;font-size:13px}
+.count{font-size:12px;color:var(--muted);margin:8px 0}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:var(--soft);border-radius:10px;padding:10px}
+.kpi .v{font-size:19px;font-weight:700;color:var(--green-d)}
+.kpi .l{font-size:11.5px;color:var(--muted)}
+.bar{display:grid;grid-template-columns:130px 1fr auto;gap:8px;align-items:center;font-size:12.5px;margin:5px 0}
+.bar .track{background:#efefe9;border-radius:6px;height:10px;overflow:hidden}
+.bar .fill{height:100%;border-radius:6px}
+.bar .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.princ{display:flex;gap:6px;align-items:flex-start;margin-bottom:6px}
+.princ textarea{min-height:38px;font-size:13px}
+.note{font-size:12.5px;color:var(--muted);background:#fbf8ec;border:1px solid #efe5bf;border-radius:8px;padding:9px 10px;line-height:1.45}
+.datagrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#map{height:100%;width:100%;background:#e8e6de}
+main{position:relative;min-height:0}
+#banner{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:1000;background:#fff;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.2);padding:9px 12px;display:none;align-items:center;gap:10px;max-width:calc(100% - 24px);flex-wrap:wrap}
+#banner.on{display:flex}
+#banner .msg{font-size:13px}
+#banner .meas{font-weight:700;color:var(--green-d)}
+#coords{position:absolute;bottom:22px;right:10px;z-index:900;background:rgba(255,255,255,.9);padding:3px 8px;border-radius:6px;font-size:11.5px;font-family:ui-monospace,monospace}
+.drawing .leaflet-container{cursor:crosshair}
+.drawing .leaflet-interactive{pointer-events:none}
+.pin{width:24px;height:24px;border-radius:50% 50% 50% 0;background:var(--c);transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.35);display:grid;place-items:center}
+.pin span{width:8px;height:8px;border-radius:50%;background:#fff}
+.pin.existant{border-radius:5px;transform:none}
+.pin.existant span{background:var(--c);border:2px solid #fff;width:10px;height:10px}
+.pin.idee,.pin.etude{opacity:.85;border-style:dashed}
+.vh{width:12px;height:12px;background:#fff;border:2px solid var(--green);border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.pop{min-width:220px;max-width:290px}
+.pop b.n{font-size:14.5px}
+.pop .muted{color:var(--muted);font-size:12px;margin:2px 0 6px}
+.pop table{border-collapse:collapse;width:100%;font-size:12.5px}
+.pop td{padding:2px 0;vertical-align:top}
+.pop td:first-child{color:var(--muted);width:42%}
+.pop p{margin:6px 0;font-size:12.5px;white-space:pre-wrap}
+.pop .acts{display:flex;gap:6px;margin-top:8px}
+.conf{height:7px;background:#eee;border-radius:5px;overflow:hidden;margin-top:3px}
+.conf div{height:100%;background:var(--gold)}
+#modal{position:fixed;inset:0;background:rgba(10,25,18,.45);z-index:2000;display:none;align-items:center;justify-content:center;padding:14px}
+#modal.on{display:flex}
+.dlg{background:#fff;border-radius:14px;width:min(640px,100%);max-height:calc(100vh - 28px);overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.dlg header{position:sticky;top:0;border-radius:14px 14px 0 0;height:auto;padding:13px 16px}
+.dlg .body{padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.dlg .full{grid-column:1/-1}
+.dlg label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:550}
+.dlg .checks label{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:5px 0;color:var(--ink);font-weight:400;cursor:pointer}
+.dlg .checks input{margin-top:3px}
+.dlg footer{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line);position:sticky;bottom:0;background:#fff}
+.dlg footer .sp{flex:1}
+.leaflet-control-custom a{font-size:16px;cursor:pointer;background:#fff;width:34px;height:34px;line-height:34px;text-align:center;display:block;color:#333;text-decoration:none}
+@media (max-width:820px){
+  #app{grid-template-columns:1fr}
+  #toggleSide{display:inline-block}
+  header .sub{display:none}
+  aside{position:fixed;top:58px;left:0;bottom:0;width:min(92vw,390px);z-index:1100;transform:translateX(-105%);transition:transform .25s;box-shadow:4px 0 20px rgba(0,0,0,.25)}
+  aside.open{transform:none}
+  .dlg .body{grid-template-columns:1fr}
+}
+@media print{
+  aside,header,#banner,.leaflet-control-container{display:none!important}
+  #app{display:block}
+  main,#map{height:100vh}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="hbtn" id="toggleSide" title="Panneau">☰</button>
+    <div class="logo">T</div>
+    <div>
+      <h1>Touba — Cartographie du renouveau</h1>
+      <div class="sub">Routes · Bâtiments · Industries · Services — dans le respect des recommandations du Khalife Général des Mourides</div>
+    </div>
+    <div class="sp"></div>
+    <button class="hbtn" id="btnCenter" title="Recentrer la carte sur Touba">⌖ Touba</button>
+  </header>
+
+  <aside id="side">
+    <div class="tabs">
+      <button data-tab="projets" class="on">Projets</button>
+      <button data-tab="stats">Bilan</button>
+      <button data-tab="principes">Principes</button>
+      <button data-tab="donnees">Données</button>
+    </div>
+
+    <!-- PROJETS -->
+    <section class="tabpane on" id="tab-projets">
+      <h3>Ajouter sur la carte</h3>
+      <div class="drawbar">
+        <button class="btn" data-draw="point" title="Un bâtiment, une usine, un équipement…"><b>📍</b>Point</button>
+        <button class="btn" data-draw="line" title="Une route, un réseau d'eau, une ligne électrique…"><b>〰</b>Route / tracé</button>
+        <button class="btn" data-draw="polygon" title="Un quartier, une zone industrielle, un parc…"><b>⬠</b>Zone</button>
+      </div>
+
+      <h3>Catégories affichées</h3>
+      <div class="legend" id="legend"></div>
+      <div class="legend-actions"><a id="catAll">Tout afficher</a><a id="catNone">Tout masquer</a></div>
+
+      <h3>Rechercher et filtrer</h3>
+      <input type="search" id="q" placeholder="Nom, description, porteur…">
+      <div class="row" style="margin-top:8px">
+        <select id="fStatus"></select>
+        <select id="fSort">
+          <option value="recent">Plus récents</option>
+          <option value="nom">Nom (A→Z)</option>
+          <option value="prio">Priorité</option>
+          <option value="budget">Budget (↓)</option>
+          <option value="conf">Conformité (↓)</option>
+        </select>
+      </div>
+      <div class="count" id="count"></div>
+      <div id="list"></div>
+    </section>
+
+    <!-- STATS -->
+    <section class="tabpane" id="tab-stats"></section>
+
+    <!-- PRINCIPES -->
+    <section class="tabpane" id="tab-principes">
+      <div class="note">Chaque projet est évalué selon ces principes (cases à cocher dans sa fiche). La liste ci-dessous est <b>indicative</b> : adaptez-la fidèlement aux recommandations du Khalife Général des Mourides et des autorités religieuses de Touba.</div>
+      <h3>Principes directeurs</h3>
+      <div id="princList"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn ghost" id="princAdd">+ Ajouter un principe</button>
+        <button class="btn ghost" id="princReset">Rétablir la liste par défaut</button>
+      </div>
+    </section>
+
+    <!-- DONNEES -->
+    <section class="tabpane" id="tab-donnees">
+      <div class="note">Les données sont enregistrées <b>automatiquement dans ce navigateur</b>. Pour les conserver en lieu sûr ou les partager avec d'autres membres du projet, exportez régulièrement une sauvegarde (.json) et importez-la sur un autre appareil.</div>
+      <h3>Sauvegarde</h3>
+      <div class="datagrid">
+        <button class="btn" id="expJson">⬇ Sauvegarde complète (.json)</button>
+        <button class="btn ghost" id="impBtn">⬆ Importer (.json / .geojson)</button>
+      </div>
+      <input type="file" id="impFile" accept=".json,.geojson,application/json" hidden>
+      <h3>Exports</h3>
+      <div class="datagrid">
+        <button class="btn ghost" id="expGeo">GeoJSON (QGIS, SIG)</button>
+        <button class="btn ghost" id="expCsv">Tableau (.csv / Excel)</button>
+        <button class="btn ghost" id="printMap">Imprimer la carte</button>
+        <button class="btn ghost" id="fitAll">Voir tous les projets</button>
+      </div>
+      <h3>Réinitialiser</h3>
+      <button class="btn danger" id="resetAll">Effacer toutes les données</button>
+      <h3>Aide</h3>
+      <div class="note">
+        • <b>Point</b> : cliquez une fois sur la carte.<br>
+        • <b>Route / Zone</b> : cliquez chaque sommet, puis <b>double-clic</b>, <b>Entrée</b> ou « Terminer ».<br>
+        • <b>Échap</b> annule le tracé en cours.<br>
+        • Cliquez sur un élément de la carte puis « Forme / position » pour le déplacer ou corriger son tracé.<br>
+        • Les positions des repères fournis sont <b>approximatives</b> : vérifiez-les sur la vue satellite (bouton en haut à droite de la carte) et déplacez-les si besoin.
+      </div>
+    </section>
+  </aside>
+
+  <main>
+    <div id="map"></div>
+    <div id="banner"><span class="msg" id="bannerMsg"></span><span class="meas" id="bannerMeas"></span><span id="bannerBtns"></span></div>
+    <div id="coords">—</div>
+  </main>
+</div>
+
+<div id="modal"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ------------------------------------------------------------------ *
+ *  Référentiels
+ * ------------------------------------------------------------------ */
+const TOUBA = [14.8600, -15.8780];
+const STORE_KEY = 'touba-cartographie-v1';
+
+const CATS = {
+  route:      {label:'Routes & voirie',            color:'#d35400'},
+  transport:  {label:'Transport & mobilité',       color:'#34495e'},
+  batiment:   {label:'Bâtiments & logement',       color:'#2e86de'},
+  industrie:  {label:'Industrie & artisanat',      color:'#8e44ad'},
+  commerce:   {label:'Marchés & commerce',         color:'#a0522d'},
+  eau:        {label:'Eau & assainissement',       color:'#00a3b4'},
+  energie:    {label:'Énergie & éclairage',        color:'#d4a400'},
+  sante:      {label:'Santé',                      color:'#c0392b'},
+  education:  {label:'Éducation & daaras',         color:'#16a085'},
+  culte:      {label:'Lieux de culte & patrimoine',color:'#0b6e4f'},
+  magal:      {label:'Accueil des pèlerins (Magal)',color:'#b8860b'},
+  vert:       {label:'Espaces verts & environnement',color:'#3c9d3c'},
+  existant:   {label:'Repères existants',          color:'#6b6b6b'}
+};
+const STATUS = {
+  existant:'Existant', idee:'Idée', etude:'En étude',
+  financement:'Recherche de financement', cours:'En cours', termine:'Terminé'
+};
+const PRIO = {haute:'Haute', moyenne:'Moyenne', basse:'Basse'};
+const PRIO_RANK = {haute:0, moyenne:1, basse:2};
+const TYPES = {point:'Point', line:'Tracé', polygon:'Zone'};
+
+const DEFAULT_PRINCIPLES = [
+  'Respecte le statut de ville sainte (aucune activité liée au tabac, à l\'alcool, aux jeux de hasard ou contraire aux règles de la cité)',
+  'Préserve le caractère sacré, la quiétude et l\'accès aux lieux de culte et mausolées',
+  'Améliore la propreté, l\'hygiène et le cadre de vie',
+  'Valorise le travail (ligeey) et crée des emplois pour la population locale',
+  'Prend en compte l\'afflux des pèlerins lors du Grand Magal et des grands événements',
+  'Mené en concertation avec le Khalife, les autorités religieuses et la communauté',
+  'Financement transparent et conforme à l\'éthique islamique',
+  'Respecte l\'environnement (arbres, ressources en eau, sols)'
+];
+
+/* ------------------------------------------------------------------ *
+ *  État & persistance
+ * ------------------------------------------------------------------ */
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+function seed(){
+  return {
+    principles: DEFAULT_PRINCIPLES.map((label,i)=>({id:'p'+(i+1), label})),
+    projects: [
+      {id:uid(), type:'point', coords:[[14.8597,-15.8776]], name:'Grande Mosquée de Touba', cat:'culte', status:'existant', prio:'haute',
+       budget:0, porteur:'', echeance:'', desc:'Repère central de la ville.\nPosition approximative : vérifiez sur la vue satellite et déplacez le marqueur si nécessaire.', checks:{}, created:Date.now()},
+      {id:uid(), type:'point', coords:[[14.7950,-15.9080]], name:'Mbacké (ville voisine)', cat:'existant', status:'existant', prio:'moyenne',
+       budget:0, porteur:'', echeance:'', desc:'Repère de situation — position approximative.', checks:{}, created:Date.now()-1}
+    ]
+  };
+}
+
+let state;
+try { state = JSON.parse(localStorage.getItem(STORE_KEY)); } catch(e){ state = null; }
+if(!state || !Array.isArray(state.projects)) state = seed();
+if(!Array.isArray(state.principles)) state.principles = seed().principles;
+
+function save(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch(e){ alert('Impossible d\'enregistrer dans le navigateur : ' + e.message + '\nPensez à exporter une sauvegarde.'); }
+}
+
+const ui = {
+  cats: new Set(Object.keys(CATS)),
+  status: '', q: '', sort: 'recent'
+};
+
+/* ------------------------------------------------------------------ *
+ *  Utilitaires
+ * ------------------------------------------------------------------ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf = new Intl.NumberFormat('fr-FR');
+const fcfa = n => nf.format(Math.round(+n || 0)) + ' FCFA';
+const fcfaShort = n => {
+  n = +n || 0;
+  if(n >= 1e9) return (n/1e9).toLocaleString('fr-FR',{maximumFractionDigits:2}) + ' Md FCFA';
+  if(n >= 1e6) return (n/1e6).toLocaleString('fr-FR',{maximumFractionDigits:1}) + ' M FCFA';
+  return fcfa(n);
+};
+const rad = d => d * Math.PI / 180;
+
+function lengthM(c){
+  let s = 0;
+  for(let i=1;i<c.length;i++) s += L.latLng(c[i-1]).distanceTo(L.latLng(c[i]));
+  return s;
+}
+function areaM2(c){
+  if(c.length < 3) return 0;
+  const R = 6378137; let a = 0;
+  for(let i=0;i<c.length;i++){
+    const p1 = c[i], p2 = c[(i+1)%c.length];
+    a += rad(p2[1]-p1[1]) * (2 + Math.sin(rad(p1[0])) + Math.sin(rad(p2[0])));
+  }
+  return Math.abs(a * R * R / 2);
+}
+const fmtLen = m => m < 1000 ? Math.round(m) + ' m' : (m/1000).toLocaleString('fr-FR',{maximumFractionDigits:2}) + ' km';
+const fmtArea = a => a < 10000 ? nf.format(Math.round(a)) + ' m²'
+  : a < 1e6 ? (a/1e4).toLocaleString('fr-FR',{maximumFractionDigits:2}) + ' ha'
+  : (a/1e6).toLocaleString('fr-FR',{maximumFractionDigits:2}) + ' km² (' + nf.format(Math.round(a/1e4)) + ' ha)';
+function measure(p){
+  if(p.type === 'line') return 'Longueur : ' + fmtLen(lengthM(p.coords));
+  if(p.type === 'polygon') return 'Surface : ' + fmtArea(areaM2(p.coords)) + ' · Périmètre : ' + fmtLen(lengthM(p.coords.concat([p.coords[0]])));
+  const [la,ln] = p.coords[0]; return la.toFixed(5) + ', ' + ln.toFixed(5);
+}
+function centroid(c){
+  const n = c.length; let la=0, ln=0;
+  c.forEach(p=>{la+=p[0]; ln+=p[1];});
+  return [la/n, ln/n];
+}
+function conformity(p){
+  const total = state.principles.length;
+  const ok = state.principles.filter(pr => p.checks && p.checks[pr.id]).length;
+  return {ok, total, pct: total ? ok/total : 0};
+}
+function download(name, text, type){
+  const blob = new Blob([text], {type});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+}
+const stamp = () => new Date().toISOString().slice(0,10);
+const catColor = c => (CATS[c] || CATS.existant).color;
+const catLabel = c => (CATS[c] || {label:c}).label;
+
+/* ------------------------------------------------------------------ *
+ *  Carte
+ * ------------------------------------------------------------------ */
+const map = L.map('map', {zoomControl:true, preferCanvas:false}).setView(TOUBA, 14);
+
+const bases = {
+  'Plan (OpenStreetMap)': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom:19, attribution:'&copy; contributeurs OpenStreetMap'}),
+  'Satellite (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom:19, attribution:'Imagerie &copy; Esri, Maxar, Earthstar Geographics'}),
+  'Plan clair (Carto)': L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    maxZoom:20, subdomains:'abcd', attribution:'&copy; OpenStreetMap &copy; CARTO'})
+};
+bases['Plan (OpenStreetMap)'].addTo(map);
+const labels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Esri'});
+const projGroup = L.featureGroup().addTo(map);
+L.control.layers(bases, {'Noms des lieux (sur satellite)': labels, 'Projets': projGroup}, {position:'topright'}).addTo(map);
+L.control.scale({imperial:false, position:'bottomleft'}).addTo(map);
+
+const Locate = L.Control.extend({
+  options:{position:'topleft'},
+  onAdd(){
+    const d = L.DomUtil.create('div','leaflet-bar leaflet-control leaflet-control-custom');
+    d.innerHTML = '<a title="Ma position">◎</a>';
+    L.DomEvent.disableClickPropagation(d);
+    d.firstChild.onclick = () => map.locate({setView:true, maxZoom:17});
+    return d;
+  }
+});
+map.addControl(new Locate());
+let locMarker;
+map.on('locationfound', e => {
+  if(locMarker) locMarker.remove();
+  locMarker = L.circle(e.latlng, {radius:e.accuracy, color:'#2e86de', weight:1, fillOpacity:.15}).addTo(map);
+});
+map.on('locationerror', e => alert('Position introuvable : ' + e.message));
+
+map.on('mousemove', e => {
+  $('#coords').textContent = e.latlng.lat.toFixed(5) + ', ' + e.latlng.lng.toFixed(5);
+  if(draw && draw.pts.length && draw.type !== 'point') drawPreview(e.latlng);
+});
+
+function pinIcon(color, status){
+  return L.divIcon({
+    className:'', iconSize:[26,30], iconAnchor:[13,28], popupAnchor:[0,-26],
+    html:`<div class="pin ${status}" style="--c:${color}"><span></span></div>`
+  });
+}
+const dashFor = s => ({idee:'3 7', etude:'8 6', financement:'14 6'})[s] || null;
+
+const layers = {};
+
+function makeLayer(p){
+  const c = catColor(p.cat);
+  let l;
+  if(p.type === 'point'){
+    l = L.marker(p.coords[0], {icon:pinIcon(c, p.status), title:p.name, riseOnHover:true});
+  } else if(p.type === 'line'){
+    l = L.polyline(p.coords, {color:c, weight:p.cat === 'route' ? 7 : 5, opacity:.9, dashArray:dashFor(p.status), lineCap:'round'});
+  } else {
+    l = L.polygon(p.coords, {color:c, weight:2.5, fillColor:c, fillOpacity:p.status === 'existant' ? .12 : .25, dashArray:dashFor(p.status)});
+  }
+  l.bindPopup(() => popupHtml(p), {maxWidth:320});
+  l.bindTooltip(esc(p.name), {sticky: p.type !== 'point', direction:'top', offset: p.type === 'point' ? [0,-26] : [0,0]});
+  l._pid = p.id;
+  return l;
+}
+
+function popupHtml(p){
+  const cf = conformity(p);
+  return `<div class="pop">
+    <b class="n">${esc(p.name)}</b>
+    <div class="muted"><span class="dot" style="background:${catColor(p.cat)}"></span> ${esc(catLabel(p.cat))} · ${TYPES[p.type]}</div>
+    <span class="badge st-${p.status}">${STATUS[p.status] || p.status}</span>
+    <table>
+      <tr><td>Priorité</td><td class="${p.prio === 'haute' ? 'pr-haute' : ''}">${PRIO[p.prio] || '—'}</td></tr>
+      ${p.budget ? `<tr><td>Budget estimé</td><td>${fcfa(p.budget)}</td></tr>` : ''}
+      ${p.porteur ? `<tr><td>Porteur / partenaires</td><td>${esc(p.porteur)}</td></tr>` : ''}
+      ${p.echeance ? `<tr><td>Échéance</td><td>${esc(p.echeance)}</td></tr>` : ''}
+      <tr><td>Mesure</td><td>${measure(p).replace(' · ','<br>')}</td></tr>
+    </table>
+    ${p.status !== 'existant' ? `<div style="font-size:12px;margin-top:6px">Conformité aux principes : <b>${cf.ok}/${cf.total}</b>
+      <div class="conf"><div style="width:${cf.pct*100}%"></div></div></div>` : ''}
+    ${p.desc ? `<p>${esc(p.desc)}</p>` : ''}
+    <div class="acts">
+      <button class="btn small" onclick="TOUBA_APP.openForm('${p.id}')">Modifier la fiche</button>
+      <button class="btn small ghost" onclick="TOUBA_APP.editGeom('${p.id}')">Forme / position</button>
+    </div></div>`;
+}
+
+function isVisible(p){
+  if(!ui.cats.has(p.cat)) return false;
+  if(ui.status && p.status !== ui.status) return false;
+  if(ui.q){
+    const hay = (p.name + ' ' + p.desc + ' ' + p.porteur + ' ' + catLabel(p.cat)).toLowerCase();
+    if(!hay.includes(ui.q)) return false;
+  }
+  return true;
+}
+
+function renderMap(){
+  projGroup.clearLayers();
+  for(const k in layers) delete layers[k];
+  // zones d'abord, puis tracés, puis points (au-dessus)
+  const order = {polygon:0, line:1, point:2};
+  state.projects.filter(isVisible).sort((a,b)=>order[a.type]-order[b.type]).forEach(p=>{
+    const l = makeLayer(p); layers[p.id] = l; projGroup.addLayer(l);
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ *  Barre latérale
+ * ------------------------------------------------------------------ */
+function renderLegend(){
+  const counts = {};
+  state.projects.forEach(p => counts[p.cat] = (counts[p.cat]||0) + 1);
+  $('#legend').innerHTML = Object.entries(CATS).map(([k,v]) =>
+    `<label><input type="checkbox" data-cat="${k}" ${ui.cats.has(k)?'checked':''}>
+      <span class="dot" style="background:${v.color}"></span>${v.label} <small style="color:var(--muted)">${counts[k]||''}</small></label>`).join('');
+}
+$('#legend').addEventListener('change', e => {
+  const k = e.target.dataset.cat; if(!k) return;
+  e.target.checked ? ui.cats.add(k) : ui.cats.delete(k);
+  refresh();
+});
+$('#catAll').onclick = () => { ui.cats = new Set(Object.keys(CATS)); refresh(); };
+$('#catNone').onclick = () => { ui.cats.clear(); refresh(); };
+
+$('#fStatus').innerHTML = '<option value="">Tous les statuts</option>' +
+  Object.entries(STATUS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('#fStatus').onchange = e => { ui.status = e.target.value; refresh(); };
+$('#fSort').onchange = e => { ui.sort = e.target.value; renderList(); };
+$('#q').oninput = e => { ui.q = e.target.value.trim().toLowerCase(); refresh(); };
+
+function renderList(){
+  let items = state.projects.filter(isVisible);
+  const s = ui.sort;
+  items.sort((a,b) =>
+    s === 'nom' ? a.name.localeCompare(b.name,'fr') :
+    s === 'prio' ? (PRIO_RANK[a.prio]??9) - (PRIO_RANK[b.prio]??9) :
+    s === 'budget' ? (+b.budget||0) - (+a.budget||0) :
+    s === 'conf' ? conformity(b).pct - conformity(a).pct :
+    (b.created||0) - (a.created||0));
+  $('#count').textContent = items.length + ' élément(s) affiché(s) sur ' + state.projects.length;
+  if(!items.length){
+    $('#list').innerHTML = `<div class="empty">Aucun élément. Utilisez les boutons « Point », « Route / tracé » ou « Zone » pour ajouter un projet sur la carte.</div>`;
+    return;
+  }
+  $('#list').innerHTML = items.map(p => {
+    const cf = conformity(p);
+    return `<div class="card" data-id="${p.id}">
+      <div class="t"><span class="dot" style="background:${catColor(p.cat)}"></span>${esc(p.name)}</div>
+      <div class="m">
+        <span class="badge st-${p.status}">${STATUS[p.status]||p.status}</span>
+        <span>${TYPES[p.type]}</span>
+        ${p.status!=='existant' ? `<span class="${p.prio==='haute'?'pr-haute':''}">Priorité ${(PRIO[p.prio]||'—').toLowerCase()}</span>` : ''}
+        ${p.budget ? `<span>${fcfaShort(p.budget)}</span>` : ''}
+        ${p.status!=='existant' ? `<span title="Conformité aux principes">✓ ${cf.ok}/${cf.total}</span>` : ''}
+      </div></div>`;
+  }).join('');
+}
+$('#list').addEventListener('click', e => {
+  const c = e.target.closest('.card'); if(!c) return;
+  focusProject(c.dataset.id);
+  if(window.innerWidth <= 820) $('#side').classList.remove('open');
+});
+
+function focusProject(id){
+  const l = layers[id]; if(!l) return;
+  if(l.getLatLng) map.setView(l.getLatLng(), Math.max(map.getZoom(), 16));
+  else map.fitBounds(l.getBounds(), {padding:[60,60], maxZoom:17});
+  setTimeout(()=>l.openPopup(), 250);
+}
+
+function renderStats(){
+  const all = state.projects;
+  const proj = all.filter(p => p.status !== 'existant');
+  const budget = proj.reduce((s,p)=>s+(+p.budget||0),0);
+  const roadKm = proj.filter(p=>p.type==='line' && p.cat==='route').reduce((s,p)=>s+lengthM(p.coords),0)/1000;
+  const zoneHa = proj.filter(p=>p.type==='polygon').reduce((s,p)=>s+areaM2(p.coords),0)/1e4;
+  const avgConf = proj.length ? proj.reduce((s,p)=>s+conformity(p).pct,0)/proj.length : 0;
+
+  const byStatus = Object.keys(STATUS).filter(k=>k!=='existant').map(k=>[STATUS[k], proj.filter(p=>p.status===k).length, '#0b6e4f']);
+  const byCat = Object.keys(CATS).filter(k=>k!=='existant').map(k=>{
+    const ps = proj.filter(p=>p.cat===k);
+    return {k, n:ps.length, b:ps.reduce((s,p)=>s+(+p.budget||0),0)};
+  }).filter(x=>x.n);
+  const maxN = Math.max(1, ...byStatus.map(x=>x[1]));
+  const maxB = Math.max(1, ...byCat.map(x=>x.b));
+  const maxC = Math.max(1, ...byCat.map(x=>x.n));
+  const urgent = proj.filter(p=>p.prio==='haute' && p.status!=='termine');
+  const weak = proj.filter(p=>conformity(p).pct < .5);
+
+  const bar = (lab, val, max, color, txt) => `<div class="bar"><span class="lab" title="${esc(lab)}">${esc(lab)}</span>
+    <div class="track"><div class="fill" style="width:${val/max*100}%;background:${color}"></div></div><span>${txt}</span></div>`;
+
+  $('#tab-stats').innerHTML = `
+    <h3>Vue d'ensemble</h3>
+    <div class="kpis">
+      <div class="kpi"><div class="v">${proj.length}</div><div class="l">projets (hors repères)</div></div>
+      <div class="kpi"><div class="v">${fcfaShort(budget)}</div><div class="l">budget total estimé</div></div>
+      <div class="kpi"><div class="v">${roadKm.toLocaleString('fr-FR',{maximumFractionDigits:1})} km</div><div class="l">de routes prévues</div></div>
+      <div class="kpi"><div class="v">${zoneHa.toLocaleString('fr-FR',{maximumFractionDigits:1})} ha</div><div class="l">de zones aménagées</div></div>
+      <div class="kpi" style="grid-column:1/-1"><div class="v">${Math.round(avgConf*100)} %</div><div class="l">conformité moyenne aux principes directeurs</div>
+        <div class="conf" style="height:9px"><div style="width:${avgConf*100}%"></div></div></div>
+    </div>
+    <h3>Avancement</h3>
+    ${byStatus.map(([l,n,c])=>bar(l,n,maxN,c,n)).join('')}
+    <h3>Projets par domaine</h3>
+    ${byCat.length ? byCat.map(x=>bar(catLabel(x.k),x.n,maxC,catColor(x.k),x.n)).join('') : '<div class="empty">Aucun projet pour l\'instant.</div>'}
+    <h3>Budget par domaine</h3>
+    ${byCat.some(x=>x.b) ? byCat.filter(x=>x.b).map(x=>bar(catLabel(x.k),x.b,maxB,catColor(x.k),fcfaShort(x.b))).join('') : '<div class="empty">Aucun budget renseigné.</div>'}
+    <h3>Priorités hautes à faire avancer (${urgent.length})</h3>
+    ${urgent.length ? urgent.map(p=>`<div class="card" data-go="${p.id}"><div class="t"><span class="dot" style="background:${catColor(p.cat)}"></span>${esc(p.name)}</div>
+      <div class="m"><span class="badge st-${p.status}">${STATUS[p.status]}</span>${p.budget?fcfaShort(p.budget):''}</div></div>`).join('') : '<div class="empty">Aucune.</div>'}
+    <h3>À revoir : conformité inférieure à 50 % (${weak.length})</h3>
+    ${weak.length ? weak.map(p=>{const c=conformity(p);return `<div class="card" data-go="${p.id}"><div class="t"><span class="dot" style="background:${catColor(p.cat)}"></span>${esc(p.name)}</div>
+      <div class="m">✓ ${c.ok}/${c.total} principes</div></div>`}).join('') : '<div class="empty">Tous les projets respectent au moins la moitié des principes.</div>'}
+  `;
+}
+$('#tab-stats').addEventListener('click', e => {
+  const c = e.target.closest('[data-go]'); if(!c) return;
+  const p = state.projects.find(x=>x.id===c.dataset.go);
+  if(p && !isVisible(p)){ ui.cats.add(p.cat); ui.status=''; ui.q=''; $('#q').value=''; $('#fStatus').value=''; refresh(); }
+  focusProject(c.dataset.go);
+});
+
+function renderPrinciples(){
+  $('#princList').innerHTML = state.principles.map((p,i)=>`
+    <div class="princ"><b style="padding-top:8px;color:var(--gold)">${i+1}.</b>
+      <textarea data-pid="${p.id}">${esc(p.label)}</textarea>
+      <button class="btn small ghost" data-del="${p.id}" title="Supprimer">✕</button></div>`).join('');
+}
+$('#princList').addEventListener('change', e => {
+  const id = e.target.dataset.pid; if(!id) return;
+  const p = state.principles.find(x=>x.id===id); if(p){ p.label = e.target.value.trim() || p.label; save(); }
+});
+$('#princList').addEventListener('click', e => {
+  const id = e.target.dataset.del; if(!id) return;
+  if(!confirm('Supprimer ce principe ? Les cases cochées correspondantes dans les fiches seront ignorées.')) return;
+  state.principles = state.principles.filter(x=>x.id!==id); save(); refresh(); renderPrinciples();
+});
+$('#princAdd').onclick = () => {
+  state.principles.push({id:'p'+uid(), label:'Nouveau principe'}); save(); renderPrinciples(); refresh();
+  const t = $('#princList').querySelectorAll('textarea'); t[t.length-1].focus(); t[t.length-1].select();
+};
+$('#princReset').onclick = () => {
+  if(!confirm('Rétablir la liste des principes par défaut ?')) return;
+  state.principles = seed().principles; save(); renderPrinciples(); refresh();
+};
+
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on', x===b));
+  document.querySelectorAll('.tabpane').forEach(x=>x.classList.toggle('on', x.id === 'tab-' + b.dataset.tab));
+  if(b.dataset.tab === 'stats') renderStats();
+});
+
+function refresh(){ renderLegend(); renderMap(); renderList(); renderStats(); }
+
+/* ------------------------------------------------------------------ *
+ *  Bandeau d'action (dessin / édition)
+ * ------------------------------------------------------------------ */
+function banner(msg, btns){
+  $('#bannerMsg').textContent = msg; $('#bannerMeas').textContent = '';
+  const box = $('#bannerBtns'); box.innerHTML = '';
+  btns.forEach(([label, fn, cls]) => {
+    const b = document.createElement('button'); b.className = 'btn small ' + (cls||''); b.textContent = label; b.onclick = fn; box.appendChild(b);
+  });
+  $('#banner').classList.add('on');
+}
+function hideBanner(){ $('#banner').classList.remove('on'); }
+
+/* ------------------------------------------------------------------ *
+ *  Dessin
+ * ------------------------------------------------------------------ */
+let draw = null;     // {type, pts, editId, temp}
+let geomEdit = null; // {id, handles}
+
+function startDraw(type, editId){
+  stopModes();
+  map.closePopup();
+  draw = {type, pts:[], editId, temp:L.layerGroup().addTo(map)};
+  map.doubleClickZoom.disable();
+  document.body.classList.add('drawing');
+  const what = {point:'Cliquez sur la carte pour placer le point', line:'Cliquez pour tracer la route (sommet par sommet), double-clic pour terminer', polygon:'Cliquez les sommets de la zone, double-clic pour terminer'}[type];
+  const btns = [['Annuler (Échap)', cancelDraw, 'ghost']];
+  if(type !== 'point'){ btns.unshift(['↶ Dernier point', undoPoint, 'ghost']); btns.unshift(['Terminer', finishDraw]); }
+  banner(what, btns);
+  if(window.innerWidth <= 820) $('#side').classList.remove('open');
+}
+function drawPreview(cursor){
+  if(!draw) return;
+  draw.temp.clearLayers();
+  const pts = draw.pts.slice();
+  if(cursor) pts.push([cursor.lat, cursor.lng]);
+  const c = '#0b6e4f';
+  if(pts.length >= 2){
+    if(draw.type === 'polygon' && pts.length >= 3) L.polygon(pts, {color:c, weight:2, dashArray:'6 5', fillOpacity:.15, interactive:false}).addTo(draw.temp);
+    else L.polyline(pts, {color:c, weight:3, dashArray:'6 5', interactive:false}).addTo(draw.temp);
+  }
+  draw.pts.forEach(p => L.circleMarker(p, {radius:5, color:'#fff', weight:2, fillColor:c, fillOpacity:1, interactive:false}).addTo(draw.temp));
+  $('#bannerMeas').textContent = draw.type === 'line' && pts.length >= 2 ? fmtLen(lengthM(pts))
+    : draw.type === 'polygon' && pts.length >= 3 ? fmtArea(areaM2(pts)) : '';
+}
+function undoPoint(){ if(draw){ draw.pts.pop(); drawPreview(); } }
+function cancelDraw(){
+  if(!draw) return;
+  draw.temp.remove(); draw = null;
+  map.doubleClickZoom.enable();
+  document.body.classList.remove('drawing');
+  hideBanner();
+}
+function finishDraw(){
+  if(!draw) return;
+  // supprime les doublons consécutifs (le double-clic ajoute deux fois le même point)
+  const pts = draw.pts.filter((p,i,a) => i === 0 || Math.abs(p[0]-a[i-1][0]) > 1e-7 || Math.abs(p[1]-a[i-1][1]) > 1e-7);
+  const min = {point:1, line:2, polygon:3}[draw.type];
+  if(pts.length < min){ alert(draw.type === 'line' ? 'Un tracé nécessite au moins 2 points.' : 'Une zone nécessite au moins 3 points.'); return; }
+  const {type, editId} = draw;
+  cancelDraw();
+  if(editId){
+    const p = state.projects.find(x=>x.id===editId);
+    if(p){ p.coords = pts; save(); refresh(); focusProject(p.id); }
+  } else {
+    openForm(null, {type, coords:pts});
+  }
+}
+map.on('click', e => {
+  if(!draw) return;
+  draw.pts.push([+e.latlng.lat.toFixed(7), +e.latlng.lng.toFixed(7)]);
+  if(draw.type === 'point') finishDraw(); else drawPreview();
+});
+map.on('dblclick', () => { if(draw && draw.type !== 'point') finishDraw(); });
+document.addEventListener('keydown', e => {
+  if($('#modal').classList.contains('on')){ if(e.key === 'Escape') closeForm(); return; }
+  if(draw){
+    if(e.key === 'Escape') cancelDraw();
+    else if(e.key === 'Enter') finishDraw();
+    else if((e.key === 'z' && (e.ctrlKey||e.metaKey)) || e.key === 'Backspace'){ e.preventDefault(); undoPoint(); }
+  } else if(geomEdit && (e.key === 'Escape' || e.key === 'Enter')) stopGeomEdit();
+});
+document.querySelectorAll('[data-draw]').forEach(b => b.onclick = () => startDraw(b.dataset.draw));
+
+/* ------------------------------------------------------------------ *
+ *  Modification de forme / position
+ * ------------------------------------------------------------------ */
+function editGeom(id){
+  const p = state.projects.find(x=>x.id===id); if(!p) return;
+  stopModes(); map.closePopup();
+  if(!layers[id]){ ui.cats.add(p.cat); ui.status=''; ui.q=''; refresh(); }
+  const l = layers[id];
+  geomEdit = {id, handles:[]};
+  if(p.type === 'point'){
+    l.dragging.enable();
+    l.on('dragend', () => { const ll = l.getLatLng(); p.coords = [[+ll.lat.toFixed(7), +ll.lng.toFixed(7)]]; save(); });
+    banner('Faites glisser le marqueur « ' + p.name + ' » à sa position exacte', [['Terminé', stopGeomEdit]]);
+  } else {
+    const upd = () => {
+      l.setLatLngs(p.coords);
+      $('#bannerMeas').textContent = p.type === 'line' ? fmtLen(lengthM(p.coords)) : fmtArea(areaM2(p.coords));
+    };
+    p.coords.forEach((c,i) => {
+      const h = L.marker(c, {draggable:true, icon:L.divIcon({className:'', html:'<div class="vh"></div>', iconSize:[12,12], iconAnchor:[6,6]}), zIndexOffset:1000}).addTo(map);
+      h.on('drag', () => { const ll = h.getLatLng(); p.coords[i] = [+ll.lat.toFixed(7), +ll.lng.toFixed(7)]; upd(); });
+      h.on('dragend', save);
+      geomEdit.handles.push(h);
+    });
+    banner('Faites glisser les sommets pour corriger le tracé', [['Terminé', stopGeomEdit], ['Redessiner entièrement', () => { stopGeomEdit(); startDraw(p.type, p.id); }, 'ghost']]);
+    upd();
+  }
+}
+function stopGeomEdit(){
+  if(!geomEdit) return;
+  geomEdit.handles.forEach(h=>h.remove());
+  const id = geomEdit.id; geomEdit = null;
+  hideBanner(); save(); refresh();
+  focusProject(id);
+}
+function stopModes(){ if(draw) cancelDraw(); if(geomEdit) stopGeomEdit(); }
+
+/* ------------------------------------------------------------------ *
+ *  Fiche projet (formulaire)
+ * ------------------------------------------------------------------ */
+let formCtx = null;
+function openForm(id, draft){
+  if(geomEdit) stopGeomEdit();
+  map.closePopup();
+  const isNew = !id;
+  const p = isNew ? {
+    id:uid(), type:draft.type, coords:draft.coords, name:'', cat: draft.type === 'line' ? 'route' : draft.type === 'polygon' ? 'batiment' : 'batiment',
+    status:'idee', prio:'moyenne', budget:'', porteur:'', echeance:'', desc:'', checks:{}, created:Date.now()
+  } : JSON.parse(JSON.stringify(state.projects.find(x=>x.id===id)));
+  if(!p) return;
+  formCtx = {isNew, p};
+  const opt = (obj, sel) => Object.entries(obj).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${typeof v === 'string' ? v : v.label}</option>`).join('');
+  $('#modal').innerHTML = `<div class="dlg" role="dialog" aria-modal="true">
+    <header><div><h1>${isNew ? 'Nouveau' : 'Modifier'} — ${TYPES[p.type]}</h1><div class="sub">${measure(p)}</div></div></header>
+    <form class="body" id="pform" autocomplete="off">
+      <label class="f full">Nom du projet *<input type="text" name="name" required value="${esc(p.name)}" placeholder="Ex. : Bitumage de l'avenue…, Usine de transformation d'arachide…"></label>
+      <label class="f">Domaine<select name="cat">${opt(CATS, p.cat)}</select></label>
+      <label class="f">Statut<select name="status">${opt(STATUS, p.status)}</select></label>
+      <label class="f">Priorité<select name="prio">${opt(PRIO, p.prio)}</select></label>
+      <label class="f">Budget estimé (FCFA)<input type="number" name="budget" min="0" step="1000" value="${esc(p.budget)}" placeholder="0"></label>
+      <label class="f">Porteur / partenaires<input type="text" name="porteur" value="${esc(p.porteur)}" placeholder="Dahira, entreprise, commune…"></label>
+      <label class="f">Échéance<input type="text" name="echeance" value="${esc(p.echeance)}" placeholder="Ex. : avant le Magal 2027"></label>
+      <label class="f full">Description, besoins, remarques<textarea name="desc" placeholder="Objectifs, état actuel, bénéficiaires, contraintes…">${esc(p.desc)}</textarea></label>
+      <div class="full checks">
+        <div style="font-size:12.5px;color:var(--muted);font-weight:550;margin-bottom:2px">Conformité aux principes directeurs</div>
+        ${state.principles.map(pr=>`<label><input type="checkbox" name="chk" value="${pr.id}" ${p.checks && p.checks[pr.id]?'checked':''}>${esc(pr.label)}</label>`).join('')}
+      </div>
+    </form>
+    <footer>
+      ${isNew ? '' : '<button class="btn danger" id="fDel">Supprimer</button>'}
+      <div class="sp"></div>
+      <button class="btn ghost" id="fCancel">Annuler</button>
+      <button class="btn" id="fSave">Enregistrer</button>
+    </footer></div>`;
+  $('#modal').classList.add('on');
+  setTimeout(()=>$('#pform [name=name]').focus(), 50);
+  $('#fCancel').onclick = closeForm;
+  $('#fSave').onclick = submitForm;
+  $('#pform').onsubmit = e => { e.preventDefault(); submitForm(); };
+  if(!isNew) $('#fDel').onclick = () => {
+    if(!confirm('Supprimer définitivement « ' + p.name + ' » ?')) return;
+    state.projects = state.projects.filter(x=>x.id!==p.id); save(); closeForm(); refresh();
+  };
+}
+function submitForm(){
+  const f = $('#pform'); const p = formCtx.p;
+  const name = f.name.value.trim();
+  if(!name){ f.name.focus(); f.name.style.borderColor = 'var(--danger)'; return; }
+  Object.assign(p, {
+    name, cat:f.cat.value, status:f.status.value, prio:f.prio.value,
+    budget: f.budget.value === '' ? 0 : Math.max(0, +f.budget.value),
+    porteur:f.porteur.value.trim(), echeance:f.echeance.value.trim(), desc:f.desc.value.trim(),
+    checks: Object.fromEntries([...f.querySelectorAll('[name=chk]:checked')].map(c=>[c.value,true]))
+  });
+  if(formCtx.isNew) state.projects.push(p);
+  else state.projects[state.projects.findIndex(x=>x.id===p.id)] = p;
+  ui.cats.add(p.cat);
+  save(); closeForm(); refresh();
+  focusProject(p.id);
+}
+function closeForm(){ $('#modal').classList.remove('on'); $('#modal').innerHTML = ''; formCtx = null; }
+$('#modal').addEventListener('mousedown', e => { if(e.target.id === 'modal') closeForm(); });
+
+/* ------------------------------------------------------------------ *
+ *  Import / export
+ * ------------------------------------------------------------------ */
+function toGeoJSON(){
+  return {
+    type:'FeatureCollection',
+    name:'Touba - projets de renovation',
+    features: state.projects.map(p => {
+      const ll = c => [c[1], c[0]];
+      const geometry = p.type === 'point' ? {type:'Point', coordinates:ll(p.coords[0])}
+        : p.type === 'line' ? {type:'LineString', coordinates:p.coords.map(ll)}
+        : {type:'Polygon', coordinates:[p.coords.concat([p.coords[0]]).map(ll)]};
+      const cf = conformity(p);
+      return {type:'Feature', geometry, properties:{
+        id:p.id, nom:p.name, categorie:p.cat, categorie_libelle:catLabel(p.cat), statut:p.status, statut_libelle:STATUS[p.status],
+        priorite:p.prio, budget_fcfa:+p.budget||0, porteur:p.porteur, echeance:p.echeance, description:p.desc,
+        conformite:`${cf.ok}/${cf.total}`, principes_respectes:state.principles.filter(pr=>p.checks&&p.checks[pr.id]).map(pr=>pr.label),
+        longueur_m: p.type!=='point' ? Math.round(lengthM(p.type==='polygon'?p.coords.concat([p.coords[0]]):p.coords)) : null,
+        surface_m2: p.type==='polygon' ? Math.round(areaM2(p.coords)) : null
+      }};
+    })
+  };
+}
+function fromGeoJSON(gj){
+  const out = [];
+  const keyOf = (obj, list) => { for(const k of list) if(obj[k] != null && obj[k] !== '') return obj[k]; return ''; };
+  (gj.features||[]).forEach(f => {
+    if(!f || !f.geometry) return;
+    const g = f.geometry, pr = f.properties || {};
+    const ll = c => [c[1], c[0]];
+    const push = (type, coords) => {
+      const cat = CATS[pr.categorie] ? pr.categorie : CATS[pr.cat] ? pr.cat : 'existant';
+      const status = STATUS[pr.statut] ? pr.statut : STATUS[pr.status] ? pr.status : (cat==='existant'?'existant':'idee');
+      const checks = {};
+      (pr.principes_respectes||[]).forEach(lab => { const m = state.principles.find(x=>x.label===lab); if(m) checks[m.id]=true; });
+      out.push({id:uid(), type, coords, name:String(keyOf(pr,['nom','name','NAME','Nom','title']) || 'Élément importé'),
+        cat, status, prio: PRIO[pr.priorite] ? pr.priorite : 'moyenne', budget:+pr.budget_fcfa||0,
+        porteur:String(pr.porteur||''), echeance:String(pr.echeance||''), desc:String(keyOf(pr,['description','desc','Description'])||''),
+        checks, created:Date.now()});
+    };
+    const each = (type, list) => list.forEach(c => push(type, c));
+    if(g.type==='Point') push('point', [ll(g.coordinates)]);
+    else if(g.type==='MultiPoint') each('point', g.coordinates.map(c=>[ll(c)]));
+    else if(g.type==='LineString') push('line', g.coordinates.map(ll));
+    else if(g.type==='MultiLineString') each('line', g.coordinates.map(l=>l.map(ll)));
+    else if(g.type==='Polygon') push('polygon', g.coordinates[0].slice(0,-1).map(ll));
+    else if(g.type==='MultiPolygon') each('polygon', g.coordinates.map(pg=>pg[0].slice(0,-1).map(ll)));
+  });
+  return out;
+}
+
+$('#expJson').onclick = () => download(`touba-projets-${stamp()}.json`, JSON.stringify({app:'touba-cartographie', version:1, exported:new Date().toISOString(), ...state}, null, 2), 'application/json');
+$('#expGeo').onclick = () => download(`touba-projets-${stamp()}.geojson`, JSON.stringify(toGeoJSON(), null, 2), 'application/geo+json');
+$('#expCsv').onclick = () => {
+  const cols = ['Nom','Domaine','Type','Statut','Priorité','Budget (FCFA)','Porteur','Échéance','Longueur (m)','Surface (m²)','Conformité','Latitude','Longitude','Description'];
+  const q = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
+  const rows = state.projects.map(p => {
+    const c = centroid(p.coords), cf = conformity(p);
+    return [p.name, catLabel(p.cat), TYPES[p.type], STATUS[p.status], PRIO[p.prio], +p.budget||0, p.porteur, p.echeance,
+      p.type!=='point' ? Math.round(lengthM(p.type==='polygon'?p.coords.concat([p.coords[0]]):p.coords)) : '',
+      p.type==='polygon' ? Math.round(areaM2(p.coords)) : '', `${cf.ok}/${cf.total}`, c[0].toFixed(6), c[1].toFixed(6), p.desc].map(q).join(';');
+  });
+  download(`touba-projets-${stamp()}.csv`, '﻿' + cols.map(q).join(';') + '\n' + rows.join('\n'), 'text/csv;charset=utf-8');
+};
+$('#impBtn').onclick = () => $('#impFile').click();
+$('#impFile').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = ''; if(!file) return;
+  let data;
+  try { data = JSON.parse(await file.text()); } catch(err){ alert('Fichier illisible : ' + err.message); return; }
+  let projects, principles = null;
+  if(data && data.type === 'FeatureCollection'){ projects = fromGeoJSON(data); }
+  else if(data && Array.isArray(data.projects)){
+    projects = data.projects.filter(p => p && Array.isArray(p.coords) && p.coords.length && TYPES[p.type]);
+    if(Array.isArray(data.principles)) principles = data.principles;
+  } else { alert('Format non reconnu. Utilisez une sauvegarde de cet outil (.json) ou un fichier GeoJSON.'); return; }
+  if(!projects.length){ alert('Aucun élément trouvé dans ce fichier.'); return; }
+  const replace = confirm(`${projects.length} élément(s) trouvé(s).\n\nOK = REMPLACER toutes les données actuelles\nAnnuler = AJOUTER aux données existantes`);
+  if(replace){
+    state.projects = projects;
+    if(principles) state.principles = principles;
+  } else {
+    const ids = new Set(state.projects.map(p=>p.id));
+    projects.forEach(p => { if(ids.has(p.id)) p.id = uid(); state.projects.push(p); });
+    if(principles) principles.forEach(pr => { if(!state.principles.some(x=>x.id===pr.id)) state.principles.push(pr); });
+  }
+  save(); ui.cats = new Set(Object.keys(CATS)); refresh(); renderPrinciples(); fitAll();
+};
+$('#printMap').onclick = () => { stopModes(); window.print(); };
+function fitAll(){
+  const b = projGroup.getBounds();
+  if(b.isValid()) map.fitBounds(b, {padding:[40,40], maxZoom:16}); else map.setView(TOUBA, 14);
+}
+$('#fitAll').onclick = fitAll;
+$('#resetAll').onclick = () => {
+  if(!confirm('Effacer TOUS les projets et principes enregistrés dans ce navigateur ?\nPensez à exporter une sauvegarde avant.')) return;
+  if(!confirm('Confirmez-vous l\'effacement définitif ?')) return;
+  state = seed(); save(); ui.cats = new Set(Object.keys(CATS)); refresh(); renderPrinciples(); map.setView(TOUBA, 14);
+};
+
+/* ------------------------------------------------------------------ *
+ *  Divers & démarrage
+ * ------------------------------------------------------------------ */
+$('#btnCenter').onclick = () => map.setView(TOUBA, 14);
+$('#toggleSide').onclick = () => $('#side').classList.toggle('open');
+
+window.TOUBA_APP = {openForm:id => openForm(id), editGeom};
+
+renderPrinciples();
+refresh();
+})();
+</script>
+</body>
+</html>
