@@ -169,7 +169,8 @@ w('''<section id="quartier">
 
 # domaines
 for d in D:
-    w(f'<section id="{d["code"]}">')
+    nv=sum(1 for s in d['subs'] if s[5]=='val')
+    w(f'<section id="{d["code"]}" data-desc="{len(d["subs"])} sous-domaines' + (f' · {nv} à valider' if nv else '') + (' · ajouté' if d['origine'].startswith('Ajouté') else '') + '">')
     w(f'<h2><span class="num">{d["code"][1:]}</span>{e(d["titre"])}</h2>')
     orig = '<span class="tag h-new">Ajouté</span> ' + e(d['origine'][len('Ajouté — '):]) if d['origine'].startswith('Ajouté') else e(d['origine'])
     w(f'<div class="dom-head"><span><b>Origine :</b> {orig}</span><span><b>Pôles :</b> {e(d["poles"])}</span><span><b>Sous-domaines :</b> {len(d["subs"])}</span></div>')
@@ -178,14 +179,14 @@ for d in D:
         name,eq,sv,eco,act,ch,hz,dp,new = s
         tags = charte_tag(ch)+' '+hz_tags(hz)+(' <span class="tag h-new">Ajouté</span>' if new else '')
         dps = ''.join(f'<span class="dep">{DEPS[x]}</span>' for x in deps(dp)) or '<span class="small">aucune dépendance majeure</span>'
-        w(f'''<div class="sub"><div class="sub-h"><h4>{d["code"][1:]}.{i} {e(name)}</h4>{tags}</div>
+        w(f'''<details class="sub"><summary class="sub-h"><h4>{d["code"][1:]}.{i} {e(name)}</h4>{tags}</summary>
 <div class="sub-b">
 <div><div class="lbl">Infrastructures et équipements</div>{ul(eq)}</div>
 <div><div class="lbl">Services et fonctions</div>{ul(sv)}</div>
 <div><div class="lbl">Activités économiques et emplois</div>{ul(eco)}</div>
 <div><div class="lbl">Acteurs et institutions à associer</div>{ul(act)}</div>
 </div>
-<div class="deps"><b>Dépend de :</b> {dps}</div></div>''')
+<div class="deps"><b>Dépend de :</b> {dps}</div></details>''')
     w('</section>')
 
 # matrice
