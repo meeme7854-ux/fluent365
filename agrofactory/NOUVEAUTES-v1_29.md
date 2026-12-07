@@ -28,7 +28,7 @@ En fin de contrat, un client propose de renouveler avec **+10 % de volume**, san
 - **Produits fictifs** : les non-conformités pouvaient citer des produits qui n'existent pas dans le jeu (« Confiture », « Sirops »). Elles ne citent plus que tes produits.
 
 ### Résultats
-_(voir section 4)_
+Sur 10 parties automatiques par niveau, en v1.29 : **0 faillite en Découverte** (1 en v1.28) et **1 en Normal** (2 en v1.28). Il n'y a plus de faillite après la PME. Le détail est dans la section 4.
 
 ## 2. Confort sur téléphone
 Toutes les vues ont été vérifiées sur des écrans de 320, 360, 390 et 768 px de large :
@@ -51,10 +51,33 @@ Corrections :
 Deux ou trois joueurs suffisent : les endroits où **au moins deux personnes bloquent** sont les priorités de la prochaine version.
 
 ## 4. Mesures
-_(à compléter)_
+10 parties par niveau et par version, jouées par le joueur automatique jusqu'au palier Leader. Les temps sont des médianes, en jours de jeu et en minutes réelles.
+
+| | v1.28 Normal | v1.29 Normal | v1.28 Découverte | v1.29 Découverte |
+|---|---|---|---|---|
+| Faillites | 2 (1 avant, 1 après la PME) | 1 (avant la PME) | 1 (avant la PME) | **0** |
+| 🏭 PME | 9/10 · j13 · 18 min | 9/10 · j12 · 21 min | 9/10 · j10 · 18 min | **10/10** · j10 · 18 min |
+| 🏗️ Industrie | 9/10 · j18 · 29 min | 9/10 · j22 · 32 min | 9/10 · j15 · 23 min | **10/10** · j16 · 23 min |
+| 🌍 Exportateur | 8/10 · j39 · 57 min | **9/10** · j60 · 72 min | 9/10 · j37 · 49 min | **10/10** · j40 · 53 min |
+| 🏆 Leader | 8/10 · j73 · 110 min | **9/10** · j92 · 133 min | 9/10 · j70 · 99 min | **10/10** · j77 · 103 min |
+| Réputation finale (médiane) | 8,5 | 3 | 6 | 7,5 |
+
+Dans les quatre cas : première vente vers **3 min**, fin de l'apprentissage vers **9 min**, aucun écran bloquant dans les 15 premières minutes, aucune erreur JavaScript.
+
+À lire honnêtement :
+- **Plus de parties arrivent au bout**, mais en Normal la médiane du Leader est plus lente (92 jours contre 73). Les parties qui survivaient de justesse et faisaient faillite en v1.28 vont maintenant au bout, plus lentement, et tirent la médiane vers le haut.
+- **Les faillites restantes** (environ 1 partie sur 10 en Normal) arrivent juste après la fin du rodage, avant la PME. Elles viennent de l'économie du début de partie, qui n'a pas changé dans cette version.
+- **La réputation reste basse en fin de partie** : des non-conformités BPF reviennent régulièrement quand l'équipe n'est pas formée.
+- **La trésorerie dépasse largement** les 200 000 FCFA comptés dans le score : passé ce point, l'argent ne fait plus monter de palier.
+- Ces chiffres viennent d'un joueur automatique, pas de vraies personnes. La fiche de test sert à vérifier avec de vrais joueurs.
 
 ## 5. Tests
-_(à compléter)_
+Tous passent sur la version finale :
+- tests propres à la v1.29 : 33/33 (opérateur absent, renouvellements plafonnés, audits clients, conseiller qualité, malus affiché, produits cités, mobile) ;
+- tests de la v1.28 : 41/41 ;
+- comparaison avec la v1.27 : 30/30, identique à la v1.28 ;
+- parcours complet de l'apprentissage, scénarios et vérifications visuelles ;
+- mobile : 320, 360, 390 et 768 px, sans débordement ni bouton trop petit.
 
 ## Sauvegardes
 Aucun changement de format. Les parties v1.24 à v1.28 se chargent telles quelles.
