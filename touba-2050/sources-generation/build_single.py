@@ -21,10 +21,11 @@ DOCS = [
        desc="Système forestier, espèces candidates, eau, entretien, arbres dans chaque quartier.", extra={}, css=True),
   dict(key='l5', file='livrable-05-source.html', num='5', title='Fonctionnement de la plateforme', version='v1.0',
        desc="Utilisateurs, écrans, couches, fiches, curseur du temps, tableau de bord, charte.", extra={}, css=True),
+  dict(key='l6', file='livrable-06-source.html', num='6', title='Choix techniques', version='v1.0',
+       desc="Outils comparés et recommandés : carte, 3D, données, application, hébergement.", extra={}, css=True),
 ]
 UPCOMING = [
-  ('6','Choix techniques',"Outils retenus et pourquoi.",'Prochaine étape','wait'),
-  ('7',"Maquette de l'interface","Premier aperçu visuel de l'application.",'À venir · visuel','vis'),
+  ('7',"Maquette de l'interface","Premier aperçu visuel de l'application.",'Prochaine étape · visuel','vis'),
   ('8','Plan de construction',"Les étapes de développement de l'application.",'À venir','wait'),
 ]
 

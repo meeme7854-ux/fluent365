@@ -144,6 +144,14 @@ footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui
 .flow5 b{color:var(--muted);font-weight:400}
 .st5{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
 
+/* Styles propres au livrable 6 (repris dans le fichier unique) */
+.rec6{background:#e8f4ec;color:#17663a;font-weight:700}
+.pile6{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.pile6 .card h4{font-size:14px}
+.pile6 .card p{font-size:13.5px}
+@media(max-width:900px){.pile6{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.pile6{grid-template-columns:1fr}}
+
 
 body{background:var(--bg)}
 .app{max-width:1100px;margin:0 auto;min-height:100vh;background:var(--bg)}
@@ -235,7 +243,7 @@ details.sub[open]>summary h4:before{content:"▾ "}
   <h3 class="hh">Étape 1 — Préparer la vision</h3>
   <div class="htiles"><a class="htile" href="#l1"><span class="n">1</span><span><span class="t">Analyse de la vision</span><span class="d">Ambitions, charte, périmètre, données de départ, forêts, risques, principes.</span><span class="st ok">Disponible · v1.1</span></span></a><a class="htile" href="#l2"><span class="n">2</span><span><span class="t">Inventaire des domaines</span><span class="d">22 domaines, 135 sous-domaines : équipements, services, emplois, acteurs.</span><span class="st ok">Disponible · v1.0</span></span></a><a class="htile" href="#l3"><span class="n">3</span><span><span class="t">Organisation territoriale et pôles</span><span class="d">Cœur sacré, secteurs, dix pôles, réseaux, double régime du Magal.</span><span class="st ok">Disponible · v1.0</span></span></a><a class="htile" href="#l4"><span class="n">4</span><span><span class="t">Les trois forêts et la végétalisation</span><span class="d">Système forestier, espèces candidates, eau, entretien, arbres dans chaque quartier.</span><span class="st ok">Disponible · v1.0</span></span></a></div>
   <h3 class="hh">Étape 2 — Concevoir la plateforme</h3>
-  <div class="htiles"><a class="htile" href="#l5"><span class="n">5</span><span><span class="t">Fonctionnement de la plateforme</span><span class="d">Utilisateurs, écrans, couches, fiches, curseur du temps, tableau de bord, charte.</span><span class="st ok">Disponible · v1.0</span></span></a><div class="htile soon"><span class="n">6</span><span><span class="t">Choix techniques</span><span class="d">Outils retenus et pourquoi.</span><span class="st wait">Prochaine étape</span></span></div><div class="htile soon"><span class="n">7</span><span><span class="t">Maquette de l'interface</span><span class="d">Premier aperçu visuel de l'application.</span><span class="st vis">À venir · visuel</span></span></div><div class="htile soon"><span class="n">8</span><span><span class="t">Plan de construction</span><span class="d">Les étapes de développement de l'application.</span><span class="st wait">À venir</span></span></div></div>
+  <div class="htiles"><a class="htile" href="#l5"><span class="n">5</span><span><span class="t">Fonctionnement de la plateforme</span><span class="d">Utilisateurs, écrans, couches, fiches, curseur du temps, tableau de bord, charte.</span><span class="st ok">Disponible · v1.0</span></span></a><a class="htile" href="#l6"><span class="n">6</span><span><span class="t">Choix techniques</span><span class="d">Outils comparés et recommandés : carte, 3D, données, application, hébergement.</span><span class="st ok">Disponible · v1.0</span></span></a><div class="htile soon"><span class="n">7</span><span><span class="t">Maquette de l'interface</span><span class="d">Premier aperçu visuel de l'application.</span><span class="st vis">Prochaine étape · visuel</span></span></div><div class="htile soon"><span class="n">8</span><span><span class="t">Plan de construction</span><span class="d">Les étapes de développement de l'application.</span><span class="st wait">À venir</span></span></div></div>
   <h3 class="hh">Étape 3 — Construire</h3>
   <div class="htiles"><div class="htile soon"><span class="n">◆</span><span><span class="t">Application TOUBA 2050</span><span class="d">Carte de tout Touba, satellite, 3D, couches, fiches, tableau de bord, curseur 2035 – 2040 – 2050.</span><span class="st wait">Après les livrables 1 à 8</span></span></div></div>
   <h3 class="hh">À savoir</h3>
@@ -2857,6 +2865,264 @@ details.sub[open]>summary h4:before{content:"▾ "}
 </section>
 
 <footer>TOUBA 2050 — Livrable 5 · Fonctionnement de la plateforme · Version 1.0 du 8 décembre 2026 · Document de travail, non officiel, soumis à validation.</footer>
+</div><div class="lv" id="l6" data-num="6" data-title="Choix techniques">
+<header class="cover">
+  <div class="kicker">TOUBA 2050 · Plan directeur et plateforme numérique</div>
+  <h1>Livrable 6 — Choix techniques</h1>
+  <div class="subtitle">Les outils proposés pour construire la plateforme décrite au livrable 5 — carte, satellite, 3D, curseur du temps, données, comptes, hébergement — comparés entre eux, avec les raisons du choix.</div>
+  <div class="meta">
+    <span><b>Version</b> 1.0 — document de travail</span>
+    <span><b>Date</b> 8 décembre 2026</span>
+    <span><b>Périmètre</b> plateforme numérique TOUBA 2050</span>
+    <span><b>Statut</b> soumis à validation du porteur du projet</span>
+    <span><b>Suite</b> Livrable 7 — Maquette de l'interface</span>
+  </div>
+</header>
+
+<section class="part" id="l6-lecture" data-desc="Ce que ce livrable propose — et ce qu'il ne fait pas">
+<h2><span class="num">0</span>Comment lire ce document</h2>
+<p>Pour chaque besoin de la plateforme, ce livrable compare les solutions possibles et en <b>recommande une</b>, en expliquant pourquoi. Il est écrit pour être compris sans être informaticien ; les noms d'outils sont donnés pour l'équipe technique.</p>
+<div class="box red">
+  <div class="bt">Ce que ce document ne fait pas</div>
+  Il ne contient <b>aucun coût</b> (non estimé tant que l'hébergement et l'équipe ne sont pas définis) et ne commence <b>aucun développement</b>. Les <b>licences et conditions d'utilisation</b> des outils et des données sont indiquées <span class="badge s-b">B</span> : elles devront être relues sur les sites officiels au moment du choix définitif, car elles peuvent changer.
+</div>
+<p>Les recommandations sont des <b>propositions du projet</b> <span class="badge s-c">C</span>.</p>
+</section>
+
+<section class="part" id="l6-synthese" data-desc="Les outils recommandés en une page">
+<h2><span class="num">1</span>Synthèse : les outils recommandés</h2>
+<p class="lead">Une plateforme <b>web</b>, consultable dans un navigateur sur téléphone et sur ordinateur, construite avec des <b>outils libres et ouverts</b> et des <b>standards</b> de la géographie numérique, pour que Touba reste maître de ses données et de son outil.</p>
+<div class="pile6">
+  <div class="card"><h4>Carte 2D et satellite</h4><p><b>MapLibre GL JS</b> — carte rapide, tuiles vectorielles, compatible téléphone.</p></div>
+  <div class="card"><h4>3D</h4><p>Volumes simples dans <b>MapLibre</b> d'abord ; <b>CesiumJS</b> ensuite pour la 3D détaillée.</p></div>
+  <div class="card"><h4>Données</h4><p><b>PostgreSQL + PostGIS</b> pour la base ; <b>QGIS</b> pour préparer et contrôler les données.</p></div>
+  <div class="card"><h4>Diffusion des cartes</h4><p>Tuiles vectorielles en fichiers <b>PMTiles</b> : légères, simples à héberger.</p></div>
+  <div class="card"><h4>Application</h4><p>Application web progressive : installable, utilisable avec une connexion faible.</p></div>
+  <div class="card"><h4>Curseur du temps</h4><p>Chaque élément porte ses dates et son horizon ; la carte filtre par année.</p></div>
+  <div class="card"><h4>Comptes et validation</h4><p>Comptes par profil, droits, journal de toutes les modifications.</p></div>
+  <div class="card"><h4>Hébergement</h4><p>Données sensibles au Sénégal (à étudier) ; version publique diffusée largement.</p></div>
+</div>
+<div class="box green"><div class="bt">Pourquoi ce choix d'ensemble</div>Outils <b>gratuits à utiliser</b>, largement répandus, documentés, avec des communautés actives ; aucune dépendance à un fournisseur unique ; compétences disponibles et transmissibles à des techniciens formés à Touba (lien avec la cité du savoir).</div>
+</section>
+
+<section class="part" id="l6-criteres" data-desc="Les 8 critères qui guident chaque choix">
+<h2><span class="num">2</span>Les critères de choix</h2>
+<table>
+<tr><th style="width:28%">Critère</th><th>Pourquoi il compte pour TOUBA 2050</th></tr>
+<tr><td><b>1. Souveraineté</b></td><td>Les données de Touba (foncier, réseaux, lieux saints) doivent rester sous le contrôle du projet.</td></tr>
+<tr><td><b>2. Libre et ouvert</b></td><td>Pas de licence payante obligatoire ; pas d'enfermement chez un fournisseur.</td></tr>
+<tr><td><b>3. Téléphone et faible débit</b></td><td>La majorité des utilisateurs consultera sur téléphone ; la connexion peut être lente.</td></tr>
+<tr><td><b>4. Standards</b></td><td>Formats reconnus, pour échanger avec les services de l'État, les bureaux d'études et les universités.</td></tr>
+<tr><td><b>5. Progressivité</b></td><td>Commencer simple (version 1) et ajouter la 3D et la 4D sans tout refaire.</td></tr>
+<tr><td><b>6. Pérennité</b></td><td>Outils utilisés depuis des années, maintenus, avec une communauté large.</td></tr>
+<tr><td><b>7. Compétences</b></td><td>Outils enseignés et connus, pour recruter et former localement.</td></tr>
+<tr><td><b>8. Traçabilité</b></td><td>Capacité à conserver la source, le statut et l'historique de chaque donnée.</td></tr>
+</table>
+</section>
+
+<section class="part" id="l6-architecture" data-desc="Comment les pièces s'assemblent">
+<h2><span class="num">3</span>L'architecture technique</h2>
+<div class="schema">
+<svg viewBox="0 0 900 360" role="img" aria-label="Schéma de l'architecture technique">
+  <g font-family="system-ui" text-anchor="middle">
+    <rect x="20" y="40" width="190" height="280" rx="16" fill="#f3efe3" stroke="#d9cfae"/>
+    <text x="115" y="70" font-size="14" font-weight="800" fill="#7a5d12">SOURCES</text>
+    <text x="115" y="105" font-size="12.5" fill="#384a40">Services de l'État</text>
+    <text x="115" y="130" font-size="12.5" fill="#384a40">Relevés de terrain</text>
+    <text x="115" y="155" font-size="12.5" fill="#384a40">Satellite</text>
+    <text x="115" y="180" font-size="12.5" fill="#384a40">Données ouvertes</text>
+    <text x="115" y="205" font-size="12.5" fill="#384a40">Livrables et études</text>
+    <text x="115" y="250" font-size="12" fill="#7a5d12">préparées dans</text>
+    <text x="115" y="270" font-size="13" font-weight="700" fill="#7a5d12">QGIS</text>
+    <rect x="250" y="90" width="190" height="180" rx="16" fill="#0c5c40"/>
+    <text x="345" y="130" font-size="14" font-weight="800" fill="#fff">BASE DE DONNÉES</text>
+    <text x="345" y="158" font-size="13" fill="#d8efe2">PostgreSQL + PostGIS</text>
+    <text x="345" y="190" font-size="12" fill="#d8efe2">géométries · fiches</text>
+    <text x="345" y="210" font-size="12" fill="#d8efe2">sources · statuts</text>
+    <text x="345" y="230" font-size="12" fill="#d8efe2">dates · historique</text>
+    <rect x="480" y="60" width="190" height="100" rx="16" fill="#fff" stroke="#0c5c40" stroke-width="2"/>
+    <text x="575" y="98" font-size="14" font-weight="800" fill="#0c5c40">TUILES</text>
+    <text x="575" y="122" font-size="12.5" fill="#384a40">vectorielles (PMTiles)</text>
+    <text x="575" y="142" font-size="12.5" fill="#384a40">satellite · relief · 3D</text>
+    <rect x="480" y="200" width="190" height="100" rx="16" fill="#fff" stroke="#0c5c40" stroke-width="2"/>
+    <text x="575" y="238" font-size="14" font-weight="800" fill="#0c5c40">SERVICE</text>
+    <text x="575" y="262" font-size="12.5" fill="#384a40">fiches · comptes</text>
+    <text x="575" y="282" font-size="12.5" fill="#384a40">validation · recherche</text>
+    <rect x="710" y="90" width="170" height="180" rx="16" fill="#b8922a"/>
+    <text x="795" y="130" font-size="14" font-weight="800" fill="#fff">APPLICATION</text>
+    <text x="795" y="155" font-size="12.5" fill="#fff7e2">navigateur web</text>
+    <text x="795" y="185" font-size="12" fill="#fff7e2">MapLibre (2D, 3D simple)</text>
+    <text x="795" y="205" font-size="12" fill="#fff7e2">CesiumJS (3D détaillée)</text>
+    <text x="795" y="235" font-size="12" fill="#fff7e2">téléphone · ordinateur</text>
+  </g>
+  <g stroke="#5b6b62" stroke-width="2.5" fill="none">
+    <line x1="210" y1="180" x2="246" y2="180"/><line x1="440" y1="150" x2="476" y2="115"/><line x1="440" y1="210" x2="476" y2="245"/>
+    <line x1="670" y1="110" x2="706" y2="150"/><line x1="670" y1="250" x2="706" y2="215"/>
+  </g>
+</svg>
+<div class="cap">Les données entrent une seule fois dans la base, avec leur source et leur statut ; tout ce qui s'affiche en provient.</div>
+</div>
+<table>
+<tr><th style="width:24%">Pièce</th><th>Rôle</th></tr>
+<tr><td><b>Préparation (QGIS)</b></td><td>Importer, corriger, contrôler et documenter les données avant leur entrée dans la base.</td></tr>
+<tr><td><b>Base de données</b></td><td>Le « registre unique » : géométries, fiches, sources, statuts, dates, historique.</td></tr>
+<tr><td><b>Tuiles</b></td><td>Découper la carte en petits morceaux pour un affichage rapide, même sur téléphone.</td></tr>
+<tr><td><b>Service</b></td><td>Fournir les fiches, gérer les comptes, le circuit de validation et la recherche.</td></tr>
+<tr><td><b>Application</b></td><td>Ce que voit l'utilisateur : carte, fiches, curseur, tableau de bord.</td></tr>
+</table>
+</section>
+
+<section class="part" id="l6-carte" data-desc="Quel outil pour la carte 2D et satellite">
+<h2><span class="num">4</span>La carte 2D et satellite</h2>
+<table>
+<tr><th style="width:18%">Outil</th><th>Points forts</th><th>Limites</th><th style="width:14%">Avis</th></tr>
+<tr><td><b>MapLibre GL JS</b></td><td>Tuiles vectorielles fluides ; styles personnalisables (existant / projet) ; volumes 3D simples ; inclinaison et rotation ; open source.</td><td>Moins adapté à la 3D très détaillée.</td><td class="rec6">Recommandé</td></tr>
+<tr><td><b>Leaflet</b></td><td>Très simple, très léger, très connu.</td><td>Pas de 3D ; moins fluide avec beaucoup de données.</td><td>Possible pour un prototype</td></tr>
+<tr><td><b>OpenLayers</b></td><td>Très complet pour les données géographiques professionnelles.</td><td>Plus complexe ; 3D par extension.</td><td>Alternative</td></tr>
+<tr><td><b>Services cartographiques commerciaux</b></td><td>Images et fonds prêts à l'emploi.</td><td>Paiement à l'usage ; dépendance ; conditions d'utilisation restrictives.</td><td>Non retenu comme base</td></tr>
+</table>
+<p><b>Fond satellite</b> : images ouvertes du programme européen Copernicus (Sentinel-2) pour le suivi dans le temps ; images à plus haute résolution à acquérir si nécessaire (coût et licence à étudier). La <b>date de chaque image</b> est toujours affichée.</p>
+</section>
+
+<section class="part" id="l6-trois-d" data-desc="Quel outil pour la 3D, et dans quel ordre">
+<h2><span class="num">5</span>La 3D</h2>
+<table>
+<tr><th style="width:18%">Option</th><th>Ce qu'elle permet</th><th>Limites</th><th style="width:14%">Avis</th></tr>
+<tr><td><b>Volumes simples dans MapLibre</b></td><td>Bâtiments et projets en volumes (hauteur), sur la même carte ; léger.</td><td>Pas de relief détaillé ni de modèles fins.</td><td class="rec6">Versions 1–2</td></tr>
+<tr><td><b>CesiumJS + 3D Tiles</b></td><td>Globe 3D, relief, modèles détaillés, très grands volumes de données ; standard ouvert 3D Tiles.</td><td>Plus lourd ; demande un bon téléphone ou un ordinateur.</td><td class="rec6">Version 3</td></tr>
+<tr><td><b>deck.gl</b></td><td>Visualisation de grandes quantités de données (flux, densités).</td><td>Spécialisé ; complément plutôt que base.</td><td>Complément (mode Magal)</td></tr>
+</table>
+<h3>5.1 Les modèles 3D</h3>
+<ul>
+  <li><b>Existant</b> : volumes issus des emprises de bâtiments (données ouvertes puis relevés) ; hauteurs estimées marquées <span class="badge s-d">D</span>.</li>
+  <li><b>Projets</b> : volumes de principe, d'une couleur distincte, jamais présentés comme un bâtiment dessiné.</li>
+  <li><b>Lieux saints</b> : aucun modèle détaillé sans validation des autorités religieuses.</li>
+  <li><b>Personnages et visuels</b> : créés ou choisis pour respecter la charte (pudeur, tenue), validés avant publication ; aucun son ni musique.</li>
+  <li>Outil de modélisation proposé : <b>Blender</b> (libre).</li>
+</ul>
+</section>
+
+<section class="part" id="l6-donnees" data-desc="Base de données, formats, historique">
+<h2><span class="num">6</span>Les données</h2>
+<table>
+<tr><th style="width:26%">Besoin</th><th>Choix proposé</th></tr>
+<tr><td><b>Base géographique</b></td><td><b>PostgreSQL + PostGIS</b> : standard de fait pour les données géographiques, libre, robuste.</td></tr>
+<tr><td><b>Préparation et contrôle</b></td><td><b>QGIS</b> : logiciel SIG libre, enseigné dans les universités.</td></tr>
+<tr><td><b>Échanges</b></td><td>GeoPackage, GeoJSON, CSV ; formats ouverts lisibles par les services et bureaux d'études.</td></tr>
+<tr><td><b>Diffusion</b></td><td>Tuiles vectorielles <b>PMTiles</b> (un fichier, pas de serveur spécialisé) ; images satellite en tuiles raster.</td></tr>
+<tr><td><b>Sources et statuts</b></td><td>Chaque objet porte : source, date de la source, date de consultation, territoire, statut A/B/C/D, auteur, validation.</td></tr>
+<tr><td><b>Historique</b></td><td>Aucune donnée écrasée : chaque modification crée une nouvelle version datée.</td></tr>
+<tr><td><b>Documents</b></td><td>Études, plans et livrables stockés avec leurs métadonnées et reliés aux fiches.</td></tr>
+</table>
+</section>
+
+<section class="part" id="l6-sources" data-desc="Données ouvertes disponibles pour commencer">
+<h2><span class="num">7</span>Les données ouvertes pour démarrer</h2>
+<p>En attendant les données officielles, ces sources permettent de construire la version 1. Elles seront toutes marquées <span class="badge s-b">B</span> jusqu'à vérification.</p>
+<table>
+<tr><th style="width:24%">Source</th><th>Ce qu'elle apporte</th><th style="width:30%">Précautions</th></tr>
+<tr><td><b>OpenStreetMap</b></td><td>Routes, bâtiments, lieux, noms.</td><td>Complétude variable selon les quartiers ; licence imposant la citation et le partage.</td></tr>
+<tr><td><b>Copernicus Sentinel-2</b></td><td>Images satellite régulières ; suivi de la végétation et de l'urbanisation.</td><td>Résolution insuffisante pour voir chaque bâtiment.</td></tr>
+<tr><td><b>Copernicus DEM</b></td><td>Relief.</td><td>Précision à confronter aux relevés pour les zones basses.</td></tr>
+<tr><td><b>ESA WorldCover</b></td><td>Occupation du sol.</td><td>Date et classes à vérifier.</td></tr>
+<tr><td><b>Emprises de bâtiments ouvertes</b> (ensembles de données publiés par de grands acteurs du numérique)</td><td>Contours des bâtiments.</td><td>Produits automatiquement ; erreurs possibles ; date à vérifier.</td></tr>
+<tr><td><b>Données ANSD</b></td><td>Population par territoire.</td><td>Les territoires ne sont jamais mélangés (livrable 1).</td></tr>
+</table>
+</section>
+
+<section class="part" id="l6-temps" data-desc="Comment fonctionne techniquement le curseur du temps">
+<h2><span class="num">8</span>Le curseur du temps (4D)</h2>
+<ul>
+  <li>Chaque objet porte : <b>date d'existence</b> (pour l'existant), <b>horizon</b> et <b>phase</b> (pour le projet), <b>statut</b>.</li>
+  <li>Le curseur applique un <b>filtre par année</b> sur la carte : aucune duplication des cartes pour chaque date.</li>
+  <li>Les images satellite de dates différentes sont conservées pour montrer l'évolution passée.</li>
+  <li>Au-delà d'aujourd'hui, l'application affiche automatiquement le bandeau « Projection ».</li>
+</ul>
+</section>
+
+<section class="part" id="l6-application" data-desc="Application web, téléphone, hors ligne, langues">
+<h2><span class="num">9</span>L'application</h2>
+<table>
+<tr><th style="width:26%">Besoin</th><th>Choix proposé</th></tr>
+<tr><td><b>Type</b></td><td><b>Application web progressive</b> : s'ouvre dans le navigateur, peut s'installer sur le téléphone, garde en mémoire les cartes déjà vues.</td></tr>
+<tr><td><b>Faible débit</b></td><td>Chargement progressif ; version allégée sans 3D ; images compressées.</td></tr>
+<tr><td><b>Langage</b></td><td>TypeScript (JavaScript vérifié) avec un cadre léger, pour un code lisible et maintenable.</td></tr>
+<tr><td><b>Langues</b></td><td>Textes séparés du code, pour ajouter le wolof et l'arabe (écriture de droite à gauche prévue).</td></tr>
+<tr><td><b>Impression</b></td><td>Fiches et cartes imprimables avec sources et statuts.</td></tr>
+</table>
+<p>Les livrables actuels (ce fichier HTML unique) seront intégrés à la <b>bibliothèque</b> de la plateforme.</p>
+</section>
+
+<section class="part" id="l6-securite" data-desc="Comptes, droits, journal, sauvegardes">
+<h2><span class="num">10</span>Comptes, sécurité et validation</h2>
+<table>
+<tr><th style="width:26%">Besoin</th><th>Choix proposé</th></tr>
+<tr><td><b>Comptes</b></td><td>Connexion sécurisée ; un profil par utilisateur (livrable 5) ; double vérification pour les administrateurs.</td></tr>
+<tr><td><b>Droits</b></td><td>Accès aux données selon le profil, contrôlé dans la base elle-même.</td></tr>
+<tr><td><b>Validation</b></td><td>Circuit du livrable 5 : saisie → vérification → charte → porteur → avis religieux → publication ; chaque étape enregistrée.</td></tr>
+<tr><td><b>Journal</b></td><td>Qui a fait quoi, quand ; conservé.</td></tr>
+<tr><td><b>Sauvegardes</b></td><td>Automatiques, régulières, dans deux lieux distincts ; restauration testée.</td></tr>
+<tr><td><b>Version publique</b></td><td>Copie séparée, ne contenant que les données publiées.</td></tr>
+</table>
+</section>
+
+<section class="part" id="l6-hebergement" data-desc="Où héberger les données et l'application">
+<h2><span class="num">11</span>L'hébergement</h2>
+<table>
+<tr><th style="width:22%">Option</th><th>Avantages</th><th>Limites</th></tr>
+<tr><td><b>Au Sénégal</b> (centre de données national ou hébergeur local)</td><td>Souveraineté ; données sensibles sur le territoire.</td><td>Offre, conditions et coûts à étudier <span class="badge s-b">B</span>.</td></tr>
+<tr><td><b>Grand fournisseur international</b></td><td>Fiabilité ; diffusion rapide dans le monde.</td><td>Données hors du pays ; dépendance ; coût à l'usage.</td></tr>
+<tr><td><b>Mixte</b></td><td>Données sensibles et base au Sénégal ; version publique et tuiles diffusées largement.</td><td>Deux environnements à gérer.</td></tr>
+</table>
+<div class="box gold"><div class="bt">Proposition</div>Option <b>mixte</b>, sous réserve de l'étude des offres disponibles au Sénégal. Pour la version 1, un hébergement simple suffit : les tuiles PMTiles et l'application peuvent être servies comme de simples fichiers.</div>
+</section>
+
+<section class="part" id="l6-equipe" data-desc="Les compétences nécessaires">
+<h2><span class="num">12</span>L'équipe et les compétences</h2>
+<table>
+<tr><th style="width:28%">Compétence</th><th>Rôle</th><th style="width:16%">Dès la version</th></tr>
+<tr><td><b>Géomaticien(ne)</b></td><td>Collecte, préparation, contrôle des données ; QGIS, PostGIS.</td><td>1</td></tr>
+<tr><td><b>Développeur(se) web cartographique</b></td><td>Application, carte, curseur du temps.</td><td>1</td></tr>
+<tr><td><b>Documentaliste des sources</b></td><td>Références, statuts, bibliothèque.</td><td>1</td></tr>
+<tr><td><b>Concepteur(rice) d'interface</b></td><td>Écrans clairs, téléphone d'abord (livrable 7).</td><td>1</td></tr>
+<tr><td><b>Modeleur(se) 3D</b></td><td>Volumes et modèles conformes à la charte.</td><td>3</td></tr>
+<tr><td><b>Administrateur(rice) système</b></td><td>Hébergement, sécurité, sauvegardes.</td><td>2</td></tr>
+</table>
+<p>Coûts : <b>non estimés</b>. Formation de techniciens locaux recommandée dès le départ.</p>
+</section>
+
+<section class="part" id="l6-risques" data-desc="Ce qui peut poser problème et comment l'éviter">
+<h2><span class="num">13</span>Risques techniques</h2>
+<table>
+<tr><th style="width:28%">Risque</th><th>Réponse</th></tr>
+<tr><td><b>Données officielles absentes ou tardives</b></td><td>Démarrer avec les données ouvertes marquées B ; remplacer au fur et à mesure.</td></tr>
+<tr><td><b>3D trop lourde sur téléphone</b></td><td>3D en option ; version allégée par défaut.</td></tr>
+<tr><td><b>Confusion entre projet et réalité</b></td><td>Styles distincts, statuts visibles, bandeau « Projection ».</td></tr>
+<tr><td><b>Fuite de données sensibles</b></td><td>Version publique séparée ; droits contrôlés dans la base.</td></tr>
+<tr><td><b>Dépendance à une personne</b></td><td>Documentation, code partagé, formation de plusieurs techniciens.</td></tr>
+<tr><td><b>Licences mal respectées</b></td><td>Registre des sources avec licence et obligation de citation.</td></tr>
+</table>
+</section>
+
+<section class="part" id="l6-valider" data-desc="Points à soumettre plus tard">
+<h2><span class="num">14</span>Points à valider plus tard</h2>
+<table>
+<tr><th style="width:5%">N°</th><th>Point</th></tr>
+<tr><td>1</td><td>Le principe d'outils libres et ouverts.</td></tr>
+<tr><td>2</td><td>L'hébergement (Sénégal, international ou mixte).</td></tr>
+<tr><td>3</td><td>L'acquisition éventuelle d'images satellite à haute résolution.</td></tr>
+<tr><td>4</td><td>La 3D détaillée en version 3 seulement.</td></tr>
+<tr><td>5</td><td>La constitution de l'équipe technique.</td></tr>
+</table>
+</section>
+
+<section class="part" id="l6-suite" data-desc="Livrable 7">
+<h2><span class="num">15</span>Prochaine étape</h2>
+<div class="box green"><div class="bt">Après votre validation</div><b>Livrable 7 — Maquette de l'interface</b> : le premier aperçu visuel de l'application — accueil, carte, fiche, curseur du temps, tableau de bord — sur téléphone et sur ordinateur.</div>
+<p>Sources : ce livrable s'appuie sur les livrables 1 à 5. Les outils cités sont des logiciels et données publics ; leurs licences et conditions sont à relire sur leurs sites officiels au moment du choix <span class="badge s-b">B</span>.</p>
+</section>
+
+<footer>TOUBA 2050 — Livrable 6 · Choix techniques · Version 1.0 du 8 décembre 2026 · Document de travail, non officiel, soumis à validation.</footer>
 </div>
 </div>
 <script>
