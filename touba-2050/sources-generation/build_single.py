@@ -19,10 +19,11 @@ DOCS = [
        desc="Cœur sacré, secteurs, dix pôles, réseaux, double régime du Magal.", extra={}, css=True),
   dict(key='l4', file='livrable-04-source.html', num='4', title='Les trois forêts et la végétalisation', version='v1.0',
        desc="Système forestier, espèces candidates, eau, entretien, arbres dans chaque quartier.", extra={}, css=True),
+  dict(key='l5', file='livrable-05-source.html', num='5', title='Fonctionnement de la plateforme', version='v1.0',
+       desc="Utilisateurs, écrans, couches, fiches, curseur du temps, tableau de bord, charte.", extra={}, css=True),
 ]
 UPCOMING = [
-  ('5','Fonctionnement de la plateforme',"Écrans, couches, fiches projets, tableau de bord, curseur du temps.",'Prochaine étape','wait'),
-  ('6','Choix techniques',"Outils retenus et pourquoi.",'À venir','wait'),
+  ('6','Choix techniques',"Outils retenus et pourquoi.",'Prochaine étape','wait'),
   ('7',"Maquette de l'interface","Premier aperçu visuel de l'application.",'À venir · visuel','vis'),
   ('8','Plan de construction',"Les étapes de développement de l'application.",'À venir','wait'),
 ]

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>TOUBA 2050 — Livrable 5 (source)</title>
+<style>
+/* Styles propres au livrable 5 (repris dans le fichier unique) */
+.flow5{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0;font-family:system-ui,sans-serif;font-size:13px}
+.flow5 span{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:600;color:var(--green)}
+.flow5 b{color:var(--muted);font-weight:400}
+.st5{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+</style></head>
+<body>
+<main>
+<header class="cover">
+  <div class="kicker">TOUBA 2050 · Plan directeur et plateforme numérique</div>
+  <h1>Livrable 5 — Fonctionnement de la plateforme</h1>
+  <div class="subtitle">Ce que la plateforme numérique TOUBA 2050 permettra de faire : qui l'utilise, quels écrans, quelles couches de carte, quelles fiches projets, comment fonctionnent le curseur du temps et le tableau de bord, et comment chaque donnée reste sourcée et conforme à la charte.</div>
+  <div class="meta">
+    <span><b>Version</b> 1.0 — document de travail</span>
+    <span><b>Date</b> 8 décembre 2026</span>
+    <span><b>Périmètre</b> tout Touba</span>
+    <span><b>Statut</b> soumis à validation du porteur du projet</span>
+    <span><b>Suite</b> Livrable 6 — Choix techniques</span>
+  </div>
+</header>
+
+<section id="lecture" data-desc="Ce que ce livrable décrit — et ce qu'il ne décrit pas">
+<h2><span class="num">0</span>Comment lire ce document</h2>
+<p>Ce livrable décrit la plateforme <b>du point de vue de ceux qui l'utiliseront</b> : ce qu'ils voient, ce qu'ils peuvent faire, quelles informations s'affichent et selon quelles règles. C'est l'« architecture fonctionnelle ».</p>
+<div class="box red">
+  <div class="bt">Ce que ce document ne fait pas</div>
+  Il ne choisit <b>aucun outil, aucun langage, aucun hébergement</b> : c'est l'objet du livrable 6. Il ne montre pas encore l'apparence des écrans : c'est l'objet du livrable 7 (maquette). Aucun développement informatique n'est commencé.
+</div>
+<p>Tout le contenu est une <b>proposition du projet</b> <span class="badge s-c">C</span>, à valider.</p>
+</section>
+
+<section id="synthese" data-desc="La plateforme en une page">
+<h2><span class="num">1</span>Synthèse</h2>
+<p class="lead">La plateforme est <b>la carte vivante de tout Touba</b> : on y voit la ville telle qu'elle est, puis les projets du plan directeur, en 2D, en satellite et en 3D, et on fait défiler le temps jusqu'en 2035, 2040 et 2050. Chaque élément affiché a sa <b>fiche</b>, sa <b>source</b> et son <b>statut</b> A, B, C ou D.</p>
+<div class="grid2">
+  <div class="card"><h4>1. Voir la ville réelle</h4><p>Fond de carte, image satellite, quartiers, routes, bâtiments et équipements existants, à partir de données sourcées.</p></div>
+  <div class="card"><h4>2. Voir le projet</h4><p>Pôles, forêts, corridors, équipements et réseaux proposés, toujours distingués de l'existant.</p></div>
+  <div class="card"><h4>3. Voyager dans le temps</h4><p>Un curseur montre la ville aujourd'hui puis aux horizons 2035, 2040 et 2050 ; comparaison avant / après.</p></div>
+  <div class="card"><h4>4. Suivre et décider</h4><p>Tableau de bord des indicateurs, circuit de validation, bibliothèque des sources et des livrables.</p></div>
+</div>
+<div class="box green"><div class="bt">Deux règles qui traversent toute la plateforme</div><b>1. Rien sans source ni statut</b> : une donnée sans source n'est pas publiée. <b>2. La charte est intégrée</b> : un contrôle de conformité est appliqué à chaque projet et à chaque visuel avant publication.</div>
+</section>
+
+<section id="utilisateurs" data-desc="Qui utilise la plateforme et avec quels droits">
+<h2><span class="num">2</span>Les utilisateurs et leurs droits</h2>
+<table>
+<tr><th style="width:24%">Profil</th><th>Ce qu'il peut faire</th><th style="width:16%">Voit les données</th></tr>
+<tr><td><b>Porteur du projet</b> (administrateur)</td><td>Tout : gérer les utilisateurs, valider les publications, modifier la structure.</td><td>Toutes</td></tr>
+<tr><td><b>Autorités religieuses</b> (Khalifat ou représentants désignés)</td><td>Consulter ; donner un avis sur les sujets touchant les lieux saints, la charte et les choix sensibles ; le mode de consultation est à définir avec eux.</td><td>Toutes</td></tr>
+<tr><td><b>Experts et bureaux d'études</b></td><td>Saisir et documenter les données et les fiches de leur domaine ; proposer un changement de statut.</td><td>Leur domaine + publiées</td></tr>
+<tr><td><b>Services de l'État et collectivités</b></td><td>Consulter ; fournir des données officielles ; vérifier les données qui les concernent.</td><td>Selon convention</td></tr>
+<tr><td><b>Partenaires</b></td><td>Consulter les projets qui les concernent.</td><td>Selon accès</td></tr>
+<tr><td><b>Public</b></td><td>Consulter la version publique : uniquement les contenus validés et publiés.</td><td>Publiées seulement</td></tr>
+</table>
+<div class="box gold"><div class="bt">Données sensibles</div>Le foncier détaillé, les données personnelles et les sites sensibles (abords des lieux saints, réseaux d'eau) ne sont <b>jamais</b> dans la version publique sans décision expresse.</div>
+</section>
+
+<section id="modules" data-desc="Les 9 modules et comment ils s'articulent">
+<h2><span class="num">3</span>Les modules de la plateforme</h2>
+<div class="schema">
+<svg viewBox="0 0 900 430" role="img" aria-label="Schéma des modules de la plateforme">
+  <rect x="300" y="150" width="300" height="120" rx="18" fill="#0c5c40"/>
+  <text x="450" y="200" text-anchor="middle" font-family="system-ui" font-size="18" font-weight="800" fill="#fff">CARTE DE TOUT TOUBA</text>
+  <text x="450" y="224" text-anchor="middle" font-family="system-ui" font-size="13" fill="#d8efe2">2D · satellite · 3D</text>
+  <text x="450" y="244" text-anchor="middle" font-family="system-ui" font-size="13" fill="#d8efe2">+ curseur du temps (4D)</text>
+  <g font-family="system-ui" font-size="13" font-weight="700" text-anchor="middle">
+    <rect x="40" y="30" width="200" height="54" rx="12" fill="#fff" stroke="#0c5c40" stroke-width="2"/><text x="140" y="62" fill="#0c5c40">Couches</text>
+    <rect x="350" y="30" width="200" height="54" rx="12" fill="#fff" stroke="#0c5c40" stroke-width="2"/><text x="450" y="62" fill="#0c5c40">Fiches projets</text>
+    <rect x="660" y="30" width="200" height="54" rx="12" fill="#fff" stroke="#0c5c40" stroke-width="2"/><text x="760" y="62" fill="#0c5c40">Tableau de bord</text>
+    <rect x="40" y="183" width="200" height="54" rx="12" fill="#fff" stroke="#b8922a" stroke-width="2"/><text x="140" y="215" fill="#7a5d12">Mode Magal</text>
+    <rect x="660" y="183" width="200" height="54" rx="12" fill="#fff" stroke="#b8922a" stroke-width="2"/><text x="760" y="215" fill="#7a5d12">Recherche</text>
+    <rect x="40" y="336" width="200" height="54" rx="12" fill="#fff" stroke="#5b6b62" stroke-width="2"/><text x="140" y="368" fill="#384a40">Sources et statuts</text>
+    <rect x="350" y="336" width="200" height="54" rx="12" fill="#fff" stroke="#5b6b62" stroke-width="2"/><text x="450" y="368" fill="#384a40">Validation et charte</text>
+    <rect x="660" y="336" width="200" height="54" rx="12" fill="#fff" stroke="#5b6b62" stroke-width="2"/><text x="760" y="368" fill="#384a40">Bibliothèque</text>
+  </g>
+  <g stroke="#9aa79f" stroke-width="2">
+    <line x1="240" y1="84" x2="320" y2="150"/><line x1="450" y1="84" x2="450" y2="150"/><line x1="660" y1="84" x2="580" y2="150"/>
+    <line x1="240" y1="210" x2="300" y2="210"/><line x1="660" y1="210" x2="600" y2="210"/>
+    <line x1="240" y1="336" x2="320" y2="270"/><line x1="450" y1="336" x2="450" y2="270"/><line x1="660" y1="336" x2="580" y2="270"/>
+  </g>
+</svg>
+<div class="cap">Schéma fonctionnel : la carte est au centre ; les autres modules l'alimentent ou s'y rattachent.</div>
+</div>
+<table>
+<tr><th style="width:22%">Module</th><th>Fonction</th></tr>
+<tr><td><b>1. Carte</b></td><td>Afficher tout Touba en 2D, en image satellite et en 3D ; se déplacer, zoomer, sélectionner un élément.</td></tr>
+<tr><td><b>2. Couches</b></td><td>Allumer ou éteindre des familles d'informations (existant, projet, environnement, risques, Magal).</td></tr>
+<tr><td><b>3. Curseur du temps</b></td><td>Afficher l'état de la ville à une date : aujourd'hui, 2035, 2040, 2050 ; comparer deux dates.</td></tr>
+<tr><td><b>4. Fiches projets</b></td><td>Tout savoir d'un projet, d'un équipement ou d'une forêt : description, horizon, statut, sources, conformité.</td></tr>
+<tr><td><b>5. Tableau de bord</b></td><td>Indicateurs du plan directeur, avec source, date et statut.</td></tr>
+<tr><td><b>6. Mode Magal</b></td><td>Basculer la carte en double régime : flux de pèlerins, accueil, parkings, secours.</td></tr>
+<tr><td><b>7. Recherche</b></td><td>Trouver un quartier, un projet, un domaine, un équipement.</td></tr>
+<tr><td><b>8. Sources, statuts, validation et charte</b></td><td>Traçabilité de chaque donnée ; circuit de validation ; contrôle de conformité.</td></tr>
+<tr><td><b>9. Bibliothèque</b></td><td>Les livrables, études, cartes et décisions, consultables et datés.</td></tr>
+</table>
+</section>
+
+<section id="ecrans" data-desc="Les écrans et ce qu'on y fait">
+<h2><span class="num">4</span>Les écrans</h2>
+<table>
+<tr><th style="width:20%">Écran</th><th>Contenu</th><th style="width:32%">Actions</th></tr>
+<tr><td><b>Accueil</b></td><td>Présentation de TOUBA 2050 ; accès à la carte, au tableau de bord et à la bibliothèque ; rappel des statuts A, B, C, D.</td><td>Entrer dans la carte ; choisir une langue.</td></tr>
+<tr><td><b>Carte 2D</b></td><td>Fond de carte de tout Touba ; quartiers ; couches actives ; légende ; curseur du temps.</td><td>Zoomer ; activer des couches ; cliquer un élément → fiche.</td></tr>
+<tr><td><b>Vue satellite</b></td><td>Image satellite datée, avec sa source et sa date affichées.</td><td>Superposer des couches ; comparer deux images de dates différentes.</td></tr>
+<tr><td><b>Vue 3D</b></td><td>Relief, bâtiments existants en volume simple ; projets en volumes de principe, d'une couleur distincte.</td><td>Tourner, incliner ; afficher / masquer les projets.</td></tr>
+<tr><td><b>Fiche</b></td><td>Panneau latéral (ou plein écran sur téléphone) avec toutes les rubriques de la section 6.</td><td>Voir sur la carte ; voir les sources ; voir l'historique.</td></tr>
+<tr><td><b>Comparaison</b></td><td>Deux dates côte à côte ou rideau glissant.</td><td>Choisir les deux dates ; déplacer le rideau.</td></tr>
+<tr><td><b>Tableau de bord</b></td><td>Indicateurs par grande ambition (livrable 1) et par domaine (livrable 2).</td><td>Filtrer par domaine, par horizon, par statut.</td></tr>
+<tr><td><b>Bibliothèque</b></td><td>Livrables, études, cartes, décisions.</td><td>Rechercher ; ouvrir ; télécharger selon droits.</td></tr>
+<tr><td><b>Espace de travail</b> (connecté)</td><td>Saisie des fiches et des données ; file des validations en attente.</td><td>Créer, modifier, proposer un statut, valider ou refuser.</td></tr>
+</table>
+<h3>4.1 Parcours type d'un visiteur</h3>
+<div class="flow5"><span>Accueil</span><b>→</b><span>Carte de tout Touba</span><b>→</b><span>Couche « Forêts »</span><b>→</b><span>Clic sur la forêt n° 3</span><b>→</b><span>Fiche</span><b>→</b><span>Curseur 2035</span><b>→</b><span>Sources</span></div>
+</section>
+
+<section id="couches" data-desc="Catalogue des couches de la carte">
+<h2><span class="num">5</span>Les couches de la carte</h2>
+<p>Chaque couche indique sa <b>source</b>, sa <b>date</b>, son <b>territoire</b> et son <b>statut</b>. Une couche sans donnée sourcée n'apparaît pas : elle est marquée « à constituer ».</p>
+<table>
+<tr><th style="width:18%">Famille</th><th>Couches</th><th style="width:26%">Origine prévue</th></tr>
+<tr><td><b>Référence</b></td><td>Limites officielles (commune de Touba Mosquée, agglomération, département — distinctes, jamais mélangées) ; titre foncier ; quartiers ; routes ; bâtiments ; relief ; image satellite.</td><td>Services de l'État, cadastre ; données ouvertes (cartographie collaborative, satellite, modèle de relief) en attendant.</td></tr>
+<tr><td><b>Existant</b></td><td>Lieux saints ; mosquées ; écoles et daaras ; santé ; marchés ; forages et réseau d'eau ; assainissement ; électricité ; autoroute Ila Touba.</td><td>Inventaires de terrain ; services concernés.</td></tr>
+<tr><td><b>Projet</b></td><td>Scénario retenu ; secteurs ; 10 pôles ; équipements par niveau ; réseaux proposés ; phasage.</td><td>Livrables 2 et 3, puis études.</td></tr>
+<tr><td><b>Forêts et végétation</b></td><td>Pour chaque forêt (cahier des charges, 6.6) : limites, superficie, espèces plantées, zones de plantation, infrastructures hydrauliques, pépinières, pistes d'entretien, zones protégées, évolution dans le temps. Plus : corridors verts, arbres parrainés, jardins de quartier.</td><td>Livrable 4, puis relevés de terrain et suivi.</td></tr>
+<tr><td><b>Environnement et risques</b></td><td>Zones basses et inondables ; vents ; températures de surface ; qualité de l'eau ; poussière.</td><td>ANACIM ; services de l'hydraulique ; satellite.</td></tr>
+<tr><td><b>Magal</b></td><td>Flux piétons ; zones d'accueil ; parkings ; postes de secours ; points d'eau ; itinéraires d'urgence.</td><td>Organisateurs du Magal ; services de secours.</td></tr>
+</table>
+<div class="box gold"><div class="bt">Règle d'affichage</div>L'<b>existant</b> et le <b>projet</b> ne se ressemblent jamais : couleurs, traits et volumes différents, et légende permanente. Un projet sans emplacement validé s'affiche comme <b>zone de recherche</b> (contour flou), jamais comme une limite précise.</div>
+</section>
+
+<section id="fiches" data-desc="Les rubriques de chaque fiche projet">
+<h2><span class="num">6</span>La fiche projet</h2>
+<table>
+<tr><th style="width:26%">Rubrique</th><th>Contenu</th></tr>
+<tr><td><b>Identité</b></td><td>Identifiant ; nom ; type (projet, équipement existant, forêt, réseau).</td></tr>
+<tr><td><b>Rattachement</b></td><td>Domaine et sous-domaine (livrable 2) ; pôle (livrable 3) ; niveau (quartier, secteur, ville, territoire) ; quartier(s).</td></tr>
+<tr><td><b>Description</b></td><td>Fonction, services rendus, bénéficiaires.</td></tr>
+<tr><td><b>Localisation</b></td><td>Emplacement avec son statut : validé, en étude, zone de recherche, non défini.</td></tr>
+<tr><td><b>Temps</b></td><td>Horizon (court, moyen, long terme) ; phase ; date de début et de mise en service <b>seulement si officielles</b>.</td></tr>
+<tr><td><b>Chiffres</b></td><td>Capacité, surface, coût : chacun avec source et statut ; « non estimé » tant qu'aucune étude n'existe.</td></tr>
+<tr><td><b>Acteurs</b></td><td>Porteur ; partenaires ; financement (statut).</td></tr>
+<tr><td><b>Dépendances</b></td><td>Eau, foncier, énergie, transport… (matrice du livrable 2).</td></tr>
+<tr><td><b>Conformité à la charte</b></td><td>Conforme / à valider / non conforme (alors non publiable) ; date et auteur de l'avis.</td></tr>
+<tr><td><b>Sources et statut</b></td><td>Liste des sources avec date ; statut global A, B, C ou D.</td></tr>
+<tr><td><b>Historique</b></td><td>Qui a créé, modifié, validé, et quand.</td></tr>
+<tr><td><b>Documents et visuels</b></td><td>Études, plans, images — visuels contrôlés selon la charte.</td></tr>
+</table>
+</section>
+
+<section id="temps" data-desc="Le curseur 2035 – 2040 – 2050">
+<h2><span class="num">7</span>Le curseur du temps (la « 4D »)</h2>
+<table>
+<tr><th style="width:20%">Position</th><th>Ce qui s'affiche</th><th style="width:22%">Nature</th></tr>
+<tr><td><b>Aujourd'hui</b></td><td>L'existant, à la date de la donnée la plus récente (affichée).</td><td>Données sourcées <span class="badge s-a">A</span> / <span class="badge s-b">B</span></td></tr>
+<tr><td><b>2035</b></td><td>L'existant + les projets de court terme selon le phasage.</td><td>Projection <span class="badge s-c">C</span> / <span class="badge s-d">D</span></td></tr>
+<tr><td><b>2040</b></td><td>+ les projets de moyen terme.</td><td>Projection <span class="badge s-c">C</span> / <span class="badge s-d">D</span></td></tr>
+<tr><td><b>2050</b></td><td>+ les projets de long terme ; forêts à maturité selon les hypothèses.</td><td>Projection <span class="badge s-c">C</span> / <span class="badge s-d">D</span></td></tr>
+</table>
+<ul>
+  <li>Au-delà d'aujourd'hui, un <b>bandeau permanent</b> indique : « Projection — proposition du projet, non officielle ».</li>
+  <li>Les dates intermédiaires peuvent être ajoutées ; le passé (images satellites anciennes) peut être montré pour voir l'évolution de Touba.</li>
+  <li>Le curseur ne déplace jamais un projet sans emplacement validé : il apparaît comme zone de recherche.</li>
+</ul>
+</section>
+
+<section id="tableau" data-desc="Indicateurs, sources et dates">
+<h2><span class="num">8</span>Le tableau de bord</h2>
+<p>Chaque indicateur affiche : <b>valeur, unité, date, territoire, source, statut</b>. Si aucune donnée fiable n'existe, la case indique « <b>non disponible</b> » — jamais une estimation non signalée.</p>
+<table>
+<tr><th style="width:26%">Famille</th><th>Exemples d'indicateurs</th></tr>
+<tr><td><b>Population</b></td><td>Population de chaque territoire, séparément (commune, agglomération, département).</td></tr>
+<tr><td><b>Eau</b></td><td>Accès à l'eau potable ; qualité (fluor) ; forages en service.</td></tr>
+<tr><td><b>Forêts</b></td><td>Taux de survie ; arbres vivants par quartier ; surface boisée ; part d'eau non potable utilisée.</td></tr>
+<tr><td><b>Équipements</b></td><td>Quartiers dotés de leurs équipements de proximité (grille du livrable 2).</td></tr>
+<tr><td><b>Mobilité</b></td><td>Routes revêtues ; desserte en transport collectif.</td></tr>
+<tr><td><b>Avancement</b></td><td>Projets par statut : idée, étude, validé, en cours, réalisé.</td></tr>
+<tr><td><b>Magal</b></td><td>Indicateurs d'organisation (à définir avec les organisateurs).</td></tr>
+</table>
+</section>
+
+<section id="statuts" data-desc="Comment chaque donnée reste sourcée et vérifiable">
+<h2><span class="num">9</span>Sources, statuts et validation</h2>
+<h3>9.1 Les statuts, toujours visibles</h3>
+<table>
+<tr><th style="width:14%">Statut</th><th>Signification</th><th style="width:34%">Affichage</th></tr>
+<tr><td><span class="badge s-a">A</span></td><td>Vérifiée sur une source fiable consultée directement.</td><td>Trait plein ; pastille A.</td></tr>
+<tr><td><span class="badge s-b">B</span></td><td>Issue d'une source, à vérifier.</td><td>Pastille B ; mention « à vérifier ».</td></tr>
+<tr><td><span class="badge s-c">C</span></td><td>Proposition du projet.</td><td>Couleur « projet » ; mention « proposition ».</td></tr>
+<tr><td><span class="badge s-d">D</span></td><td>Hypothèse de simulation.</td><td>Hachures ; mention « hypothèse ».</td></tr>
+</table>
+<p>Un filtre permet d'<b>afficher uniquement les données A</b>, pour voir ce qui est réellement établi.</p>
+<h3>9.2 Le circuit de validation</h3>
+<div class="flow5"><span>Saisie (expert)</span><b>→</b><span>Vérification des sources</span><b>→</b><span>Contrôle de la charte</span><b>→</b><span>Validation du porteur</span><b>→</b><span>Avis religieux si sujet sensible</span><b>→</b><span>Publication</span></div>
+<p>Un passage au statut A exige la référence de la source consultée et la date de consultation. Chaque changement est historisé.</p>
+</section>
+
+<section id="charte" data-desc="La charte appliquée dans la plateforme elle-même">
+<h2><span class="num">10</span>La charte dans la plateforme</h2>
+<table>
+<tr><th style="width:26%">Point</th><th>Règle dans la plateforme</th></tr>
+<tr><td><b>Projets</b></td><td>Aucun équipement exclu par la charte ne peut être saisi ni affiché ; toute fiche passe le contrôle de conformité avant publication.</td></tr>
+<tr><td><b>Personnages en 3D et visuels</b></td><td>Femmes représentées voilées et dans une tenue pudique ; hommes décemment habillés ; aucune scène contraire à la charte. Chaque visuel est validé avant publication.</td></tr>
+<tr><td><b>Son</b></td><td>Aucune musique dans la plateforme.</td></tr>
+<tr><td><b>Lieux saints</b></td><td>Représentation respectueuse, validée par les autorités religieuses ; pas de détail sensible dans la version publique.</td></tr>
+<tr><td><b>Contenus importés</b></td><td>Images et modèles 3D externes vérifiés avant intégration.</td></tr>
+</table>
+</section>
+
+<section id="magal" data-desc="La bascule en double régime">
+<h2><span class="num">11</span>Le mode Magal</h2>
+<p>Un bouton bascule la carte du <b>régime quotidien</b> au <b>régime Magal</b> (livrable 3, section 9) : les couches Magal s'activent, les axes piétons, zones d'accueil, parkings de la couronne, postes de secours et points d'eau apparaissent ; le tableau de bord affiche les indicateurs d'organisation. <b>Aucun chiffre de fréquentation</b> n'est affiché sans source officielle.</p>
+</section>
+
+<section id="usage" data-desc="Téléphone, faible débit, langues, accessibilité">
+<h2><span class="num">12</span>Conditions d'usage</h2>
+<table>
+<tr><th style="width:26%">Exigence</th><th>Proposition</th></tr>
+<tr><td><b>Téléphone d'abord</b></td><td>Toutes les fonctions de consultation utilisables sur téléphone.</td></tr>
+<tr><td><b>Connexion faible</b></td><td>Chargement progressif ; version allégée sans 3D ; consultation de base même avec un débit faible.</td></tr>
+<tr><td><b>Langues</b></td><td>Français ; wolof et arabe à étudier (à valider).</td></tr>
+<tr><td><b>Lisibilité</b></td><td>Textes simples ; contraste suffisant ; légende toujours visible.</td></tr>
+<tr><td><b>Sécurité et sauvegarde</b></td><td>Comptes protégés ; droits par profil ; sauvegardes régulières ; journal des modifications.</td></tr>
+<tr><td><b>Export</b></td><td>Impression d'une fiche ou d'une carte avec ses sources et statuts.</td></tr>
+</table>
+</section>
+
+<section id="versions" data-desc="Ce qui vient d'abord, ensuite, plus tard">
+<h2><span class="num">13</span>Construction par versions</h2>
+<table>
+<tr><th style="width:18%">Version</th><th>Contenu</th></tr>
+<tr><td><b>Version 1</b></td><td>Carte 2D et satellite de tout Touba ; couches de référence et d'existant sourcées ; fiches ; statuts ; bibliothèque des livrables.</td></tr>
+<tr><td><b>Version 2</b></td><td>Couches projet (pôles, forêts, réseaux) ; curseur du temps ; comparaison ; tableau de bord.</td></tr>
+<tr><td><b>Version 3</b></td><td>Vue 3D ; mode Magal ; espace de travail et circuit de validation complet.</td></tr>
+<tr><td><b>Version 4</b></td><td>Suivi en continu (arbres parrainés, avancement des projets), langues supplémentaires.</td></tr>
+</table>
+<p>Le détail du développement sera établi dans le livrable 8.</p>
+</section>
+
+<section id="valider" data-desc="Points à soumettre plus tard">
+<h2><span class="num">14</span>Points à valider plus tard</h2>
+<table>
+<tr><th style="width:5%">N°</th><th>Point</th></tr>
+<tr><td>1</td><td>Les profils d'utilisateurs et la place des autorités religieuses dans le circuit de validation.</td></tr>
+<tr><td>2</td><td>Ce qui est public et ce qui reste réservé.</td></tr>
+<tr><td>3</td><td>Les langues de la plateforme.</td></tr>
+<tr><td>4</td><td>Les règles de représentation des lieux saints.</td></tr>
+<tr><td>5</td><td>L'ordre des versions.</td></tr>
+</table>
+</section>
+
+<section id="suite" data-desc="Livrable 6">
+<h2><span class="num">15</span>Prochaine étape</h2>
+<div class="box green"><div class="bt">Après votre validation</div><b>Livrable 6 — Choix techniques</b> : les outils retenus pour la carte, la 3D, les données et l'hébergement, et pourquoi.</div>
+<p>Sources : ce livrable s'appuie sur le cahier des charges (notamment 6.6, cartographie forestière) et sur les livrables 1 à 4 ; il n'introduit aucune donnée chiffrée nouvelle.</p>
+</section>
+
+<footer>TOUBA 2050 — Livrable 5 · Fonctionnement de la plateforme · Version 1.0 du 8 décembre 2026 · Document de travail, non officiel, soumis à validation.</footer>
+</main>
+</body>
+</html>
