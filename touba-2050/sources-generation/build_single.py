@@ -23,10 +23,11 @@ DOCS = [
        desc="Utilisateurs, écrans, couches, fiches, curseur du temps, tableau de bord, charte.", extra={}, css=True),
   dict(key='l6', file='livrable-06-source.html', num='6', title='Choix techniques', version='v1.0',
        desc="Outils comparés et recommandés : carte, 3D, données, application, hébergement.", extra={}, css=True),
+  dict(key='l7', file='livrable-07-source.html', num='7', title="Maquette de l'interface", version='v1.0',
+       desc="Écrans sur téléphone et ordinateur : carte, couches, fiche, temps, 3D, Magal, tableau de bord.", extra={}, css=True),
 ]
 UPCOMING = [
-  ('7',"Maquette de l'interface","Premier aperçu visuel de l'application.",'Prochaine étape · visuel','vis'),
-  ('8','Plan de construction',"Les étapes de développement de l'application.",'À venir','wait'),
+  ('8','Plan de construction',"Les étapes de développement de l'application.",'Prochaine étape','wait'),
 ]
 
 def read(p): return open(os.path.join(SRC,p),encoding='utf-8').read()
