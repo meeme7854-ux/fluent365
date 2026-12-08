@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>TOUBA 2050 — Étape 0 (source)</title>
+<style>
+/* Styles propres à l'étape 0 */
+.e0s{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.e0-ok{background:#dff3e6;color:#17663a}
+.e0-vous{background:#fdf0d2;color:#8a5a00}
+.e0-att{background:#ece9df;color:#5f6b66}
+.e0-bl{background:#fbecea;color:#a8322a}
+.letter{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:12px 0;font-size:15px;line-height:1.6}
+.letter .ph{background:#fdf0d2;color:#8a5a00;border-radius:4px;padding:0 4px;font-family:system-ui,sans-serif;font-size:13px;font-weight:700}
+.letter .obj{font-weight:700;margin:10px 0}
+.field td:first-child{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--green);white-space:nowrap}
+.mdl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:900px){.mdl{grid-template-columns:1fr}}
+</style></head>
+<body>
+<main>
+<header class="cover">
+  <div class="kicker">TOUBA 2050 · Plan directeur et plateforme numérique</div>
+  <h1>Étape 0 — Préparation</h1>
+  <div class="subtitle">Le dossier de préparation de la construction : ce qui est prêt, ce qui dépend de vous, l'équipe à réunir, les données à demander et à télécharger, la structure de la base de données, le registre des sources et la grille d'estimation.</div>
+  <div class="meta">
+    <span><b>Version</b> 1.0 — lancée le 8 décembre 2026</span>
+    <span><b>Périmètre</b> tout Touba</span>
+    <span><b>Statut</b> en cours</span>
+    <span><b>Fin de l'étape</b> votre décision de lancer la version 1</span>
+  </div>
+</header>
+
+<section id="lecture" data-desc="Ce qui est prêt, ce qui dépend de vous">
+<h2><span class="num">0</span>Où en est l'étape 0</h2>
+<p class="lead">L'étape 0 est <b>lancée</b>. J'ai préparé tous les documents de travail. Plusieurs actions ne peuvent être faites que <b>par vous</b> : réunir l'équipe, envoyer les demandes officielles, choisir l'hébergement et valider le budget.</p>
+<p>Légende : <span class="e0s e0-ok">Prêt</span> préparé dans ce dossier · <span class="e0s e0-vous">À vous</span> action du porteur du projet · <span class="e0s e0-att">En attente</span> dépend d'une autre action · <span class="e0s e0-bl">Bloqué ici</span> impossible depuis mon environnement.</p>
+<div class="box red"><div class="bt">Aucun développement</div>Ce dossier prépare la construction ; il ne contient aucun code de l'application. Le développement de la version 1 ne commence qu'après votre décision en fin d'étape 0.</div>
+</section>
+
+<section id="suivi" data-desc="Le tableau de suivi de toutes les actions">
+<h2><span class="num">1</span>Tableau de suivi</h2>
+<table>
+<tr><th style="width:5%">N°</th><th>Action</th><th style="width:18%">Où</th><th style="width:14%">État</th></tr>
+<tr><td>1</td><td>Fiches de poste de l'équipe de départ</td><td>Section 2</td><td><span class="e0s e0-ok">Prêt</span></td></tr>
+<tr><td>2</td><td>Recruter ou désigner l'équipe de départ</td><td>Section 2</td><td><span class="e0s e0-vous">À vous</span></td></tr>
+<tr><td>3</td><td>Liste des données officielles à demander et destinataires</td><td>Section 3</td><td><span class="e0s e0-ok">Prêt</span></td></tr>
+<tr><td>4</td><td>Modèle de lettre de demande de données</td><td>Section 4</td><td><span class="e0s e0-ok">Prêt</span></td></tr>
+<tr><td>5</td><td>Envoyer les demandes (limites et quartiers en premier)</td><td>Section 4</td><td><span class="e0s e0-vous">À vous</span></td></tr>
+<tr><td>6</td><td>Inventaire des données ouvertes à télécharger</td><td>Section 5</td><td><span class="e0s e0-ok">Prêt</span></td></tr>
+<tr><td>7</td><td>Téléchargement des données ouvertes</td><td>Section 5</td><td><span class="e0s e0-bl">Bloqué ici</span> → équipe</td></tr>
+<tr><td>8</td><td>Structure de la base de données</td><td>Sections 6 et 7</td><td><span class="e0s e0-ok">Prêt</span> à valider</td></tr>
+<tr><td>9</td><td>Registre des sources des livrables</td><td>Section 8</td><td><span class="e0s e0-ok">Prêt</span></td></tr>
+<tr><td>10</td><td>Environnement de travail (dépôt, test, sauvegardes)</td><td>Section 9</td><td><span class="e0s e0-vous">À vous</span> décision</td></tr>
+<tr><td>11</td><td>Vos remarques sur la maquette (livrable 7)</td><td>Section 10</td><td><span class="e0s e0-vous">À vous</span></td></tr>
+<tr><td>12</td><td>Estimation des durées et du budget</td><td>Section 11</td><td><span class="e0s e0-att">En attente</span> de l'équipe</td></tr>
+<tr><td>13</td><td>Décision de lancer la version 1</td><td>Section 12</td><td><span class="e0s e0-att">En attente</span></td></tr>
+</table>
+</section>
+
+<section id="equipe" data-desc="Les fiches de poste de l'équipe de départ">
+<h2><span class="num">2</span>L'équipe de départ : fiches de poste</h2>
+<p>Trois personnes suffisent pour démarrer. Les profils peuvent être des salariés, des prestataires ou des bénévoles qualifiés ; un même profil peut être partagé entre deux personnes.</p>
+<div class="mdl">
+<div class="card"><h4>1. Géomaticien(ne) — responsable des données</h4>
+<p><b>Missions</b> : collecter, contrôler et documenter les données géographiques de tout Touba ; construire la base ; produire les couches.</p>
+<p><b>Compétences</b> : SIG (QGIS), bases de données géographiques (PostgreSQL/PostGIS), images satellite, rigueur sur les sources.</p>
+<p><b>Atouts</b> : connaissance de Touba et de ses quartiers ; expérience des données publiques sénégalaises.</p></div>
+<div class="card"><h4>2. Développeur(se) web cartographique — responsable technique</h4>
+<p><b>Missions</b> : construire l'application (carte, fiches, statuts), organiser le dépôt de code, la sécurité et les sauvegardes.</p>
+<p><b>Compétences</b> : JavaScript/TypeScript, cartographie web (MapLibre), applications pour téléphone et faible débit.</p>
+<p><b>Atouts</b> : CesiumJS (pour la version 3) ; goût pour la documentation.</p></div>
+<div class="card"><h4>3. Documentaliste des sources — responsable des sources et de la charte</h4>
+<p><b>Missions</b> : tenir le registre des sources et des licences ; vérifier chaque donnée avant passage au statut A ; préparer les contrôles de conformité à la charte.</p>
+<p><b>Compétences</b> : recherche documentaire, rigueur, rédaction claire en français.</p>
+<p><b>Atouts</b> : arabe et wolof ; connaissance des institutions et des autorités de Touba.</p></div>
+<div class="card"><h4>Plus tard (versions 2 et 3)</h4>
+<p>Concepteur(rice) d'interface · administrateur(rice) système · modeleur(se) 3D. Leurs fiches suivront le même modèle.</p>
+<p><b>Pour tous</b> : adhésion à la charte du projet ; confidentialité des données foncières et sensibles.</p></div>
+</div>
+</section>
+
+<section id="demandes" data-desc="Quelles données demander, à qui, dans quel ordre">
+<h2><span class="num">3</span>Les données officielles à demander</h2>
+<p>Destinataires proposés <span class="badge s-b">B</span> : le service réellement compétent pour Touba est <b>à confirmer</b> avant l'envoi.</p>
+<table>
+<tr><th style="width:5%">Ordre</th><th style="width:30%">Donnée</th><th>Destinataire proposé</th><th style="width:12%">Priorité</th></tr>
+<tr><td>1</td><td><b>Liste officielle et limites des quartiers</b></td><td>Commune de Touba Mosquée</td><td><span class="tag h-ct">Urgente</span></td></tr>
+<tr><td>2</td><td><b>Limites de la commune, de l'agglomération, du département</b></td><td>Agence nationale de l'aménagement du territoire (ANAT) ; services de l'administration territoriale</td><td><span class="tag h-ct">Urgente</span></td></tr>
+<tr><td>3</td><td><b>Titre foncier de Touba, plans de lotissement</b></td><td>Khalifat général des Mourides ; services des Domaines et du Cadastre (données réservées)</td><td><span class="tag h-ct">Urgente</span></td></tr>
+<tr><td>4</td><td><b>Population par territoire (RGPH 2023)</b></td><td>Agence nationale de la statistique et de la démographie (ANSD)</td><td><span class="tag h-mt">Haute</span></td></tr>
+<tr><td>5</td><td><b>Forages, réseau d'eau, qualité de l'eau</b></td><td>Structure de l'hydraulique compétente pour Touba (à identifier)</td><td><span class="tag h-mt">Haute</span></td></tr>
+<tr><td>6</td><td><b>Assainissement et drainage</b></td><td>Structure de l'assainissement compétente pour Touba (à identifier)</td><td><span class="tag h-mt">Haute</span></td></tr>
+<tr><td>7</td><td><b>Pluie, vents, températures</b></td><td>Agence nationale de l'aviation civile et de la météorologie (ANACIM)</td><td><span class="tag h-mt">Haute</span></td></tr>
+<tr><td>8</td><td><b>Autoroute Ila Touba et routes</b></td><td>AGEROUTE</td><td><span class="tag h-lt">Normale</span></td></tr>
+<tr><td>9</td><td><b>Écoles, daaras, structures de santé</b></td><td>Services déconcentrés de l'éducation et de la santé</td><td><span class="tag h-lt">Normale</span></td></tr>
+<tr><td>10</td><td><b>Reboisement en cours, arbres plantés</b></td><td>Touba Ça Kanam ; services des Eaux et Forêts</td><td><span class="tag h-lt">Normale</span></td></tr>
+<tr><td>11</td><td><b>Organisation du Grand Magal</b></td><td>Organisateurs désignés par le Khalifat ; services de secours</td><td><span class="tag h-lt">Normale</span></td></tr>
+</table>
+</section>
+
+<section id="lettre" data-desc="Modèle de lettre à adapter et envoyer">
+<h2><span class="num">4</span>Modèle de lettre de demande de données</h2>
+<p>Modèle à adapter par vous : les passages <span class="e0s e0-vous">surlignés</span> sont à compléter. Il est rédigé au nom du porteur du projet, sans prétendre à un caractère officiel que le projet n'a pas encore.</p>
+<div class="letter">
+<div><span class="ph">[Vos prénom et nom]</span><br><span class="ph">[Votre qualité — porteur du projet TOUBA 2050]</span><br><span class="ph">[Adresse, téléphone, courriel]</span></div>
+<div style="text-align:right;margin-top:10px"><span class="ph">[Ville]</span>, le <span class="ph">[date]</span></div>
+<div style="margin-top:10px">À <span class="ph">[titre et nom du responsable]</span><br><span class="ph">[nom du service]</span></div>
+<div class="obj">Objet : demande de données pour l'étude TOUBA 2050</div>
+<p><span class="ph">[Madame / Monsieur]</span>,</p>
+<p>Je porte le projet TOUBA 2050, une étude de plan directeur et une plateforme numérique destinées à accompagner le développement de tout Touba, dans le respect de son caractère de ville sainte et des orientations du Khalife général des Mourides.</p>
+<p>Ce travail repose sur une règle : n'utiliser que des données dont la source est connue et citée. C'est pourquoi je sollicite votre service pour obtenir, si possible, les éléments suivants :</p>
+<ul><li><span class="ph">[donnée 1 — ex. : la liste officielle des quartiers de Touba et leurs limites]</span></li><li><span class="ph">[donnée 2]</span></li><li><span class="ph">[format souhaité : fichier SIG, tableau, plan papier]</span></li></ul>
+<p>Ces données seront utilisées uniquement pour l'étude TOUBA 2050. Votre service sera cité comme source ; les données que vous jugerez confidentielles ne seront pas rendues publiques et pourront faire l'objet d'une convention.</p>
+<p>Je reste à votre disposition pour présenter le projet et ses documents de travail.</p>
+<p>Je vous prie d'agréer, <span class="ph">[Madame / Monsieur]</span>, l'expression de ma haute considération.</p>
+<div style="margin-top:14px"><span class="ph">[Signature]</span></div>
+</div>
+<p>Conseil : envoyer d'abord les demandes n° 1 à 3 (quartiers, limites, foncier), qui conditionnent toute la version 1.</p>
+</section>
+
+<section id="ouvertes" data-desc="Données gratuites à télécharger par l'équipe">
+<h2><span class="num">5</span>Les données ouvertes à télécharger</h2>
+<div class="box gold"><div class="bt">Bloqué depuis mon environnement</div>J'ai tenté d'accéder aux services de données OpenStreetMap : la connexion est refusée par le réseau de mon environnement de travail. Le téléchargement sera fait par le géomaticien de l'équipe. Les liens sont à vérifier au moment du téléchargement <span class="badge s-b">B</span>.</div>
+<table>
+<tr><th style="width:24%">Source</th><th>Contenu pour Touba</th><th style="width:30%">Lien</th></tr>
+<tr><td><b>OpenStreetMap</b> (extraits Sénégal)</td><td>Routes, bâtiments, lieux, noms</td><td><a href="https://download.geofabrik.de/africa/senegal-and-gambia.html">download.geofabrik.de</a> ; <a href="https://export.hotosm.org/">export.hotosm.org</a></td></tr>
+<tr><td><b>Limites administratives</b></td><td>Région, département, communes</td><td><a href="https://data.humdata.org/dataset/cod-ab-sen">data.humdata.org</a></td></tr>
+<tr><td><b>Copernicus Sentinel-2</b></td><td>Images satellite datées</td><td><a href="https://dataspace.copernicus.eu/">dataspace.copernicus.eu</a></td></tr>
+<tr><td><b>Copernicus DEM</b></td><td>Relief, zones basses</td><td><a href="https://dataspace.copernicus.eu/">dataspace.copernicus.eu</a></td></tr>
+<tr><td><b>ESA WorldCover</b></td><td>Occupation du sol</td><td><a href="https://esa-worldcover.org/">esa-worldcover.org</a></td></tr>
+<tr><td><b>Google Open Buildings</b></td><td>Emprises de bâtiments</td><td><a href="https://sites.research.google/open-buildings/">sites.research.google</a></td></tr>
+<tr><td><b>Microsoft Building Footprints</b></td><td>Emprises de bâtiments</td><td><a href="https://github.com/microsoft/GlobalMLBuildingFootprints">github.com/microsoft</a></td></tr>
+<tr><td><b>Overture Maps</b></td><td>Bâtiments, routes, lieux (données fusionnées)</td><td><a href="https://overturemaps.org/">overturemaps.org</a></td></tr>
+<tr><td><b>CHIRPS</b></td><td>Pluie estimée par satellite, séries longues</td><td><a href="https://www.chc.ucsb.edu/data/chirps">chc.ucsb.edu</a></td></tr>
+</table>
+<p>Pour chaque téléchargement, l'équipe enregistre dans le registre : date, version, emprise, licence et obligation de citation.</p>
+</section>
+
+<section id="modele" data-desc="Les objets de la base et leurs relations">
+<h2><span class="num">6</span>La structure de la base de données</h2>
+<p>La base est organisée autour d'une règle : <b>toute information est rattachée à une source et porte un statut</b>. Les chiffres (superficie, capacité, coût, population) ne sont jamais écrits « en dur » dans une fiche : ils sont des <b>valeurs sourcées</b>, chacune avec sa date et son territoire.</p>
+<div class="schema">
+<svg viewBox="0 0 900 430" role="img" aria-label="Schéma des objets de la base">
+  <g font-family="system-ui" font-size="13" font-weight="700" text-anchor="middle">
+    <rect x="20" y="20" width="160" height="44" rx="10" fill="#fff" stroke="#0b5d45" stroke-width="2"/><text x="100" y="47" fill="#0b5d45">Territoire</text>
+    <rect x="20" y="110" width="160" height="44" rx="10" fill="#fff" stroke="#0b5d45" stroke-width="2"/><text x="100" y="137" fill="#0b5d45">Secteur</text>
+    <rect x="20" y="200" width="160" height="44" rx="10" fill="#fff" stroke="#0b5d45" stroke-width="2"/><text x="100" y="227" fill="#0b5d45">Quartier</text>
+    <rect x="330" y="150" width="240" height="110" rx="14" fill="#0b5d45"/><text x="450" y="190" fill="#fff" font-size="16">Élément</text>
+    <text x="450" y="212" fill="#d8efe2" font-weight="400" font-size="12">équipement · projet · pôle</text>
+    <text x="450" y="230" fill="#d8efe2" font-weight="400" font-size="12">forêt · réseau · zone Magal</text>
+    <rect x="330" y="20" width="240" height="44" rx="10" fill="#fff" stroke="#2563a8" stroke-width="2"/><text x="450" y="47" fill="#2563a8">Valeur chiffrée</text>
+    <rect x="330" y="340" width="110" height="44" rx="10" fill="#fff" stroke="#0b5d45" stroke-width="2"/><text x="385" y="367" fill="#0b5d45">Arbre</text>
+    <rect x="460" y="340" width="110" height="44" rx="10" fill="#fff" stroke="#0b5d45" stroke-width="2"/><text x="515" y="367" fill="#0b5d45">Document</text>
+    <rect x="700" y="20" width="180" height="44" rx="10" fill="#b8912a"/><text x="790" y="47" fill="#fff">Source</text>
+    <rect x="700" y="110" width="180" height="44" rx="10" fill="#fff" stroke="#b8912a" stroke-width="2"/><text x="790" y="137" fill="#7a5d12">Indicateur / mesure</text>
+    <rect x="700" y="200" width="180" height="44" rx="10" fill="#fff" stroke="#5f6b66" stroke-width="2"/><text x="790" y="227" fill="#384a40">Validation</text>
+    <rect x="700" y="290" width="180" height="44" rx="10" fill="#fff" stroke="#5f6b66" stroke-width="2"/><text x="790" y="317" fill="#384a40">Historique</text>
+    <rect x="700" y="370" width="180" height="44" rx="10" fill="#fff" stroke="#5f6b66" stroke-width="2"/><text x="790" y="397" fill="#384a40">Utilisateur / profil</text>
+  </g>
+  <g stroke="#9aa79f" stroke-width="2" fill="none">
+    <line x1="100" y1="64" x2="100" y2="110"/><line x1="100" y1="154" x2="100" y2="200"/>
+    <line x1="180" y1="222" x2="330" y2="205"/><line x1="450" y1="64" x2="450" y2="150"/>
+    <line x1="400" y1="260" x2="385" y2="340"/><line x1="500" y1="260" x2="515" y2="340"/>
+    <line x1="570" y1="42" x2="700" y2="42"/><line x1="570" y1="170" x2="700" y2="60"/>
+    <line x1="570" y1="200" x2="700" y2="222"/><line x1="570" y1="240" x2="700" y2="312"/>
+    <line x1="790" y1="64" x2="790" y2="110"/>
+  </g>
+</svg>
+<div class="cap">Tout élément, toute valeur chiffrée et toute mesure renvoient à une source (en or). Chaque modification est historisée ; chaque publication passe par une validation.</div>
+</div>
+<h3>Règles inscrites dans la base</h3>
+<ul>
+  <li><b>Pas de source, pas d'enregistrement</b> : la référence à une source est obligatoire.</li>
+  <li><b>Statut A</b> seulement avec la date de consultation directe de la source et l'identité de la personne qui l'a vérifiée.</li>
+  <li><b>Une valeur = un territoire</b> : une population est rattachée à un seul territoire (commune, agglomération ou département) ; la base refuse de les additionner.</li>
+  <li><b>Existant ou projet</b> : champ obligatoire, qui commande l'affichage.</li>
+  <li><b>Précision de la localisation</b> : validée, en étude, zone de recherche ou non définie.</li>
+  <li><b>Conformité à la charte</b> : conforme, à valider ou non conforme ; non conforme = jamais publiable.</li>
+  <li><b>Rien n'est effacé</b> : toute modification crée une nouvelle version datée.</li>
+  <li><b>Données personnelles</b> (parrains d'arbres, utilisateurs) : réduites au strict nécessaire, jamais publiques.</li>
+</ul>
+</section>
+
+<section id="champs" data-desc="Les rubriques de chaque objet">
+<h2><span class="num">7</span>Le détail des objets</h2>
+<div class="mdl">
+<div><h3>Élément</h3><table class="field">
+<tr><td>identifiant</td><td>Code unique (ex. FOR-03)</td></tr>
+<tr><td>nom</td><td>Nom de l'élément</td></tr>
+<tr><td>type</td><td>Équipement, projet, pôle, forêt, réseau, zone Magal</td></tr>
+<tr><td>nature</td><td>Existant ou projet</td></tr>
+<tr><td>domaine</td><td>Code du livrable 2 (D01 à D22) et sous-domaine</td></tr>
+<tr><td>pôle</td><td>Pôle du livrable 3 (1 à 10)</td></tr>
+<tr><td>niveau</td><td>Quartier, secteur, ville, territoire</td></tr>
+<tr><td>quartier</td><td>Quartier(s) concerné(s)</td></tr>
+<tr><td>géométrie</td><td>Point, ligne ou surface</td></tr>
+<tr><td>précision</td><td>Validée, en étude, zone de recherche, non définie</td></tr>
+<tr><td>horizon / phase</td><td>Court, moyen, long terme ; phase du phasage</td></tr>
+<tr><td>dates</td><td>Existence (existant) ; début et mise en service si officielles</td></tr>
+<tr><td>statut</td><td>A, B, C, D</td></tr>
+<tr><td>charte</td><td>Conforme, à valider, non conforme</td></tr>
+<tr><td>publication</td><td>Brouillon, en validation, publié</td></tr>
+</table></div>
+<div><h3>Source</h3><table class="field">
+<tr><td>identifiant</td><td>Code unique (ex. SRC-012)</td></tr>
+<tr><td>titre</td><td>Titre du document ou de l'ensemble de données</td></tr>
+<tr><td>organisme</td><td>Auteur ou éditeur</td></tr>
+<tr><td>type</td><td>Officielle, institutionnelle, technique, presse, secondaire</td></tr>
+<tr><td>lien</td><td>Adresse ou référence d'archive</td></tr>
+<tr><td>date</td><td>Date de publication</td></tr>
+<tr><td>consultée le</td><td>Date de consultation directe, et par qui</td></tr>
+<tr><td>licence</td><td>Conditions d'utilisation et de citation</td></tr>
+<tr><td>fiabilité</td><td>Élevée, moyenne, faible</td></tr>
+</table>
+<h3>Valeur chiffrée</h3><table class="field">
+<tr><td>élément</td><td>Élément concerné</td></tr>
+<tr><td>grandeur</td><td>Superficie, capacité, coût, population…</td></tr>
+<tr><td>valeur / unité</td><td>Ou « non estimé »</td></tr>
+<tr><td>date / territoire</td><td>Date de la valeur ; territoire unique</td></tr>
+<tr><td>source / statut</td><td>Obligatoires</td></tr>
+</table></div>
+<div><h3>Territoire, secteur, quartier</h3><table class="field">
+<tr><td>nom</td><td>Nom officiel (quartiers : liste officielle)</td></tr>
+<tr><td>type</td><td>Commune, agglomération, département / secteur / quartier</td></tr>
+<tr><td>géométrie</td><td>Limites</td></tr>
+<tr><td>source / statut</td><td>Obligatoires ; secteurs = proposition C</td></tr>
+</table>
+<h3>Arbre</h3><table class="field">
+<tr><td>espèce</td><td>Nom scientifique et local</td></tr>
+<tr><td>plantation</td><td>Date, lieu, campagne</td></tr>
+<tr><td>parrain</td><td>Personne, dahira ou organisation (non public)</td></tr>
+<tr><td>état</td><td>Vivant, mort, remplacé ; date du contrôle</td></tr>
+</table></div>
+<div><h3>Indicateur et mesure</h3><table class="field">
+<tr><td>indicateur</td><td>Nom, famille, unité, méthode de calcul</td></tr>
+<tr><td>mesure</td><td>Valeur, date, territoire, source, statut</td></tr>
+</table>
+<h3>Validation et historique</h3><table class="field">
+<tr><td>étape</td><td>Sources, charte, porteur, avis religieux, publication</td></tr>
+<tr><td>décision</td><td>Accepté, à corriger, refusé ; commentaire</td></tr>
+<tr><td>auteur / date</td><td>Qui et quand</td></tr>
+<tr><td>avant / après</td><td>Valeurs modifiées (historique)</td></tr>
+</table>
+<h3>Utilisateur</h3><table class="field">
+<tr><td>profil</td><td>Les six profils du livrable 5</td></tr>
+<tr><td>droits</td><td>Domaines et données accessibles</td></tr>
+</table></div>
+</div>
+</section>
+
+<section id="registre" data-desc="Toutes les sources citées dans les livrables">
+<h2><span class="num">8</span>Le registre des sources</h2>
+<p>Premier contenu de la table « Source » : toutes les sources citées dans les livrables 1 à 4. Type proposé et action à mener pour pouvoir passer une donnée au statut A.</p>
+<table><tr><th style="width:8%">Code</th><th>Sujet</th><th style="width:20%">Lien(s)</th><th style="width:6%">Livr.</th><th style="width:14%">Type</th><th style="width:22%">Action pour le statut A</th></tr><tr><td>SRC-001</td><td>Population de Touba Mosquée (RGPH-5, 2023)</td><td><a href="https://www.vie-publique.sn/collectivites-territoriales/communes/touba-mosquee">vie-publique.sn</a> ; <a href="https://www.citypopulation.de/en/senegal/mun/admin/diourbel/SN02030115__touba_mosquée">citypopulation.de</a></td><td>L1</td><td>Institutionnelle + autres</td><td>Consulter directement le document officiel</td></tr><tr><td>SRC-002</td><td>Commune de Mbacké</td><td><a href="https://www.vie-publique.sn/collectivites-territoriales/communes/mbacke">vie-publique.sn</a> ; <a href="https://www.citypopulation.de/en/senegal/mun/admin/diourbel/SN02035100__mback%C3%A9/">citypopulation.de</a></td><td>L1</td><td>Institutionnelle + autres</td><td>Consulter directement le document officiel</td></tr><tr><td>SRC-003</td><td>Département de Mbacké</td><td><a href="https://www.vie-publique.sn/collectivites-territoriales/departements/mbacke">vie-publique.sn</a> ; <a href="https://www.dakaractu.com/Departements-les-plus-peuples-du-Senegal-Mbacke-en-tete-avec-1-359-757-d-habitants-devant-Dakar-Mbour-et-Thies_a239855.html">dakaractu.com</a> ; <a href="https://en.wikipedia.org/wiki/Mbacke_Department">en.wikipedia.org</a></td><td>L1</td><td>Institutionnelle + autres</td><td>Consulter directement le document officiel</td></tr><tr><td>SRC-004</td><td>Département de Mbacké le plus peuplé</td><td><a href="https://senego.com/mbacke-touba-devient-le-departement-le-plus-peuple-du-senegal-surpassant-dakar_1617836.html">senego.com</a></td><td>L1</td><td>Presse</td><td>Confirmer auprès de l'acteur ou de la source officielle</td></tr><tr><td>SRC-005</td><td>Rapport régional RGPH-5 Diourbel (source officielle à exploiter)</td><td><a href="https://www.ansd.sn/sites/default/files/recensements/rapport/RGPH-5%20RR_DIOURBEL_27112025_Version%20Formate%CC%81%20ok_Avril%202026.pdf">ansd.sn</a></td><td>L1</td><td>Institutionnelle</td><td>Consulter directement le document officiel</td></tr><tr><td>SRC-006</td><td>Origine du titre foncier de Touba</td><td><a href="https://seneplus.com/node/178637">seneplus.com</a></td><td>L1</td><td>Presse</td><td>Confirmer auprès de l'acteur ou de la source officielle</td></tr><tr><td>SRC-007</td><td>Commission technique sur le statut spécial de Touba</td><td><a href="https://senego.com/communique-de-presse-de-la-commission-technique-sur-le-statut-special-de-touba_166296.html">senego.com</a></td><td>L1</td><td>Presse</td><td>Confirmer auprès de l'acteur ou de la source officielle</td></tr><tr><td>SRC-008</td><td>Bornage du titre foncier (74 km, 159 bornes)</td><td><a href="https://www.dakaractu.com/TITRE-FONCIER-DE-TOUBA-Le-bornage-acheve-sur-les-74-kms-159-bornes-effectivement-installees-Les-empietements-identifies_a202190.html">dakaractu.com</a></td><td>L1</td><td>Presse</td><td>Confirmer auprès de l'acteur ou de la source officielle</td></tr><tr><td>SRC-009</td><td>Statut spécial et activités dans la cité</td><td><a href="https://www.dakaractu.com/Reportage-Touba-les-activites-politiques-bannies-de-la-cite-et-le-plaidoyer-sur-son-statut-special_a234521.html">dakaractu.com</a></td><td>L1</td><td>Presse</td><td>Confirmer auprès de l'acteur ou de la source officielle</td></tr><tr><td>SRC-010</td><td>Fluor et sel dans l'eau du bassin arachidier (PEPAM, 2013)</td><td><a href="https://www.pseau.org/outils/ouvrages/ctb_pepam_ba_fluor_et_sel_dans_l_eau_defis_et_solutions_2013.pdf">pseau.org</a></td><td>L1</td><td>Technique / scientifique</td><td>Vérifier la date et le territoire couverts</td></tr><tr><td>SRC-011</td><td>Qualité de l'eau dans la région de Diourbel (2024)</td><td><a href="https://fr.allafrica.com/stories/202408150342.html">fr.allafrica.com</a></td><td>L1</td><td>Presse</td><td>Confirmer auprès de l'acteur ou de la source officielle</td></tr><tr><td>SRC-012</td><td>Nouveaux forages à Touba (2026)</td><td><a href="https://fr.allafrica.com/stories/202607040104.html">fr.allafrica.com</a> ; <a href="https://senego.com/touba-trois-nouveaux-forages-de-690-m%c2%b3-h-pour-plus-de-637-000-habitants_1979924.html">senego.com</a></td><td>L1</td><td>Presse</td><td>Confirmer auprès de l'acteur ou de la source officielle</td></tr><tr><td>SRC-013</td><td>Pénuries d'eau signalées</td><td><a href="https://www.dakaractu.com/TOUBA-Nouvelle-grave-penurie-d-eau-plusieurs-quartiers-prives-de-leurs-forages-en-plus-d-une-enorme-baisse-de-debit-a_a260905.amp.html">dakaractu.com</a></td><td>L1</td><td>Presse</td><td>Confirmer auprès de l'acteur ou de la source officielle</td></tr><tr><td>SRC-014</td><td>Inondations, nappe phréatique et fuites</td><td><a href="https://seneweb.com/fr/news/73/special-magal-inondations-a-touba-nappe-phreatique-et-fuites-deau-un-cocktail-explosif_n_464695.html">seneweb.com</a></td><td>L1</td><td>Presse</td><td>Confirmer auprès de l'acteur ou de la source officielle</td></tr><tr><td>SRC-015</td><td>Climat et pluviométrie</td><td><a href="https://www.populationreview.org/climate/senegal/touba">populationreview.org</a> ; <a href="https://www.climate-zone.com/climate/sn/touba/">climate-zone.com</a> ; <a href="https://weatherandclimate.com/senegal/touba">weatherandclimate.com</a></td><td>L1</td><td>Secondaire</td><td>Remplacer par la source primaire</td></tr><tr><td>SRC-016</td><td>Autoroute Ila Touba (Thiès – Diourbel – Touba)</td><td><a href="https://ageroute.sn/download/52/autoroutes-a-peage-realises/9161/autoroute-thies-diourbel-touba-ila-touba.pdf">ageroute.sn</a></td><td>L3</td><td>Institutionnelle</td><td>Consulter directement le document officiel</td></tr><tr><td>SRC-017</td><td>Inauguration de l'autoroute Ila Touba</td><td><a href="https://au-senegal.com/l-autoroute-ila-touba-officiellement-inauguree,15564.html">au-senegal.com</a></td><td>L3</td><td>Presse</td><td>Confirmer auprès de l'acteur ou de la source officielle</td></tr><tr><td>SRC-018</td><td>Reboisement des 7 km de l'entrée de Touba par Touba Ça Kanam avec l'ASERGMV</td><td><a href="https://www.dakaractu.com/Reboisement-des-7-km-de-l-entree-de-Touba-plus-de-1-000-arbres-plantes-par-%20Touba-Ca-Kanam%20-avec-l-appui-de-l-ASERGMV_a223168.html">dakaractu.com</a></td><td>L4</td><td>Presse</td><td>Confirmer auprès de l'acteur ou de la source officielle</td></tr><tr><td>SRC-019</td><td>Naatal Touba 2026</td><td><a href="https://senego.com/naatal-touba-2026-environ-200-khayy-plantes-sur-15-km-pour-demarrer-la-campagne_1996306.html">senego.com</a></td><td>L4</td><td>Presse</td><td>Confirmer auprès de l'acteur ou de la source officielle</td></tr><tr><td>SRC-020</td><td>5 000 khaya sous le ndigël du Khalife</td><td><a href="https://www.dakaractu.com/TOUBA-La-cite-se-pare-de-vert-sous-le-Ndigel-du-Khalife-avec-5000-khayy-a-l-initiative-de-Touba-Ca-Kanam_a275272.amp.html">dakaractu.com</a></td><td>L4</td><td>Presse</td><td>Confirmer auprès de l'acteur ou de la source officielle</td></tr><tr><td>SRC-021</td><td>Campagne de reboisement 2024 à Touba, un an après</td><td><a href="https://lesoleil.sn/actualites/environnement/campagne-de-reboisement-2024-a-touba-les-fruits-du-bon-suivi-un-an-apres/">lesoleil.sn</a></td><td>L4</td><td>Presse</td><td>Confirmer auprès de l'acteur ou de la source officielle</td></tr><tr><td>SRC-022</td><td>Reboisement à Touba : espaces publics et écoles</td><td><a href="https://lesoleil.sn/actualites/environnement/reboisement-a-touba-kiiraay-mise-sur-les-espaces-publics-et-les-ecoles/">lesoleil.sn</a></td><td>L4</td><td>Presse</td><td>Confirmer auprès de l'acteur ou de la source officielle</td></tr><tr><td>SRC-023</td><td><i>Faidherbia albida</i></td><td><a href="https://en.wikipedia.org/wiki/Faidherbia">en.wikipedia.org</a></td><td>L4</td><td>Secondaire</td><td>Remplacer par la source primaire</td></tr><tr><td>SRC-024</td><td>Végétation ligneuse sahélienne et phénologie</td><td><a href="https://revues.cirad.fr/index.php/BFT/article/view/19763/38313">revues.cirad.fr</a> ; <a href="https://www.fao.org/4/ab386f/ab386f09.htm">fao.org</a></td><td>L4</td><td>Technique / scientifique</td><td>Vérifier la date et le territoire couverts</td></tr></table>
+<p>Règle : une donnée tirée de la <b>presse</b> ou d'une source <b>secondaire</b> reste au mieux <span class="badge s-b">B</span> ; seule la consultation directe de la source officielle permet le statut <span class="badge s-a">A</span>.</p>
+</section>
+
+<section id="environnement" data-desc="Dépôt, test, sauvegardes : ce qu'il faut décider">
+<h2><span class="num">9</span>L'environnement de travail</h2>
+<table>
+<tr><th style="width:24%">Élément</th><th>Proposition</th><th style="width:14%">État</th></tr>
+<tr><td><b>Dépôt dédié</b></td><td>Les documents TOUBA 2050 sont aujourd'hui rangés dans un dépôt de code qui n'est pas dédié au projet (« fluent365 »). Je propose de créer un <b>dépôt privé dédié « touba-2050 »</b> et d'y transférer les livrables. Je peux le faire à votre demande.</td><td><span class="e0s e0-vous">À vous</span></td></tr>
+<tr><td><b>Organisation du dépôt</b></td><td>Dossiers : livrables · données (avec registre) · base · application · documentation.</td><td><span class="e0s e0-ok">Prêt</span></td></tr>
+<tr><td><b>Hébergement de test</b></td><td>Un hébergement simple de fichiers suffit pour la version 1 (livrable 6, section 11).</td><td><span class="e0s e0-vous">À vous</span></td></tr>
+<tr><td><b>Sauvegardes</b></td><td>Automatiques, dans deux lieux distincts.</td><td><span class="e0s e0-att">En attente</span></td></tr>
+</table>
+</section>
+
+<section id="maquette" data-desc="Les remarques attendues sur la maquette">
+<h2><span class="num">10</span>Vos remarques sur la maquette</h2>
+<p>Pour ajuster la maquette du livrable 7, vos avis sont attendus sur ces points (une réponse courte suffit) :</p>
+<table>
+<tr><th style="width:5%">N°</th><th>Point</th></tr>
+<tr><td>1</td><td>Les couleurs (vert, or, sable) vous conviennent-elles ?</td></tr>
+<tr><td>2</td><td>Les quatre entrées de l'accueil sont-elles les bonnes ?</td></tr>
+<tr><td>3</td><td>Le nom affiché « TOUBA 2050 » et le symbole ◆ conviennent-ils ?</td></tr>
+<tr><td>4</td><td>Les langues : français seul au départ, ou wolof et arabe dès la version 1 ?</td></tr>
+<tr><td>5</td><td>Faut-il un texte d'accueil validé par les autorités religieuses ?</td></tr>
+</table>
+</section>
+
+<section id="estimation" data-desc="La grille que l'équipe remplira">
+<h2><span class="num">11</span>La grille d'estimation</h2>
+<p>Elle sera remplie par l'équipe une fois réunie, lot par lot, en <b>jours de travail</b>. Elle reste <b>vide</b> tant que personne ne peut l'estimer sérieusement.</p>
+<table>
+<tr><th>Version 1 — lot</th><th style="width:16%">Géomaticien</th><th style="width:16%">Développeur</th><th style="width:16%">Documentaliste</th><th style="width:12%">Coûts externes</th></tr>
+<tr><td>Base de données</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Couches de référence</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Couches de l'existant</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Carte, fiches, statuts</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Bibliothèque et accueil</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Tests et contrôles</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Hébergement, images haute résolution</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+</table>
+</section>
+
+<section id="fin" data-desc="Quand l'étape 0 sera terminée">
+<h2><span class="num">12</span>Fin de l'étape 0</h2>
+<p>L'étape 0 sera terminée quand :</p>
+<ul class="chk8">
+  <li>l'équipe de départ est réunie ;</li>
+  <li>les demandes de données n° 1 à 3 sont envoyées, et les données ouvertes téléchargées ;</li>
+  <li>la structure de la base est validée ;</li>
+  <li>le dépôt et l'hébergement de test sont en place ;</li>
+  <li>la maquette est ajustée ;</li>
+  <li>la grille d'estimation est remplie et le budget présenté.</li>
+</ul>
+<div class="box green"><div class="bt">Ensuite</div>Vous décidez de lancer, ou non, la <b>version 1 : la carte de tout Touba</b>.</div>
+</section>
+
+<footer>TOUBA 2050 — Étape 0 · Préparation · Version 1.0 du 8 décembre 2026 · Document de travail, non officiel. Aucun développement de l'application n'est commencé.</footer>
+</main>
+</body>
+</html>

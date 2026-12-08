@@ -27,6 +27,9 @@ DOCS = [
        desc="Écrans sur téléphone et ordinateur : carte, couches, fiche, temps, 3D, Magal, tableau de bord.", extra={}, css=True),
   dict(key='l8', file='livrable-08-source.html', num='8', title='Plan de construction', version='v1.0',
        desc="Étape 0 puis quatre versions, points de décision, tests, collecte des données.", extra={}, css=True),
+  dict(key='e0', file='etape-00-source.html', num='0', title='Préparation', version='en cours', step=3,
+       lab='Étape 0', short='É0', badge='En cours',
+       desc="Suivi, équipe, demandes de données, modèle de lettre, données ouvertes, structure de la base, registre des sources.", extra={}, css=True),
 ]
 UPCOMING = [
 ]
@@ -51,11 +54,11 @@ for d in DOCS:
         m = re.sub(r'<section id="%s-%s"( data-desc="[^"]*")?>' % (k, re.escape(sid)),
                    f'<section id="{k}-{sid}" data-desc="{txt}">', m, count=1)
     m = re.sub(r'<section id=', '<section class="part" id=', m)
-    parts.append(f'<div class="lv" id="{k}" data-num="{d["num"]}" data-title="{d["title"]}">{m}</div>')
+    parts.append(f'<div class="lv" id="{k}" data-num="{d["num"]}" data-lab="{d.get("lab","Livrable "+d["num"])}" data-short="{d.get("short","L"+d["num"])}" data-title="{d["title"]}">{m}</div>')
 
 def tile_doc(d):
     return (f'<a class="htile" href="#{d["key"]}"><span class="n">{d["num"]}</span><span><span class="t">{d["title"]}</span>'
-            f'<span class="d">{d["desc"]}</span><span class="st ok">Disponible · {d["version"]}</span></span></a>')
+            f'<span class="d">{d["desc"]}</span><span class="st ok">{d.get("badge","Disponible · "+d["version"])}</span></span></a>')
 def tile_soon(u):
     n,t,de,st,c = u
     return f'<div class="htile soon"><span class="n">{n}</span><span><span class="t">{t}</span><span class="d">{de}</span><span class="st {c}">{st}</span></span></div>'
@@ -68,11 +71,11 @@ home = f'''<div id="home">
 </div></header>
 <div class="hwrap">
   <h3 class="hh">Étape 1 — Préparer la vision</h3>
-  <div class="htiles">{''.join(tile_doc(d) for d in DOCS if int(d['num'])<=4)}</div>
+  <div class="htiles">{''.join(tile_doc(d) for d in DOCS if not d.get('step') and int(d['num'])<=4)}</div>
   <h3 class="hh">Étape 2 — Concevoir la plateforme</h3>
-  <div class="htiles">{''.join(tile_doc(d) for d in DOCS if int(d['num'])>4)}{''.join(tile_soon(u) for u in UPCOMING)}</div>
+  <div class="htiles">{''.join(tile_doc(d) for d in DOCS if not d.get('step') and int(d['num'])>4)}{''.join(tile_soon(u) for u in UPCOMING)}</div>
   <h3 class="hh">Étape 3 — Construire</h3>
-  <div class="htiles"><div class="htile soon"><span class="n">◆</span><span><span class="t">Application TOUBA 2050</span><span class="d">Carte de tout Touba, satellite, 3D, couches, fiches, tableau de bord, curseur 2035 – 2040 – 2050.</span><span class="st wait">Après votre validation et l'étape 0</span></span></div></div>
+  <div class="htiles">{''.join(tile_doc(d) for d in DOCS if d.get('step')==3)}<div class="htile soon"><span class="n">◆</span><span><span class="t">Application TOUBA 2050</span><span class="d">Carte de tout Touba, satellite, 3D, couches, fiches, tableau de bord, curseur 2035 – 2040 – 2050.</span><span class="st wait">Après l'étape 0 et votre décision</span></span></div></div>
   <h3 class="hh">À savoir</h3>
   <div class="hbox">Touchez un livrable, puis l'<b>entrée</b> qui vous intéresse : vous n'avez pas besoin de tout faire défiler. Les données portent un statut : <b>A</b> vérifiée, <b>B</b> à vérifier, <b>C</b> proposition du projet, <b>D</b> hypothèse de simulation. Document de travail, non officiel, soumis à validation.</div>
 </div>
@@ -165,12 +168,12 @@ js = r'''
   docs.forEach(function(d){
     var secs=secsOf(d);
     var box=document.createElement('div');box.className='entrees';
-    var h='<h2><span class="num">◆</span>Entrées du livrable '+d.dataset.num+'</h2><p class="small" style="margin-top:-6px">Touchez une entrée pour l\'ouvrir, puis passez à la suivante avec ◀ ▶.</p><div class="tiles">';
+    var h='<h2><span class="num">◆</span>Entrées — '+d.dataset.lab+'</h2><p class="small" style="margin-top:-6px">Touchez une entrée pour l\'ouvrir, puis passez à la suivante avec ◀ ▶.</p><div class="tiles">';
     secs.forEach(function(s){var x=titleOf(s);h+='<a class="tile" href="#'+s.id+'"><span class="n">'+(x.num||'◆')+'</span><span><span class="tt">'+x.t+'</span>'+(s.dataset.desc?'<span class="dd">'+s.dataset.desc+'</span>':'')+'</span></a>'});
     h+='</div><div class="entall"><button class="b-all">Afficher tout le livrable</button><button class="b-print">Imprimer / PDF</button><button class="b-acc">⌂ Accueil TOUBA 2050</button></div>';
     box.innerHTML=h;
     var cover=d.querySelector('.cover');cover.parentNode.insertBefore(box,cover.nextSibling);
-    box.querySelector('.b-all').onclick=function(){document.body.className='v-all';where.textContent='Livrable '+d.dataset.num+' — '+d.dataset.title+' (complet)';window.scrollTo(0,0)};
+    box.querySelector('.b-all').onclick=function(){document.body.className='v-all';where.textContent=d.dataset.lab+' — '+d.dataset.title+' (complet)';window.scrollTo(0,0)};
     box.querySelector('.b-print').onclick=function(){window.print()};
     box.querySelector('.b-acc').onclick=function(){location.hash=''};
     var pg=document.createElement('div');pg.className='pager';pg.innerHTML='<button class="p-pv"></button><button class="p-nx"></button>';
@@ -192,10 +195,10 @@ js = r'''
     var el=h?document.getElementById(h):null;
     if(!el||!el.closest('.lv')){document.body.className='v-home';window.scrollTo(0,0);return}
     var d=el.closest('.lv');curDoc=d;d.classList.add('on');
-    if(el===d){document.body.className='v-doc';where.textContent='Livrable '+d.dataset.num+' — '+d.dataset.title;window.scrollTo(0,0);return}
+    if(el===d){document.body.className='v-doc';where.textContent=d.dataset.lab+' — '+d.dataset.title;window.scrollTo(0,0);return}
     var s=el.closest('.part');if(!s){document.body.className='v-doc';window.scrollTo(0,0);return}
     curSec=s;s.classList.add('cur');document.body.className='v-page';
-    var x=titleOf(s);where.textContent='L'+d.dataset.num+' · '+(x.num?x.num+'. ':'')+x.t;
+    var x=titleOf(s);where.textContent=d.dataset.short+' · '+(x.num?x.num+'. ':'')+x.t;
     var secs=secsOf(d),i=secs.indexOf(s),p=secs[i-1],n=secs[i+1];
     bar.querySelector('.b-pv').disabled=!p;bar.querySelector('.b-nx').disabled=!n;
     var pg=d.querySelector('.pager');
