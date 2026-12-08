@@ -15,10 +15,11 @@ DOCS = [
               'matrice':"Ce dont chaque domaine dépend", 'avalider':"À soumettre aux autorités religieuses",
               'ajouts':"Ce qui a été ajouté au cahier des charges", 'principes':"Rappel des principes de conception",
               'suite':"Livrable 3"}),
+  dict(key='l3', file='livrable-03-source.html', num='3', title='Organisation territoriale et pôles', version='v1.0',
+       desc="Cœur sacré, secteurs, dix pôles, réseaux, double régime du Magal.", extra={}, css=True),
 ]
 UPCOMING = [
-  ('3','Organisation territoriale et pôles',"Comment répartir les domaines sur tout Touba et relier les pôles.",'Prochaine étape','wait'),
-  ('4','Les trois forêts et la végétalisation',"Concept détaillé du système forestier et des arbres dans chaque quartier.",'À venir','wait'),
+  ('4','Les trois forêts et la végétalisation',"Concept détaillé du système forestier et des arbres dans chaque quartier.",'Prochaine étape','wait'),
   ('5','Fonctionnement de la plateforme',"Écrans, couches, fiches projets, tableau de bord, curseur du temps.",'À venir','wait'),
   ('6','Choix techniques',"Outils retenus et pourquoi.",'À venir','wait'),
   ('7',"Maquette de l'interface","Premier aperçu visuel de l'application.",'À venir · visuel','vis'),
@@ -28,6 +29,9 @@ UPCOMING = [
 def read(p): return open(os.path.join(SRC,p),encoding='utf-8').read()
 
 css_base = re.search(r'<style>(.*?)</style>', read('livrable-02-source.html'), re.S).group(1)
+for d in DOCS:
+    if d.get('css'):
+        css_base += re.search(r'<style>(.*?)</style>', read(d['file']), re.S).group(1)
 
 parts = []
 for d in DOCS:
@@ -37,6 +41,7 @@ for d in DOCS:
     k = d['key']
     m = re.sub(r'\bid="([^"]+)"', lambda x: f'id="{k}-{x.group(1)}"', m)
     m = re.sub(r'href="#([^"]+)"', lambda x: f'href="#{k}-{x.group(1)}"', m)
+    m = re.sub(r'url\(#([^)]+)\)', lambda x: f'url(#{k}-{x.group(1)})', m)
     for sid, txt in d['extra'].items():
         m = re.sub(r'<section id="%s-%s"( data-desc="[^"]*")?>' % (k, re.escape(sid)),
                    f'<section id="{k}-{sid}" data-desc="{txt}">', m, count=1)
@@ -58,15 +63,15 @@ home = f'''<div id="home">
 </div></header>
 <div class="hwrap">
   <h3 class="hh">Étape 1 — Préparer la vision</h3>
-  <div class="htiles">{tile_doc(DOCS[0])}{tile_doc(DOCS[1])}{tile_soon(UPCOMING[0])}{tile_soon(UPCOMING[1])}</div>
+  <div class="htiles">{''.join(tile_doc(d) for d in DOCS)}{tile_soon(UPCOMING[0])}</div>
   <h3 class="hh">Étape 2 — Concevoir la plateforme</h3>
-  <div class="htiles">{''.join(tile_soon(u) for u in UPCOMING[2:])}</div>
+  <div class="htiles">{''.join(tile_soon(u) for u in UPCOMING[1:])}</div>
   <h3 class="hh">Étape 3 — Construire</h3>
   <div class="htiles"><div class="htile soon"><span class="n">◆</span><span><span class="t">Application TOUBA 2050</span><span class="d">Carte de tout Touba, satellite, 3D, couches, fiches, tableau de bord, curseur 2035 – 2040 – 2050.</span><span class="st wait">Après les livrables 1 à 8</span></span></div></div>
   <h3 class="hh">À savoir</h3>
   <div class="hbox">Touchez un livrable, puis l'<b>entrée</b> qui vous intéresse : vous n'avez pas besoin de tout faire défiler. Les données portent un statut : <b>A</b> vérifiée, <b>B</b> à vérifier, <b>C</b> proposition du projet, <b>D</b> hypothèse de simulation. Document de travail, non officiel, soumis à validation.</div>
 </div>
-<footer class="hfoot">TOUBA 2050 · Fichier unique · Mis à jour le 7 décembre 2026</footer>
+<footer class="hfoot">TOUBA 2050 · Fichier unique · Mis à jour le 8 décembre 2026</footer>
 </div>'''
 
 extra_css = r'''

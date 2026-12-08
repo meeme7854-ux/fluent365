@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>TOUBA 2050 — Livrable 3 (source)</title>
+<style>
+/* Styles propres au livrable 3 (repris dans le fichier unique) */
+.schema{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin:14px 0}
+.schema svg{width:100%;height:auto;display:block}
+.schema .cap{font-family:system-ui,sans-serif;font-size:12.5px;color:var(--muted);text-align:center;margin-top:6px}
+.mx3 td,.mx3 th{text-align:center;padding:6px 5px;font-size:12.5px}
+.mx3 .c-p{background:#dff3e6;color:#17663a;font-weight:700}
+.mx3 .c-o{color:#8a948f}
+.mx3 .c-x{background:#fbecea;color:#a8322a;font-weight:700}
+.mx3 .c-d{background:#f1f0ea;color:#bbb}
+.lvl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.lvl .card h4{display:flex;gap:8px;align-items:center}
+.lvl .card .ic{width:28px;height:28px;border-radius:8px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:13px;font-family:system-ui,sans-serif;font-weight:800}
+@media(max-width:900px){.lvl{grid-template-columns:1fr}}
+</style></head>
+<body>
+<main>
+<header class="cover">
+  <div class="kicker">TOUBA 2050 · Plan directeur et plateforme numérique</div>
+  <h1>Livrable 3 — Organisation territoriale et pôles</h1>
+  <div class="subtitle">Comment organiser tout Touba : le cœur sacré, les quartiers, les dix pôles, les réseaux qui les relient et le fonctionnement pendant le Grand Magal.</div>
+  <div class="meta">
+    <span><b>Version</b> 1.0 — document de travail</span>
+    <span><b>Date</b> 8 décembre 2026</span>
+    <span><b>Périmètre</b> tout Touba</span>
+    <span><b>Statut</b> soumis à validation du porteur du projet</span>
+    <span><b>Suite</b> Livrable 4 — Les trois forêts</span>
+  </div>
+</header>
+
+<section id="lecture" data-desc="Ce que ce livrable propose — et ce qu'il ne fait pas">
+<h2><span class="num">0</span>Comment lire ce document</h2>
+<p>Ce livrable propose une <b>organisation de principe</b> pour tout Touba : où placer chaque type d'activité <b>les uns par rapport aux autres</b>, comment les relier, et selon quels critères choisir plus tard les emplacements réels.</p>
+<div class="box red">
+  <div class="bt">Ce que ce document ne fait pas</div>
+  Il ne fixe <b>aucun emplacement réel, aucune limite, aucune superficie et aucun coût</b>. Les schémas sont des <b>schémas de principe</b> : sans échelle et sans orientation géographique. Les emplacements seront déterminés par l'analyse multicritère décrite en section 10, à partir de données vérifiées (foncier, eau, relief, zones inondables, vents), puis soumis à validation.
+</div>
+<p>Statuts utilisés : <span class="badge s-a">A</span> vérifiée · <span class="badge s-b">B</span> à vérifier · <span class="badge s-c">C</span> proposition du projet · <span class="badge s-d">D</span> hypothèse. Sauf mention contraire, tout le contenu de ce livrable est une <b>proposition du projet</b> <span class="badge s-c">C</span>.</p>
+</section>
+
+<section id="synthese" data-desc="L'organisation proposée en une page">
+<h2><span class="num">1</span>Synthèse</h2>
+<p class="lead">Proposition : une organisation <b>« concentrique et multipolaire »</b>. Le cœur sacré est protégé et apaisé ; tous les quartiers sont regroupés en secteurs dotés de leurs propres services ; les grands pôles économiques sont placés sur la couronne extérieure, reliés aux corridors nationaux ; les trois forêts et les corridors verts forment la ceinture écologique de la ville.</p>
+<div class="grid2">
+  <div class="card"><h4>1. Le cœur sacré protégé</h4><p>La Grande Mosquée et les lieux saints restent le centre de la ville. Leurs abords sont apaisés : priorité aux piétons, pas d'activités bruyantes ni de trafic lourd.</p></div>
+  <div class="card"><h4>2. Tous les quartiers équipés</h4><p>Chaque quartier reçoit ses services de proximité ; les quartiers sont groupés en secteurs qui ont chacun un centre de services. Aucune partie de Touba n'est oubliée.</p></div>
+  <div class="card"><h4>3. Les grands pôles en couronne</h4><p>Industrie, logistique et agriculture sont placées à l'extérieur, séparées des habitations par des zones boisées, et reliées aux grands axes.</p></div>
+  <div class="card"><h4>4. Un seul réseau qui relie tout</h4><p>Axes radiaux, voie de contournement, transport collectif, réseau d'eau et corridors verts relient le cœur, les secteurs, les pôles et les forêts.</p></div>
+</div>
+<div class="box green"><div class="bt">Point fort</div>Cette organisation fonctionne en <b>double régime</b> : au quotidien, et pendant le Grand Magal, où la couronne extérieure accueille les pèlerins, les parkings et la logistique pour protéger le cœur sacré.</div>
+</section>
+
+<section id="principes" data-desc="Les 8 règles qui guident l'organisation">
+<h2><span class="num">2</span>Principes d'organisation</h2>
+<table>
+<tr><th style="width:28%">Principe</th><th>Traduction dans l'espace</th></tr>
+<tr><td><b>1. Le sacré au centre</b></td><td>Le cœur sacré structure la ville. Ses abords sont protégés : pas d'industrie, de logistique lourde ni de trafic de transit.</td></tr>
+<tr><td><b>2. Tout Touba, quartier par quartier</b></td><td>Chaque quartier est équipé ; la croissance ne se fait pas au détriment des quartiers existants.</td></tr>
+<tr><td><b>3. Séparer ce qui gêne</b></td><td>Les activités qui produisent bruit, fumées, odeurs ou trafic lourd sont éloignées des habitations et du cœur sacré, avec des zones tampons boisées.</td></tr>
+<tr><td><b>4. Rapprocher ce qui coopère</b></td><td>Université et hôpital, recherche et industrie, agriculture et agroalimentaire, logistique et industrie sont placés à proximité.</td></tr>
+<tr><td><b>5. L'eau et le relief commandent</b></td><td>Les zones basses et inondables deviennent des parcs et bassins, pas des quartiers ; les activités consommatrices d'eau sont placées près de la ressource ou des eaux traitées.</td></tr>
+<tr><td><b>6. Le foncier valide</b></td><td>Aucun pôle n'est implanté sans validation foncière par les autorités compétentes.</td></tr>
+<tr><td><b>7. La ceinture verte structure</b></td><td>Les trois forêts et les corridors verts encadrent la ville et la relient à ses espaces naturels.</td></tr>
+<tr><td><b>8. Le double régime</b></td><td>Chaque partie de la ville a un fonctionnement normal et un fonctionnement « Magal ».</td></tr>
+</table>
+</section>
+
+<section id="scenarios" data-desc="Trois façons d'organiser la ville, et la recommandation">
+<h2><span class="num">3</span>Scénarios d'organisation comparés</h2>
+<p>Trois grandes façons d'organiser une ville en croissance ont été comparées, puis une quatrième, hybride, est recommandée.</p>
+<div class="schema">
+<svg viewBox="0 0 900 250" role="img" aria-label="Trois scénarios schématiques">
+  <g font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">
+    <g transform="translate(150,115)">
+      <circle r="95" fill="#f3efe0" stroke="#d8cfae"/><circle r="62" fill="#e9f2ee" stroke="#b9d3c6"/><circle r="24" fill="#b8912a"/>
+      <text y="5" fill="#fff" font-weight="700">Cœur</text>
+      <text y="128" fill="#1c2622" font-weight="700">A. Concentrique</text>
+    </g>
+    <g transform="translate(450,115)">
+      <circle r="95" fill="#f7f6f1" stroke="#ddd" stroke-dasharray="4 4"/><circle r="20" fill="#b8912a"/>
+      <circle cx="-55" cy="-50" r="16" fill="#0b5d45"/><circle cx="60" cy="-45" r="16" fill="#0b5d45"/><circle cx="-60" cy="45" r="16" fill="#0b5d45"/><circle cx="58" cy="52" r="16" fill="#0b5d45"/>
+      <text y="128" fill="#1c2622" font-weight="700">B. Multipolaire</text>
+    </g>
+    <g transform="translate(750,115)">
+      <rect x="-130" y="-10" width="260" height="20" rx="10" fill="#cfd8d3"/><circle r="20" fill="#b8912a"/>
+      <rect x="-120" y="-24" width="50" height="48" rx="6" fill="#0b5d45" opacity=".8"/><rect x="70" y="-24" width="50" height="48" rx="6" fill="#0b5d45" opacity=".8"/>
+      <text y="128" fill="#1c2622" font-weight="700">C. Linéaire (corridors)</text>
+    </g>
+  </g>
+</svg>
+<div class="cap">Schémas de principe — sans échelle, sans orientation géographique.</div>
+</div>
+<table>
+<tr><th style="width:20%">Scénario</th><th>Avantages</th><th>Inconvénients</th></tr>
+<tr><td><b>A. Concentrique</b> — tout se développe en anneaux autour du cœur</td><td>Lisible ; renforce la centralité spirituelle ; réseaux courts.</td><td>Engorgement du cœur ; pression foncière autour des lieux saints ; saturation pendant le Magal ; trajets longs pour les quartiers extérieurs.</td></tr>
+<tr><td><b>B. Multipolaire</b> — plusieurs centres secondaires autonomes</td><td>Désengorge le cœur ; services proches des habitants ; meilleure résilience.</td><td>Coût des réseaux ; risque de dispersion ; exige un bon transport collectif.</td></tr>
+<tr><td><b>C. Linéaire</b> — développement le long des grands axes</td><td>Excellente accessibilité ; favorable à la logistique et à l'industrie.</td><td>Étalement en ruban ; coupures urbaines ; dépendance à la route ; quartiers éloignés des services.</td></tr>
+<tr><td><b>D. Concentrique et multipolaire</b> (recommandé) <span class="badge s-c">C</span></td><td>Garde le cœur sacré comme centre unique, crée des centres de secteur pour les services, place les activités économiques sur la couronne reliée aux corridors.</td><td>Demande une planification rigoureuse et un phasage clair ; dépend du foncier disponible en couronne.</td></tr>
+</table>
+<div class="box green"><div class="bt">Recommandation</div>Le scénario <b>D</b> combine les avantages de A (centralité spirituelle), de B (services proches de tous) et de C (accès aux corridors pour l'économie), tout en limitant leurs défauts. Il reste à valider par le porteur du projet et les autorités compétentes.</div>
+</section>
+
+<section id="schema" data-desc="Le schéma de principe de tout Touba">
+<h2><span class="num">4</span>Le schéma de principe de tout Touba</h2>
+<div class="schema">
+<svg viewBox="0 0 900 640" role="img" aria-label="Schéma de principe concentrique et multipolaire de Touba">
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5f6b66"/></marker>
+  </defs>
+  <g font-family="system-ui,sans-serif" text-anchor="middle">
+    <!-- couronne extérieure -->
+    <circle cx="450" cy="320" r="290" fill="#f4f1e4" stroke="#ddd2ad"/>
+    <!-- forêts (arcs) -->
+    <path d="M 205 140 A 300 300 0 0 1 380 40" stroke="#3c9d3c" stroke-width="34" fill="none" stroke-linecap="round" opacity=".85"/>
+    <path d="M 690 150 A 300 300 0 0 1 735 420" stroke="#3c9d3c" stroke-width="34" fill="none" stroke-linecap="round" opacity=".85"/>
+    <path d="M 300 580 A 300 300 0 0 1 180 470" stroke="#3c9d3c" stroke-width="34" fill="none" stroke-linecap="round" opacity=".85"/>
+    <text x="268" y="72" font-size="13" fill="#1f5f1f" font-weight="700">Forêt</text>
+    <text x="748" y="292" font-size="13" fill="#1f5f1f" font-weight="700">Forêt</text>
+    <text x="205" y="560" font-size="13" fill="#1f5f1f" font-weight="700">Forêt</text>
+    <!-- contournement -->
+    <circle cx="450" cy="320" r="225" fill="none" stroke="#7d8a84" stroke-width="7" stroke-dasharray="14 8"/>
+    <!-- couronne résidentielle -->
+    <circle cx="450" cy="320" r="190" fill="#e9f2ee" stroke="#b9d3c6"/>
+    <!-- radiales -->
+    <g stroke="#9aa8a1" stroke-width="5">
+      <line x1="450" y1="320" x2="450" y2="95"/><line x1="450" y1="320" x2="450" y2="545"/>
+      <line x1="450" y1="320" x2="255" y2="207"/><line x1="450" y1="320" x2="645" y2="207"/>
+      <line x1="450" y1="320" x2="255" y2="433"/><line x1="450" y1="320" x2="645" y2="433"/>
+    </g>
+    <!-- centres de secteurs -->
+    <g fill="#0b5d45">
+      <circle cx="450" cy="190" r="13"/><circle cx="450" cy="450" r="13"/><circle cx="337" cy="255" r="13"/><circle cx="563" cy="255" r="13"/><circle cx="337" cy="385" r="13"/><circle cx="563" cy="385" r="13"/>
+    </g>
+    <!-- cœur sacré -->
+    <circle cx="450" cy="320" r="62" fill="#fff7df" stroke="#b8912a" stroke-width="3"/>
+    <circle cx="450" cy="320" r="30" fill="#b8912a"/>
+    <text x="450" y="316" font-size="11.5" fill="#fff" font-weight="700">Cœur</text>
+    <text x="450" y="330" font-size="11.5" fill="#fff" font-weight="700">sacré</text>
+    <!-- pôles de couronne -->
+    <g font-size="12" font-weight="700">
+      <rect x="560" y="70" width="128" height="40" rx="10" fill="#8e44ad"/><text x="624" y="95" fill="#fff">Industrie</text>
+      <rect x="712" y="452" width="138" height="40" rx="10" fill="#34495e"/><text x="781" y="477" fill="#fff">Logistique</text>
+      <rect x="60" y="250" width="138" height="40" rx="10" fill="#a0522d"/><text x="129" y="275" fill="#fff">Agriculture</text>
+      <rect x="560" y="545" width="150" height="40" rx="10" fill="#c0392b"/><text x="635" y="570" fill="#fff">Santé / Savoir</text>
+      <rect x="160" y="140" width="0" height="0"/>
+    </g>
+    <!-- pôles d'échanges -->
+    <g fill="#fff" stroke="#34495e" stroke-width="3">
+      <circle cx="450" cy="95" r="10"/><circle cx="450" cy="545" r="10"/><circle cx="255" cy="207" r="10"/><circle cx="645" cy="207" r="10"/><circle cx="255" cy="433" r="10"/><circle cx="645" cy="433" r="10"/>
+    </g>
+    <!-- corridors -->
+    <line x1="660" y1="470" x2="850" y2="600" stroke="#5f6b66" stroke-width="4" marker-end="url(#ar)"/>
+    <line x1="245" y1="210" x2="40" y2="100" stroke="#5f6b66" stroke-width="4" marker-end="url(#ar)"/>
+    <text x="800" y="620" font-size="12" fill="#5f6b66">Corridors nationaux</text>
+    <text x="70" y="85" font-size="12" fill="#5f6b66">Corridors</text>
+  </g>
+</svg>
+<div class="cap">Schéma de principe — sans échelle et <b>sans orientation géographique</b> : il montre les relations entre les éléments, pas leur position réelle.</div>
+</div>
+<table>
+<tr><th style="width:24%">Élément du schéma</th><th>Rôle</th></tr>
+<tr><td><span class="dot" style="background:#b8912a"></span> <b>Cœur sacré</b></td><td>Grande Mosquée, mausolées, lieux saints et leurs abords apaisés.</td></tr>
+<tr><td><span class="dot" style="background:#b9d3c6"></span> <b>Couronne des quartiers</b></td><td>Tous les quartiers de Touba, existants et futurs, regroupés en secteurs.</td></tr>
+<tr><td><span class="dot" style="background:#0b5d45"></span> <b>Centres de secteur</b></td><td>Services d'un groupe de quartiers : santé, lycée, marché, pompiers, maison des services, jardin, arrêt de transport.</td></tr>
+<tr><td><b>Radiales</b> (traits pleins)</td><td>Axes reliant le cœur aux secteurs et à la couronne, avec transport collectif et arbres d'alignement.</td></tr>
+<tr><td><b>Contournement</b> (tirets)</td><td>Voie de contournement qui détourne le transit et les poids lourds du centre, et relie les pôles de la couronne.</td></tr>
+<tr><td>○ <b>Pôles d'échanges</b></td><td>Croisements radiale / contournement : parkings, gares de bus, navettes vers le cœur ; points clés pendant le Magal.</td></tr>
+<tr><td><b>Pôles de couronne</b></td><td>Industrie, logistique, agriculture ; santé et savoir sur des sites accessibles et calmes.</td></tr>
+<tr><td><span class="dot" style="background:#3c9d3c"></span> <b>Forêts</b></td><td>Les trois forêts aux franges extérieures, reliées à la ville par les corridors verts.</td></tr>
+</table>
+</section>
+
+<section id="poles" data-desc="Vocation et critères d'implantation de chaque pôle">
+<h2><span class="num">5</span>Les dix pôles : vocation et critères d'implantation</h2>
+<p>Pour chaque pôle : sa vocation, les domaines de l'inventaire (livrable 2) qu'il accueille, et les <b>critères</b> qui serviront à choisir son emplacement réel.</p>
+<table>
+<tr><th style="width:16%">Pôle</th><th style="width:24%">Vocation</th><th style="width:12%">Domaines (L2)</th><th>Critères d'implantation</th><th style="width:13%">Horizon</th></tr>
+<tr><td><b>1. Spirituel et religieux</b></td><td>Préserver les lieux saints, organiser les accès, accueillir les fidèles.</td><td>D01, D19</td><td>Existant : <b>il ne se déplace pas</b>. Abords protégés ; accès piétons prioritaires ; aucune activité gênante à proximité ; services d'accueil en périphérie immédiate.</td><td><span class="tag h-ct">Court terme</span></td></tr>
+<tr><td><b>2. Administratif</b></td><td>Services publics accessibles et modernes.</td><td>D02, D03</td><td>Accessible depuis tous les secteurs ; sur un axe desservi par le transport collectif ; antennes dans chaque centre de secteur.</td><td><span class="tag h-ct">Court</span> → <span class="tag h-mt">Moyen</span></td></tr>
+<tr><td><b>3. Résidentiel</b></td><td>Quartiers organisés et équipés.</td><td>D04, D20, D17</td><td>Restructuration des quartiers existants d'abord ; extensions hors zones inondables ; éloignement des nuisances ; accès à l'eau et à l'assainissement avant construction.</td><td><span class="tag h-ct">Court</span> → <span class="tag h-lt">Long</span></td></tr>
+<tr><td><b>4. Industriel</b></td><td>Zones spécialisées et contrôlées.</td><td>D12, D13</td><td>Couronne extérieure ; <b>sous les vents dominants</b> par rapport aux habitations (à établir avec les données ANACIM) ; près du contournement et des corridors ; accès aux eaux traitées ; zone tampon boisée ; terrains non inondables.</td><td><span class="tag h-mt">À étudier</span></td></tr>
+<tr><td><b>5. Commercial et financier</b></td><td>Marchés, commerce, affaires.</td><td>D14</td><td>Marché central accessible ; marchés de secteur dans chaque secteur ; marchés de gros et entrepôts près de la logistique et du contournement.</td><td><span class="tag h-ct">Court</span> → <span class="tag h-mt">Moyen</span></td></tr>
+<tr><td><b>6. Scientifique et universitaire</b></td><td>Cité du savoir.</td><td>D15, D09</td><td>Site calme et vaste ; proche du pôle sanitaire (CHU) ; relié au cœur par transport collectif ; proche de la forêt de recherche ; réserves foncières pour l'extension.</td><td><span class="tag h-mt">À étudier</span></td></tr>
+<tr><td><b>7. Sanitaire</b></td><td>Hôpitaux, centres spécialisés, urgences.</td><td>D16</td><td>Accès rapide depuis tous les secteurs et le contournement ; héliport sanitaire possible ; proximité de l'université ; centres de santé de secteur partout.</td><td><span class="tag h-ct">Court</span> → <span class="tag h-mt">Moyen</span></td></tr>
+<tr><td><b>8. Logistique et transport</b></td><td>Gares, entrepôts, fret.</td><td>D05, D14</td><td>Raccordement direct aux corridors nationaux et au contournement ; à l'écart des quartiers et du cœur ; gares voyageurs aux pôles d'échanges.</td><td><span class="tag h-mt">À étudier</span></td></tr>
+<tr><td><b>9. Agricole et agroalimentaire</b></td><td>Produire, transformer, stocker.</td><td>D11</td><td>Couronne et périphérie ; sols adaptés ; accès à l'eau d'irrigation économe ; proximité des industries agroalimentaires ; protection des terres agricoles existantes.</td><td><span class="tag h-ct">Court</span> → <span class="tag h-mt">Moyen</span></td></tr>
+<tr><td><b>10. Écologique</b></td><td>Forêts, parcs, corridors verts.</td><td>D10</td><td>Forêts aux franges selon les études (livrable 4) ; parcs dans les zones basses ; corridors verts le long des radiales et du contournement ; jardin dans chaque quartier.</td><td><span class="tag h-ct">Court</span> → <span class="tag h-lt">Long</span></td></tr>
+</table>
+</section>
+
+<section id="compatibilite" data-desc="Quels pôles rapprocher, lesquels séparer">
+<h2><span class="num">6</span>Compatibilités entre pôles</h2>
+<p>Quels pôles gagnent à être proches, lesquels doivent être séparés. Ce tableau guidera l'analyse des emplacements.</p>
+<table class="mx3"><tr><th></th><th title="Spirituel">SP</th><th title="Administratif">AD</th><th title="Résidentiel">RE</th><th title="Industriel">IN</th><th title="Commercial et financier">CO</th><th title="Scientifique et universitaire">SC</th><th title="Sanitaire">SA</th><th title="Logistique et transport">LT</th><th title="Agricole et agroalimentaire">AG</th><th title="Écologique">EC</th></tr><tr><th style="text-align:left">SP · Spirituel</th><td class="c-d">—</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-x" title="Séparation nécessaire">✕</td><td class="c-o" title="Neutre">○</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-x" title="Séparation nécessaire">✕</td><td class="c-x" title="Séparation nécessaire">✕</td><td class="c-p" title="Proximité souhaitable">●</td></tr><tr><th style="text-align:left">AD · Administratif</th><td class="c-p" title="Proximité souhaitable">●</td><td class="c-d">—</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-o" title="Neutre">○</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-o" title="Neutre">○</td><td class="c-o" title="Neutre">○</td><td class="c-o" title="Neutre">○</td><td class="c-o" title="Neutre">○</td><td class="c-o" title="Neutre">○</td></tr><tr><th style="text-align:left">RE · Résidentiel</th><td class="c-p" title="Proximité souhaitable">●</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-d">—</td><td class="c-x" title="Séparation nécessaire">✕</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-x" title="Séparation nécessaire">✕</td><td class="c-o" title="Neutre">○</td><td class="c-p" title="Proximité souhaitable">●</td></tr><tr><th style="text-align:left">IN · Industriel</th><td class="c-x" title="Séparation nécessaire">✕</td><td class="c-o" title="Neutre">○</td><td class="c-x" title="Séparation nécessaire">✕</td><td class="c-d">—</td><td class="c-o" title="Neutre">○</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-x" title="Séparation nécessaire">✕</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-o" title="Neutre">○</td></tr><tr><th style="text-align:left">CO · Commercial et financier</th><td class="c-o" title="Neutre">○</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-o" title="Neutre">○</td><td class="c-d">—</td><td class="c-o" title="Neutre">○</td><td class="c-o" title="Neutre">○</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-o" title="Neutre">○</td></tr><tr><th style="text-align:left">SC · Scientifique et universitaire</th><td class="c-p" title="Proximité souhaitable">●</td><td class="c-o" title="Neutre">○</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-o" title="Neutre">○</td><td class="c-d">—</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-o" title="Neutre">○</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-p" title="Proximité souhaitable">●</td></tr><tr><th style="text-align:left">SA · Sanitaire</th><td class="c-p" title="Proximité souhaitable">●</td><td class="c-o" title="Neutre">○</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-x" title="Séparation nécessaire">✕</td><td class="c-o" title="Neutre">○</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-d">—</td><td class="c-o" title="Neutre">○</td><td class="c-o" title="Neutre">○</td><td class="c-p" title="Proximité souhaitable">●</td></tr><tr><th style="text-align:left">LT · Logistique et transport</th><td class="c-x" title="Séparation nécessaire">✕</td><td class="c-o" title="Neutre">○</td><td class="c-x" title="Séparation nécessaire">✕</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-o" title="Neutre">○</td><td class="c-o" title="Neutre">○</td><td class="c-d">—</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-o" title="Neutre">○</td></tr><tr><th style="text-align:left">AG · Agricole et agroalimentaire</th><td class="c-x" title="Séparation nécessaire">✕</td><td class="c-o" title="Neutre">○</td><td class="c-o" title="Neutre">○</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-o" title="Neutre">○</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-d">—</td><td class="c-p" title="Proximité souhaitable">●</td></tr><tr><th style="text-align:left">EC · Écologique</th><td class="c-p" title="Proximité souhaitable">●</td><td class="c-o" title="Neutre">○</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-o" title="Neutre">○</td><td class="c-o" title="Neutre">○</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-o" title="Neutre">○</td><td class="c-p" title="Proximité souhaitable">●</td><td class="c-d">—</td></tr></table>
+
+<p class="small"><span style="color:#17663a;font-weight:700">●</span> proximité souhaitable · <span style="color:#8a948f">○</span> neutre · <span style="color:#a8322a;font-weight:700">✕</span> séparation nécessaire (zone tampon, distance, écran boisé).</p>
+<div class="box"><div class="bt" style="color:var(--green-d)">Points clés</div>
+<ul>
+<li>Le <b>pôle spirituel</b> doit être séparé de l'industrie, de la logistique lourde et des activités agricoles d'élevage intensif.</li>
+<li>Le <b>résidentiel</b> doit être séparé de l'industrie et de la logistique, mais proche des services, de la santé, du savoir et des espaces verts.</li>
+<li>Les binômes à rapprocher : <b>université – hôpital</b>, <b>industrie – logistique</b>, <b>agriculture – agroalimentaire</b>, <b>recherche – forêt</b>.</li>
+</ul></div>
+</section>
+
+<section id="niveaux" data-desc="Quartier, secteur, ville, territoire : qui reçoit quoi">
+<h2><span class="num">7</span>Les quatre niveaux d'équipement de tout Touba</h2>
+<p>Pour qu'aucune partie de Touba ne soit oubliée, chaque équipement est rattaché à un niveau. Les distances et capacités seront fixées après le diagnostic.</p>
+<div class="lvl">
+  <div class="card"><h4><span class="ic">1</span>Quartier</h4><p><b>À pied, au quotidien.</b></p><ul><li>Mosquée, daara</li><li>École</li><li>Poste de santé</li><li>Marché de quartier</li><li>Point d'eau, collecte des déchets</li><li>Jardin, arbres dans chaque rue</li><li>Arrêt de transport</li></ul></div>
+  <div class="card"><h4><span class="ic">2</span>Secteur</h4><p><b>Groupe de quartiers.</b></p><ul><li>Centre de santé, pharmacie</li><li>Collège, lycée, bibliothèque</li><li>Marché de secteur</li><li>Caserne de pompiers</li><li>Maison des services publics</li><li>Parc de secteur</li><li>Gare de bus</li></ul></div>
+  <div class="card"><h4><span class="ic">3</span>Ville</h4><p><b>Pour tout Touba.</b></p><ul><li>Lieux saints</li><li>Hôpital, CHU</li><li>Universités, instituts</li><li>Marché central</li><li>Hôtel de ville, administrations</li><li>Grands parcs, jardin botanique</li><li>Gare centrale</li></ul></div>
+  <div class="card"><h4><span class="ic">4</span>Territoire</h4><p><b>Couronne et au-delà.</b></p><ul><li>Zones industrielles</li><li>Plateformes logistiques, port sec</li><li>Trois forêts</li><li>Centrales solaires</li><li>Production et réserves d'eau</li><li>Stations d'épuration</li><li>Aéroport (étude)</li></ul></div>
+</div>
+<div class="box gold"><div class="bt">Découpage en secteurs</div>Le découpage de Touba en secteurs sera établi à partir de la <b>liste officielle des quartiers</b> et de leurs limites, à obtenir auprès des autorités compétentes. Aucun nom ni limite de quartier n'est inventé ici.</div>
+</section>
+
+<section id="reseaux" data-desc="Mobilité, eau, énergie et trame verte">
+<h2><span class="num">8</span>Les réseaux qui relient tout</h2>
+<h3>8.1 Mobilité</h3>
+<table>
+<tr><th style="width:24%">Composante</th><th>Principe</th></tr>
+<tr><td><b>Cœur apaisé</b></td><td>Priorité aux piétons ; accès des véhicules régulé ; navettes depuis les pôles d'échanges ; voies d'urgence toujours libres.</td></tr>
+<tr><td><b>Radiales</b></td><td>Axes du cœur vers chaque secteur, support du transport collectif (bus, puis BRT ou tramway selon les études), trottoirs ombragés.</td></tr>
+<tr><td><b>Contournement</b></td><td>Détourne le transit et les poids lourds du centre ; relie entre eux les pôles de couronne et les corridors nationaux.</td></tr>
+<tr><td><b>Pôles d'échanges</b></td><td>Aux croisements radiales / contournement : parkings, gares de bus, taxis organisés ; en période de Magal, accueil des cars et navettes.</td></tr>
+<tr><td><b>Corridors nationaux</b></td><td>Raccordement aux grands axes, dont l'autoroute Ila Touba (Thiès – Touba, environ 113 à 115 km, échangeur de Touba, en service depuis fin 2018 / 2019) <span class="badge s-b">B</span> élevée ; liaisons vers Mbacké et la région ; études ferroviaires.</td></tr>
+</table>
+<h3>8.2 Eau</h3>
+<p>Production et traitement près de la ressource ; réservoirs répartis par secteur ; réseau séparé d'<b>eau traitée</b> vers les forêts, les parcs et les industries ; bassins de rétention dans les zones basses, aménagés en parcs.</p>
+<h3>8.3 Énergie et numérique</h3>
+<p>Centrales solaires sur la couronne ; toitures solaires partout ; postes électriques par secteur ; fibre optique le long des radiales et du contournement.</p>
+<h3>8.4 Trame verte et bleue</h3>
+<p>Les arbres d'alignement des radiales et du contournement forment des <b>corridors verts</b> qui relient les trois forêts, les grands parcs, les jardins de secteur et ceux de quartier. Les zones basses deviennent des <b>parcs inondables</b> qui stockent l'eau de pluie. Le livrable 4 détaillera ce système.</p>
+</section>
+
+<section id="magal" data-desc="Comment la ville bascule en mode Grand Magal">
+<h2><span class="num">9</span>Double régime : quotidien et Grand Magal</h2>
+<p>La ville est organisée pour fonctionner normalement au quotidien et pour <b>basculer</b> en mode Magal, sans être surdimensionnée toute l'année.</p>
+<table>
+<tr><th style="width:20%">Zone</th><th>Au quotidien</th><th>Pendant le Grand Magal</th></tr>
+<tr><td><b>Cœur sacré</b></td><td>Accès piétons prioritaires, circulation régulée.</td><td>Entièrement piéton ; flux organisés ; postes de secours avancés ; points d'eau et sanitaires renforcés.</td></tr>
+<tr><td><b>Quartiers</b></td><td>Vie normale, services de proximité.</td><td>Accueil communautaire (dahiras, familles) ; collecte des déchets renforcée.</td></tr>
+<tr><td><b>Pôles d'échanges</b></td><td>Parkings et gares de bus.</td><td>Parkings des cars ; navettes continues vers le cœur ; information des pèlerins.</td></tr>
+<tr><td><b>Contournement</b></td><td>Transit et poids lourds.</td><td>Axe principal d'arrivée et de départ ; itinéraires d'urgence réservés.</td></tr>
+<tr><td><b>Couronne</b></td><td>Industrie, logistique, agriculture.</td><td>Aires d'accueil temporaires ; logistique d'approvisionnement ; abattage contrôlé.</td></tr>
+<tr><td><b>Pôle sanitaire</b></td><td>Soins courants et spécialisés.</td><td>Dispositif renforcé ; coordination avec les postes avancés ; héliport sanitaire.</td></tr>
+</table>
+<p class="small">Les capacités (nombre de pèlerins, places de parking, volumes d'eau) seront dimensionnées à partir de chiffres officiels de fréquentation, non disponibles pour l'instant.</p>
+</section>
+
+<section id="methode" data-desc="Comment choisir les vrais emplacements, sans inventer">
+<h2><span class="num">10</span>Méthode pour choisir les emplacements réels</h2>
+<p>Les emplacements seront choisis par une <b>analyse multicritère</b> réalisée dans un système d'information géographique (SIG), puis validés.</p>
+<table>
+<tr><th style="width:6%">Étape</th><th style="width:26%">Action</th><th>Contenu</th></tr>
+<tr><td>1</td><td><b>Collecter les données</b></td><td>Limites administratives officielles ; titre foncier et statut des terres ; urbanisation actuelle ; relief ; zones inondables ; nappes et qualité de l'eau ; vents ; réseaux et équipements existants.</td></tr>
+<tr><td>2</td><td><b>Exclure</b></td><td>Lieux saints et leurs abords ; zones inondables (pour l'habitat) ; terrains au foncier non validé ; zones écologiques sensibles.</td></tr>
+<tr><td>3</td><td><b>Pondérer</b></td><td>Pour chaque pôle, les critères de la section 5 reçoivent un poids, validé par le porteur du projet.</td></tr>
+<tr><td>4</td><td><b>Produire des cartes d'aptitude</b></td><td>Une carte par pôle montrant les zones les plus favorables.</td></tr>
+<tr><td>5</td><td><b>Construire des variantes</b></td><td>Deux ou trois variantes d'implantation, comparées (coûts, eau, foncier, accessibilité).</td></tr>
+<tr><td>6</td><td><b>Valider</b></td><td>Présentation aux autorités religieuses et administratives ; ajustements ; adoption.</td></tr>
+</table>
+<h3>Sources ouvertes à exploiter</h3>
+<p>OpenStreetMap (rues, bâtiments) ; images satellite Sentinel-2 du programme Copernicus ; modèle numérique de terrain Copernicus ; carte d'occupation du sol ESA WorldCover ; bases ouvertes d'empreintes de bâtiments ; données de pluviométrie satellitaire. À compléter par les données officielles (ANSD, cadastre, services de l'hydraulique, ANACIM). Chaque donnée entrera dans la plateforme avec son statut A, B, C ou D.</p>
+</section>
+
+<section id="phasage" data-desc="Ce qui se fait d'abord, ensuite, plus tard">
+<h2><span class="num">11</span>Phasage territorial</h2>
+<table>
+<tr><th style="width:18%">Phase</th><th>Priorités dans l'espace</th></tr>
+<tr><td><span class="tag h-ct">Phase 1 · 2027–2030</span></td><td>Diagnostic et cartographie de tout Touba ; cœur sacré apaisé ; équipements de proximité dans les quartiers les moins dotés ; drainage des zones inondables ; arbres dans les rues ; forêt n° 3 (pépinières) ; plan de mobilité du Magal.</td></tr>
+<tr><td><span class="tag h-mt">Phase 2 · 2030–2035</span></td><td>Centres de secteur ; voie de contournement ; pôles d'échanges ; zones industrielles et agroalimentaires pilotes ; forêt n° 2 ; école des métiers.</td></tr>
+<tr><td><span class="tag h-mt">Phase 3 · 2035–2040</span></td><td>Pôle scientifique et universitaire ; pôle sanitaire (CHU) ; transport collectif structurant ; plateformes logistiques ; forêt n° 1.</td></tr>
+<tr><td><span class="tag h-lt">Phase 4 · 2040–2050+</span></td><td>Grands équipements selon études (ferroviaire, aérien) ; extensions des quartiers ; maturité des forêts.</td></tr>
+</table>
+<p class="small">Phasage indicatif <span class="badge s-c">C</span>, à revoir après les études sur l'eau, le foncier et le financement.</p>
+</section>
+
+<section id="valider" data-desc="Points à soumettre plus tard">
+<h2><span class="num">12</span>Points à valider plus tard</h2>
+<table>
+<tr><th style="width:5%">N°</th><th>Point</th></tr>
+<tr><td>1</td><td>Adoption du scénario D « concentrique et multipolaire ».</td></tr>
+<tr><td>2</td><td>Règles de protection des abords du cœur sacré (activités admises, circulation).</td></tr>
+<tr><td>3</td><td>Liste officielle des quartiers et de leurs limites, pour le découpage en secteurs.</td></tr>
+<tr><td>4</td><td>Terrains de la couronne pouvant accueillir les pôles et les forêts (foncier).</td></tr>
+<tr><td>5</td><td>Pondération des critères d'implantation.</td></tr>
+</table>
+</section>
+
+<section id="suite" data-desc="Livrable 4 et sources">
+<h2><span class="num">13</span>Prochaine étape et sources</h2>
+<div class="box green"><div class="bt">Après votre validation</div><b>Livrable 4 — Les trois forêts et la végétalisation intérieure</b> : concept détaillé du système forestier, de la trame verte et bleue et des arbres dans chaque quartier, avec le programme d'études sur l'eau, le foncier, les espèces et l'entretien.</div>
+<h3>Sources consultées</h3>
+<ul class="sources">
+<li>Autoroute Ila Touba (Thiès – Diourbel – Touba) — fiche AGEROUTE : <a href="https://ageroute.sn/download/52/autoroutes-a-peage-realises/9161/autoroute-thies-diourbel-touba-ila-touba.pdf">ageroute.sn</a> (consultée via résumé de recherche, le 8 déc. 2026)</li>
+<li>Inauguration de l'autoroute Ila Touba — <a href="https://au-senegal.com/l-autoroute-ila-touba-officiellement-inauguree,15564.html">au-senegal.com</a></li>
+<li>Données démographiques, foncières et hydrauliques : voir les sources du livrable 1.</li>
+</ul>
+</section>
+
+<footer>TOUBA 2050 — Livrable 3 · Organisation territoriale et pôles · Version 1.0 du 8 décembre 2026 · Document de travail, non officiel, soumis à validation. Les schémas sont des schémas de principe, sans échelle ni orientation géographique.</footer>
+</main>
+</body>
+</html>
