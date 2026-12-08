@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>TOUBA 2050 — Livrable 8 (source)</title>
+<style>
+/* Styles propres au livrable 8 */
+.road8{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:16px 0;font-family:system-ui,sans-serif}
+.road8 .st{flex:1;min-width:150px;background:#fff;border:1px solid var(--line);border-top:5px solid var(--green);border-radius:12px;padding:10px 12px;font-size:13px}
+.road8 .st b{display:block;color:var(--green);font-size:14px;margin-bottom:4px}
+.road8 .st.v0{border-top-color:#b8912a}.road8 .st.v0 b{color:#7a5d12}
+.road8 .gt{align-self:center;width:26px;height:26px;transform:rotate(45deg);background:#b8912a;border-radius:4px;flex:none}
+.road8 .gt+.st{margin-left:2px}
+.chk8{list-style:none;padding:0;margin:10px 0}
+.chk8 li{padding:6px 0 6px 30px;position:relative;border-bottom:1px solid var(--line)}
+.chk8 li:before{content:"";position:absolute;left:4px;top:9px;width:14px;height:14px;border:2px solid var(--green);border-radius:4px}
+@media(max-width:700px){.road8{flex-direction:column}.road8 .gt{align-self:flex-start;margin-left:20px}}
+</style></head>
+<body>
+<main>
+<header class="cover">
+  <div class="kicker">TOUBA 2050 · Plan directeur et plateforme numérique</div>
+  <h1>Livrable 8 — Plan de construction</h1>
+  <div class="subtitle">Comment construire l'application TOUBA 2050 étape par étape : ce qu'il faut réunir avant de commencer, le contenu de chaque version, les contrôles de qualité et de conformité à la charte, et les points de décision entre chaque étape.</div>
+  <div class="meta">
+    <span><b>Version</b> 1.0 — document de travail</span>
+    <span><b>Date</b> 8 décembre 2026</span>
+    <span><b>Périmètre</b> plateforme numérique TOUBA 2050</span>
+    <span><b>Statut</b> soumis à validation du porteur du projet</span>
+    <span><b>Suite</b> Votre décision de lancer l'étape 0</span>
+  </div>
+</header>
+
+<section id="lecture" data-desc="Ce que ce livrable prévoit — et ce qu'il ne fixe pas">
+<h2><span class="num">0</span>Comment lire ce document</h2>
+<p>Ce dernier livrable transforme les livrables 5 (fonctionnement), 6 (choix techniques) et 7 (maquette) en <b>plan de travail</b> : dans quel ordre construire, ce que produit chaque étape, et à quelles conditions on passe à la suivante.</p>
+<div class="box red">
+  <div class="bt">Ce que ce document ne fixe pas</div>
+  <b>Aucune durée, aucune date et aucun coût</b> : ils dépendent de l'équipe réellement réunie, des données obtenues et des délais de validation, qui ne sont pas connus. Ils seront estimés avec l'équipe à l'étape 0. <b>Le développement ne commence qu'après votre décision.</b>
+</div>
+<p>Tout le contenu est une <b>proposition du projet</b> <span class="badge s-c">C</span>.</p>
+</section>
+
+<section id="synthese" data-desc="Le chemin complet en une page">
+<h2><span class="num">1</span>Synthèse</h2>
+<p class="lead">Une <b>étape de préparation</b>, puis <b>quatre versions</b> successives. Chaque version est utilisable en elle-même ; entre deux versions, un <b>point de décision</b> (losange) vérifie la qualité, les sources et la charte avant d'aller plus loin.</p>
+<div class="road8">
+  <div class="st v0"><b>Étape 0</b>Préparer : équipe, données, hébergement, validations.</div><div class="gt" title="Point de décision"></div>
+  <div class="st"><b>Version 1</b>Carte 2D et satellite de tout Touba, existant sourcé, fiches, statuts, bibliothèque.</div><div class="gt"></div>
+  <div class="st"><b>Version 2</b>Projet sur la carte, curseur du temps, comparaison, tableau de bord.</div><div class="gt"></div>
+  <div class="st"><b>Version 3</b>3D, mode Magal, espace de travail et validation.</div><div class="gt"></div>
+  <div class="st"><b>Version 4</b>Suivi continu, arbres parrainés, langues.</div>
+</div>
+<div class="box green"><div class="bt">Pourquoi dans cet ordre</div>La <b>vraie carte de tout Touba</b> d'abord : sans base fiable, les projets et la 3D n'auraient pas de sens. Les fonctions les plus lourdes (3D, validation en ligne) viennent quand les données et l'équipe sont en place.</div>
+</section>
+
+<section id="prealables" data-desc="Ce qu'il faut réunir avant la première ligne de code">
+<h2><span class="num">2</span>Les conditions avant de commencer</h2>
+<ul class="chk8">
+  <li><b>Validation des livrables 1 à 7</b> par le porteur du projet, avec les corrections demandées.</li>
+  <li><b>Accord de principe</b> sur la plateforme auprès des autorités concernées, selon la démarche que vous jugerez appropriée.</li>
+  <li><b>Équipe de départ</b> : au minimum géomaticien(ne), développeur(se) web cartographique, documentaliste des sources (livrable 6, section 12).</li>
+  <li><b>Premières données</b> : demande des limites officielles et de la liste des quartiers ; données ouvertes téléchargées en attendant.</li>
+  <li><b>Hébergement</b> choisi pour la version 1 (un hébergement simple suffit).</li>
+  <li><b>Registre des licences</b> des outils et des données, relues sur les sites officiels.</li>
+  <li><b>Règles de représentation</b> des lieux saints et des visuels, à respecter dès la version 1.</li>
+  <li><b>Estimation</b> des durées et du budget par l'équipe, soumise au porteur.</li>
+</ul>
+</section>
+
+<section id="methode" data-desc="Comment l'équipe travaille">
+<h2><span class="num">3</span>La façon de travailler</h2>
+<table>
+<tr><th style="width:26%">Règle</th><th>Application</th></tr>
+<tr><td><b>Petites étapes</b></td><td>Chaque version est découpée en cycles courts ; à la fin de chaque cycle, une <b>démonstration</b> au porteur du projet.</td></tr>
+<tr><td><b>Tout est conservé</b></td><td>Code, données et documents dans un dépôt versionné : chaque changement est daté, signé et réversible.</td></tr>
+<tr><td><b>Données d'abord vérifiées</b></td><td>Aucune donnée n'entre dans la base sans source, date, territoire et statut.</td></tr>
+<tr><td><b>Charte vérifiée à chaque livraison</b></td><td>Contrôle de conformité de tous les contenus et visuels avant chaque mise en ligne.</td></tr>
+<tr><td><b>Téléphone d'abord</b></td><td>Chaque écran est testé sur un téléphone d'entrée de gamme et avec une connexion lente.</td></tr>
+<tr><td><b>Documentation</b></td><td>Manuel d'utilisation et documentation technique tenus à jour, pour ne dépendre d'aucune personne.</td></tr>
+<tr><td><b>Transmission</b></td><td>Techniciens formés à Touba associés dès le début.</td></tr>
+</table>
+</section>
+
+<section id="etape0" data-desc="Préparation : équipe, données, hébergement">
+<h2><span class="num">4</span>Étape 0 — Préparation</h2>
+<table>
+<tr><th style="width:22%">Lot</th><th>Travaux</th><th style="width:26%">Résultat</th></tr>
+<tr><td><b>Équipe</b></td><td>Constituer l'équipe de départ ; désigner le responsable technique et le responsable des sources.</td><td>Équipe en place</td></tr>
+<tr><td><b>Données</b></td><td>Demandes officielles (limites, quartiers, cadastre, réseaux) ; téléchargement des données ouvertes ; registre des sources.</td><td>Inventaire des données disponibles, avec statuts</td></tr>
+<tr><td><b>Modèle de données</b></td><td>Définir les objets (quartier, équipement, projet, forêt…) et leurs rubriques à partir des fiches du livrable 5.</td><td>Structure de la base validée</td></tr>
+<tr><td><b>Environnement</b></td><td>Dépôt de code, hébergement de test, sauvegardes.</td><td>Environnement de travail prêt</td></tr>
+<tr><td><b>Maquette</b></td><td>Ajuster la maquette du livrable 7 selon vos remarques.</td><td>Maquette validée</td></tr>
+<tr><td><b>Estimation</b></td><td>Durées et budget par version.</td><td>Calendrier et budget proposés</td></tr>
+</table>
+</section>
+
+<section id="v1" data-desc="La vraie carte de tout Touba">
+<h2><span class="num">5</span>Version 1 — La carte de tout Touba</h2>
+<p><b>But</b> : une carte fiable de tout Touba, consultable sur téléphone, où chaque élément a sa source et son statut.</p>
+<table>
+<tr><th style="width:22%">Lot</th><th>Contenu</th><th style="width:22%">Dépend de</th></tr>
+<tr><td><b>Base de données</b></td><td>Installation PostgreSQL + PostGIS ; tables avec sources, statuts, historique.</td><td>Modèle de données</td></tr>
+<tr><td><b>Couches de référence</b></td><td>Limites (trois territoires distincts), quartiers, routes, bâtiments, relief, image satellite datée.</td><td>Données obtenues</td></tr>
+<tr><td><b>Couches de l'existant</b></td><td>Lieux saints (emprise seulement), mosquées, écoles et daaras, santé, marchés, eau, autoroute Ila Touba.</td><td>Inventaires</td></tr>
+<tr><td><b>Carte</b></td><td>Carte 2D et satellite (MapLibre), couches, légende, recherche d'un quartier.</td><td>Couches</td></tr>
+<tr><td><b>Fiches</b></td><td>Fiche de chaque élément : rubriques du livrable 5, sources, statut.</td><td>Base</td></tr>
+<tr><td><b>Statuts</b></td><td>Pastilles A, B, C, D ; filtre « données A seulement ».</td><td>Base</td></tr>
+<tr><td><b>Bibliothèque</b></td><td>Les huit livrables et les premières études.</td><td>—</td></tr>
+<tr><td><b>Accueil</b></td><td>Écran d'accueil et barre de navigation de la maquette.</td><td>Maquette validée</td></tr>
+</table>
+<p><b>Version 1 terminée quand</b> : tout Touba est affiché ; aucune donnée sans source ; fonctionne sur téléphone avec une connexion lente ; contrôle de la charte réussi ; validé par le porteur.</p>
+</section>
+
+<section id="v2" data-desc="Le plan directeur et le temps">
+<h2><span class="num">6</span>Version 2 — Le plan directeur et le temps</h2>
+<table>
+<tr><th style="width:22%">Lot</th><th>Contenu</th><th style="width:22%">Dépend de</th></tr>
+<tr><td><b>Couches du projet</b></td><td>Secteurs, dix pôles, réseaux proposés, forêts et corridors — en zones de recherche tant que les emplacements ne sont pas validés.</td><td>Livrables 3 et 4 validés</td></tr>
+<tr><td><b>Curseur du temps</b></td><td>Aujourd'hui, 2035, 2040, 2050 ; bandeau « Projection ».</td><td>Phasage validé</td></tr>
+<tr><td><b>Comparaison</b></td><td>Rideau entre deux dates ; images satellite anciennes.</td><td>Images datées</td></tr>
+<tr><td><b>Tableau de bord</b></td><td>Indicateurs avec source, date, statut ; « non disponible » si besoin.</td><td>Indicateurs validés</td></tr>
+<tr><td><b>Version publique</b></td><td>Copie séparée ne contenant que les contenus publiés.</td><td>Règles de publication</td></tr>
+</table>
+<p><b>Terminée quand</b> : l'existant et le projet ne peuvent pas être confondus ; chaque projet a sa fiche et son statut ; le public ne voit que le validé.</p>
+</section>
+
+<section id="v3" data-desc="La 3D, le Magal et la validation en ligne">
+<h2><span class="num">7</span>Version 3 — 3D, Magal et validation</h2>
+<table>
+<tr><th style="width:22%">Lot</th><th>Contenu</th><th style="width:22%">Dépend de</th></tr>
+<tr><td><b>3D</b></td><td>Volumes simples, puis CesiumJS pour la 3D détaillée ; lieux saints non modélisés sans validation.</td><td>Règles de représentation</td></tr>
+<tr><td><b>Visuels</b></td><td>Modèles et illustrations conformes à la charte, validés un par un.</td><td>Modeleur 3D</td></tr>
+<tr><td><b>Mode Magal</b></td><td>Couches Magal et bascule du double régime.</td><td>Données des organisateurs</td></tr>
+<tr><td><b>Espace de travail</b></td><td>Comptes, profils, saisie des fiches, circuit de validation, journal.</td><td>Profils validés</td></tr>
+</table>
+<p><b>Terminée quand</b> : la 3D reste optionnelle et fluide ; chaque visuel est validé ; chaque décision de validation est enregistrée.</p>
+</section>
+
+<section id="v4" data-desc="Le suivi dans la durée">
+<h2><span class="num">8</span>Version 4 — Le suivi dans la durée</h2>
+<table>
+<tr><th style="width:22%">Lot</th><th>Contenu</th></tr>
+<tr><td><b>Arbres et forêts</b></td><td>Arbres parrainés, comptages de survie, eau utilisée, pépinières — couche forêts complète (cahier des charges, 6.6).</td></tr>
+<tr><td><b>Avancement des projets</b></td><td>Mise à jour des statuts : idée, étude, validé, en cours, réalisé.</td></tr>
+<tr><td><b>Langues</b></td><td>Wolof et arabe, si validés.</td></tr>
+<tr><td><b>Mesures</b></td><td>Données des stations de mesure (forêt n° 3) et images satellite récentes.</td></tr>
+</table>
+</section>
+
+<section id="jalons" data-desc="Les points de décision entre les étapes">
+<h2><span class="num">9</span>Les points de décision</h2>
+<table>
+<tr><th style="width:22%">Point</th><th>Ce qui est vérifié</th><th style="width:18%">Qui décide</th></tr>
+<tr><td><b>Après l'étape 0</b></td><td>Équipe, données disponibles, hébergement, budget et calendrier.</td><td>Porteur du projet</td></tr>
+<tr><td><b>Après la version 1</b></td><td>Fiabilité de la carte ; sources ; charte ; usage sur téléphone.</td><td>Porteur du projet</td></tr>
+<tr><td><b>Après la version 2</b></td><td>Lisibilité existant / projet ; ce qui devient public.</td><td>Porteur ; avis religieux pour les sujets sensibles</td></tr>
+<tr><td><b>Après la version 3</b></td><td>Représentation 3D et visuels ; circuit de validation.</td><td>Porteur ; avis religieux pour les lieux saints</td></tr>
+</table>
+<p>À chaque point, trois issues possibles : <b>continuer</b>, <b>corriger puis continuer</b>, ou <b>suspendre</b>.</p>
+</section>
+
+<section id="qualite" data-desc="Les tests et contrôles de chaque livraison">
+<h2><span class="num">10</span>Tests et contrôles de qualité</h2>
+<table>
+<tr><th style="width:26%">Contrôle</th><th>Ce qui est vérifié</th></tr>
+<tr><td><b>Sources et statuts</b></td><td>Contrôle automatique : aucune donnée affichée sans source, date et statut ; les trois populations jamais mélangées.</td></tr>
+<tr><td><b>Charte</b></td><td>Aucun équipement exclu, aucun visuel non conforme, aucune musique ; liste de contrôle signée avant chaque mise en ligne.</td></tr>
+<tr><td><b>Fonctions</b></td><td>Chaque écran de la maquette fonctionne comme décrit au livrable 5.</td></tr>
+<tr><td><b>Téléphone et débit</b></td><td>Tests sur téléphones d'entrée de gamme et connexion lente simulée.</td></tr>
+<tr><td><b>Sécurité</b></td><td>Droits par profil ; données sensibles absentes de la version publique ; sauvegardes restaurées en test.</td></tr>
+<tr><td><b>Lisibilité</b></td><td>Textes clairs, contraste suffisant, légende toujours visible.</td></tr>
+<tr><td><b>Utilisateurs réels</b></td><td>Essais avec quelques utilisateurs de chaque profil avant chaque publication.</td></tr>
+</table>
+</section>
+
+<section id="donnees" data-desc="L'ordre de collecte des données">
+<h2><span class="num">11</span>Le plan de collecte des données</h2>
+<table>
+<tr><th style="width:6%">Ordre</th><th style="width:30%">Donnée</th><th>Source visée</th></tr>
+<tr><td>1</td><td><b>Limites des trois territoires</b></td><td>Services de l'État compétents ; à défaut, données ouvertes marquées B.</td></tr>
+<tr><td>2</td><td><b>Liste officielle et limites des quartiers</b></td><td>Collectivité de Touba ; autorités compétentes.</td></tr>
+<tr><td>3</td><td><b>Titre foncier et statut des terres</b></td><td>Domaines et cadastre ; Khalifat (données réservées).</td></tr>
+<tr><td>4</td><td><b>Routes, bâtiments, relief, image satellite</b></td><td>Données ouvertes (livrable 6, section 7), puis relevés.</td></tr>
+<tr><td>5</td><td><b>Équipements existants</b></td><td>Inventaires de terrain, services de l'éducation et de la santé.</td></tr>
+<tr><td>6</td><td><b>Eau et assainissement</b></td><td>Services de l'hydraulique et de l'assainissement.</td></tr>
+<tr><td>7</td><td><b>Climat et vents</b></td><td>ANACIM.</td></tr>
+<tr><td>8</td><td><b>Population</b></td><td>ANSD, par territoire, sans mélange.</td></tr>
+<tr><td>9</td><td><b>Organisation du Magal</b></td><td>Organisateurs ; services de secours.</td></tr>
+</table>
+</section>
+
+<section id="organisation" data-desc="Qui fait quoi pendant la construction">
+<h2><span class="num">12</span>L'organisation du chantier</h2>
+<table>
+<tr><th style="width:28%">Rôle</th><th>Responsabilité</th></tr>
+<tr><td><b>Porteur du projet</b></td><td>Fixe les priorités ; valide chaque version ; décide aux points de décision.</td></tr>
+<tr><td><b>Responsable technique</b></td><td>Organise le travail de l'équipe ; garantit la qualité et la sécurité.</td></tr>
+<tr><td><b>Responsable des sources</b></td><td>Tient le registre des sources et des licences ; propose les changements de statut.</td></tr>
+<tr><td><b>Référent charte</b></td><td>Vérifie la conformité des contenus et des visuels ; prépare les demandes d'avis religieux.</td></tr>
+<tr><td><b>Équipe de développement</b></td><td>Construit, teste, documente.</td></tr>
+<tr><td><b>Utilisateurs tests</b></td><td>Essaient chaque version et font remonter les problèmes.</td></tr>
+</table>
+</section>
+
+<section id="risques" data-desc="Ce qui peut retarder et comment réagir">
+<h2><span class="num">13</span>Risques du chantier</h2>
+<table>
+<tr><th style="width:30%">Risque</th><th>Parade</th></tr>
+<tr><td><b>Données officielles lentes à obtenir</b></td><td>Démarrer avec les données ouvertes marquées B ; remplacer ensuite sans refaire l'application.</td></tr>
+<tr><td><b>Validations longues</b></td><td>Préparer les demandes d'avis tôt ; avancer sur les parties non concernées.</td></tr>
+<tr><td><b>Ambition trop large d'un coup</b></td><td>S'en tenir au contenu de chaque version ; reporter le reste à la suivante.</td></tr>
+<tr><td><b>Équipe trop réduite</b></td><td>Prioriser la version 1 ; former des techniciens locaux.</td></tr>
+<tr><td><b>Publication d'une donnée non vérifiée</b></td><td>Contrôle automatique et circuit de validation.</td></tr>
+<tr><td><b>Budget non sécurisé</b></td><td>Financer version par version ; chaque version reste utile seule.</td></tr>
+</table>
+</section>
+
+<section id="apres" data-desc="Faire vivre la plateforme après sa construction">
+<h2><span class="num">14</span>Après la construction</h2>
+<ul>
+  <li><b>Mises à jour</b> régulières des données, des statuts et des images satellite.</li>
+  <li><b>Maintenance</b> : sécurité, sauvegardes, mises à jour des outils.</li>
+  <li><b>Formation</b> des utilisateurs et des techniciens locaux.</li>
+  <li><b>Révision du plan directeur</b> : la plateforme sert d'outil de suivi ; les livrables sont mis à jour quand les études avancent.</li>
+</ul>
+</section>
+
+<section id="decision" data-desc="Ce que vous décidez maintenant">
+<h2><span class="num">15</span>Ce qu'il vous reste à décider</h2>
+<p>Avec ce livrable, les <b>huit livrables prévus sont terminés</b>. Les prochaines décisions vous appartiennent :</p>
+<table>
+<tr><th style="width:5%">N°</th><th>Décision</th></tr>
+<tr><td>1</td><td>Valider ou corriger les livrables 1 à 8.</td></tr>
+<tr><td>2</td><td>Lancer l'étape 0 (préparation) et constituer l'équipe de départ.</td></tr>
+<tr><td>3</td><td>Engager les demandes de données officielles (limites, quartiers).</td></tr>
+<tr><td>4</td><td>Autoriser, le moment venu, le début du développement de la version 1.</td></tr>
+</table>
+<div class="box gold"><div class="bt">Rappel</div>Aucun livrable n'affirme que le projet est entièrement réalisable : chaque composante dépend des études (eau, foncier, sols, climat, financement) et des validations prévues.</div>
+</section>
+
+<footer>TOUBA 2050 — Livrable 8 · Plan de construction · Version 1.0 du 8 décembre 2026 · Document de travail, non officiel, soumis à validation. Aucune durée, date ou coût n'est fixé.</footer>
+</main>
+</body>
+</html>

@@ -25,9 +25,10 @@ DOCS = [
        desc="Outils comparés et recommandés : carte, 3D, données, application, hébergement.", extra={}, css=True),
   dict(key='l7', file='livrable-07-source.html', num='7', title="Maquette de l'interface", version='v1.0',
        desc="Écrans sur téléphone et ordinateur : carte, couches, fiche, temps, 3D, Magal, tableau de bord.", extra={}, css=True),
+  dict(key='l8', file='livrable-08-source.html', num='8', title='Plan de construction', version='v1.0',
+       desc="Étape 0 puis quatre versions, points de décision, tests, collecte des données.", extra={}, css=True),
 ]
 UPCOMING = [
-  ('8','Plan de construction',"Les étapes de développement de l'application.",'Prochaine étape','wait'),
 ]
 
 def read(p): return open(os.path.join(SRC,p),encoding='utf-8').read()
@@ -71,7 +72,7 @@ home = f'''<div id="home">
   <h3 class="hh">Étape 2 — Concevoir la plateforme</h3>
   <div class="htiles">{''.join(tile_doc(d) for d in DOCS if int(d['num'])>4)}{''.join(tile_soon(u) for u in UPCOMING)}</div>
   <h3 class="hh">Étape 3 — Construire</h3>
-  <div class="htiles"><div class="htile soon"><span class="n">◆</span><span><span class="t">Application TOUBA 2050</span><span class="d">Carte de tout Touba, satellite, 3D, couches, fiches, tableau de bord, curseur 2035 – 2040 – 2050.</span><span class="st wait">Après les livrables 1 à 8</span></span></div></div>
+  <div class="htiles"><div class="htile soon"><span class="n">◆</span><span><span class="t">Application TOUBA 2050</span><span class="d">Carte de tout Touba, satellite, 3D, couches, fiches, tableau de bord, curseur 2035 – 2040 – 2050.</span><span class="st wait">Après votre validation et l'étape 0</span></span></div></div>
   <h3 class="hh">À savoir</h3>
   <div class="hbox">Touchez un livrable, puis l'<b>entrée</b> qui vous intéresse : vous n'avez pas besoin de tout faire défiler. Les données portent un statut : <b>A</b> vérifiée, <b>B</b> à vérifier, <b>C</b> proposition du projet, <b>D</b> hypothèse de simulation. Document de travail, non officiel, soumis à validation.</div>
 </div>
