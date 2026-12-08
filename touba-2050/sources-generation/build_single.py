@@ -17,10 +17,11 @@ DOCS = [
               'suite':"Livrable 3"}),
   dict(key='l3', file='livrable-03-source.html', num='3', title='Organisation territoriale et pôles', version='v1.0',
        desc="Cœur sacré, secteurs, dix pôles, réseaux, double régime du Magal.", extra={}, css=True),
+  dict(key='l4', file='livrable-04-source.html', num='4', title='Les trois forêts et la végétalisation', version='v1.0',
+       desc="Système forestier, espèces candidates, eau, entretien, arbres dans chaque quartier.", extra={}, css=True),
 ]
 UPCOMING = [
-  ('4','Les trois forêts et la végétalisation',"Concept détaillé du système forestier et des arbres dans chaque quartier.",'Prochaine étape','wait'),
-  ('5','Fonctionnement de la plateforme',"Écrans, couches, fiches projets, tableau de bord, curseur du temps.",'À venir','wait'),
+  ('5','Fonctionnement de la plateforme',"Écrans, couches, fiches projets, tableau de bord, curseur du temps.",'Prochaine étape','wait'),
   ('6','Choix techniques',"Outils retenus et pourquoi.",'À venir','wait'),
   ('7',"Maquette de l'interface","Premier aperçu visuel de l'application.",'À venir · visuel','vis'),
   ('8','Plan de construction',"Les étapes de développement de l'application.",'À venir','wait'),
@@ -63,9 +64,9 @@ home = f'''<div id="home">
 </div></header>
 <div class="hwrap">
   <h3 class="hh">Étape 1 — Préparer la vision</h3>
-  <div class="htiles">{''.join(tile_doc(d) for d in DOCS)}{tile_soon(UPCOMING[0])}</div>
+  <div class="htiles">{''.join(tile_doc(d) for d in DOCS if int(d['num'])<=4)}</div>
   <h3 class="hh">Étape 2 — Concevoir la plateforme</h3>
-  <div class="htiles">{''.join(tile_soon(u) for u in UPCOMING[1:])}</div>
+  <div class="htiles">{''.join(tile_doc(d) for d in DOCS if int(d['num'])>4)}{''.join(tile_soon(u) for u in UPCOMING)}</div>
   <h3 class="hh">Étape 3 — Construire</h3>
   <div class="htiles"><div class="htile soon"><span class="n">◆</span><span><span class="t">Application TOUBA 2050</span><span class="d">Carte de tout Touba, satellite, 3D, couches, fiches, tableau de bord, curseur 2035 – 2040 – 2050.</span><span class="st wait">Après les livrables 1 à 8</span></span></div></div>
   <h3 class="hh">À savoir</h3>

@@ -130,6 +130,14 @@ footer{padding:30px 56px;color:var(--muted);font-size:13px;font-family:system-ui
 .lvl .card .ic{width:28px;height:28px;border-radius:8px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:13px;font-family:system-ui,sans-serif;font-weight:800}
 @media(max-width:900px){.lvl{grid-template-columns:1fr}}
 
+/* Styles propres au livrable 4 (repris dans le fichier unique) */
+.zones4{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.zones4 .card{border-top:5px solid var(--green)}
+.zones4 .card.z2{border-top-color:#7aa86a}
+.zones4 .card.z3{border-top-color:#c9a44a}
+.sp4 td:first-child i{font-weight:700;color:var(--green)}
+@media(max-width:900px){.zones4{grid-template-columns:1fr}}
+
 
 body{background:var(--bg)}
 .app{max-width:1100px;margin:0 auto;min-height:100vh;background:var(--bg)}
@@ -219,9 +227,9 @@ details.sub[open]>summary h4:before{content:"▾ "}
 </div></header>
 <div class="hwrap">
   <h3 class="hh">Étape 1 — Préparer la vision</h3>
-  <div class="htiles"><a class="htile" href="#l1"><span class="n">1</span><span><span class="t">Analyse de la vision</span><span class="d">Ambitions, charte, périmètre, données de départ, forêts, risques, principes.</span><span class="st ok">Disponible · v1.1</span></span></a><a class="htile" href="#l2"><span class="n">2</span><span><span class="t">Inventaire des domaines</span><span class="d">22 domaines, 135 sous-domaines : équipements, services, emplois, acteurs.</span><span class="st ok">Disponible · v1.0</span></span></a><a class="htile" href="#l3"><span class="n">3</span><span><span class="t">Organisation territoriale et pôles</span><span class="d">Cœur sacré, secteurs, dix pôles, réseaux, double régime du Magal.</span><span class="st ok">Disponible · v1.0</span></span></a><div class="htile soon"><span class="n">4</span><span><span class="t">Les trois forêts et la végétalisation</span><span class="d">Concept détaillé du système forestier et des arbres dans chaque quartier.</span><span class="st wait">Prochaine étape</span></span></div></div>
+  <div class="htiles"><a class="htile" href="#l1"><span class="n">1</span><span><span class="t">Analyse de la vision</span><span class="d">Ambitions, charte, périmètre, données de départ, forêts, risques, principes.</span><span class="st ok">Disponible · v1.1</span></span></a><a class="htile" href="#l2"><span class="n">2</span><span><span class="t">Inventaire des domaines</span><span class="d">22 domaines, 135 sous-domaines : équipements, services, emplois, acteurs.</span><span class="st ok">Disponible · v1.0</span></span></a><a class="htile" href="#l3"><span class="n">3</span><span><span class="t">Organisation territoriale et pôles</span><span class="d">Cœur sacré, secteurs, dix pôles, réseaux, double régime du Magal.</span><span class="st ok">Disponible · v1.0</span></span></a><a class="htile" href="#l4"><span class="n">4</span><span><span class="t">Les trois forêts et la végétalisation</span><span class="d">Système forestier, espèces candidates, eau, entretien, arbres dans chaque quartier.</span><span class="st ok">Disponible · v1.0</span></span></a></div>
   <h3 class="hh">Étape 2 — Concevoir la plateforme</h3>
-  <div class="htiles"><div class="htile soon"><span class="n">5</span><span><span class="t">Fonctionnement de la plateforme</span><span class="d">Écrans, couches, fiches projets, tableau de bord, curseur du temps.</span><span class="st wait">À venir</span></span></div><div class="htile soon"><span class="n">6</span><span><span class="t">Choix techniques</span><span class="d">Outils retenus et pourquoi.</span><span class="st wait">À venir</span></span></div><div class="htile soon"><span class="n">7</span><span><span class="t">Maquette de l'interface</span><span class="d">Premier aperçu visuel de l'application.</span><span class="st vis">À venir · visuel</span></span></div><div class="htile soon"><span class="n">8</span><span><span class="t">Plan de construction</span><span class="d">Les étapes de développement de l'application.</span><span class="st wait">À venir</span></span></div></div>
+  <div class="htiles"><div class="htile soon"><span class="n">5</span><span><span class="t">Fonctionnement de la plateforme</span><span class="d">Écrans, couches, fiches projets, tableau de bord, curseur du temps.</span><span class="st wait">Prochaine étape</span></span></div><div class="htile soon"><span class="n">6</span><span><span class="t">Choix techniques</span><span class="d">Outils retenus et pourquoi.</span><span class="st wait">À venir</span></span></div><div class="htile soon"><span class="n">7</span><span><span class="t">Maquette de l'interface</span><span class="d">Premier aperçu visuel de l'application.</span><span class="st vis">À venir · visuel</span></span></div><div class="htile soon"><span class="n">8</span><span><span class="t">Plan de construction</span><span class="d">Les étapes de développement de l'application.</span><span class="st wait">À venir</span></span></div></div>
   <h3 class="hh">Étape 3 — Construire</h3>
   <div class="htiles"><div class="htile soon"><span class="n">◆</span><span><span class="t">Application TOUBA 2050</span><span class="d">Carte de tout Touba, satellite, 3D, couches, fiches, tableau de bord, curseur 2035 – 2040 – 2050.</span><span class="st wait">Après les livrables 1 à 8</span></span></div></div>
   <h3 class="hh">À savoir</h3>
@@ -2302,6 +2310,297 @@ details.sub[open]>summary h4:before{content:"▾ "}
 </section>
 
 <footer>TOUBA 2050 — Livrable 3 · Organisation territoriale et pôles · Version 1.0 du 8 décembre 2026 · Document de travail, non officiel, soumis à validation. Les schémas sont des schémas de principe, sans échelle ni orientation géographique.</footer>
+</div><div class="lv" id="l4" data-num="4" data-title="Les trois forêts et la végétalisation">
+<header class="cover">
+  <div class="kicker">TOUBA 2050 · Plan directeur et plateforme numérique</div>
+  <h1>Livrable 4 — Les trois forêts et la végétalisation</h1>
+  <div class="subtitle">Le système forestier stratégique de tout Touba : trois forêts complémentaires, des corridors verts, et des arbres dans chaque quartier — avec l'eau, le foncier, les espèces et l'entretien étudiés avant toute plantation.</div>
+  <div class="meta">
+    <span><b>Version</b> 1.0 — document de travail</span>
+    <span><b>Date</b> 8 décembre 2026</span>
+    <span><b>Périmètre</b> tout Touba</span>
+    <span><b>Statut</b> soumis à validation du porteur du projet</span>
+    <span><b>Suite</b> Livrable 5 — Fonctionnement de la plateforme</span>
+  </div>
+</header>
+
+<section class="part" id="l4-lecture" data-desc="Ce que ce livrable propose — et ce qu'il ne fait pas">
+<h2><span class="num">0</span>Comment lire ce document</h2>
+<p>Ce livrable détaille le <b>concept</b> du système forestier annoncé dans le livrable 1 (section 8) et placé dans l'organisation du livrable 3 (pôle écologique, trame verte et bleue).</p>
+<div class="box red">
+  <div class="bt">Ce que ce document ne fait pas</div>
+  Il ne fixe <b>aucun emplacement, aucune superficie, aucun nombre d'arbres, aucune consommation d'eau chiffrée et aucun coût</b>. Les espèces citées sont des <b>candidates à évaluer</b>, pas une liste arrêtée. Les besoins en eau et les plages de pluie de chaque espèce seront tirés de fiches scientifiques sourcées (instituts de recherche forestière et agronomique), puis vérifiés par des essais à Touba.
+</div>
+<p>Statuts : <span class="badge s-a">A</span> vérifiée · <span class="badge s-b">B</span> à vérifier · <span class="badge s-c">C</span> proposition du projet · <span class="badge s-d">D</span> hypothèse. Sauf mention contraire, le contenu est une <b>proposition du projet</b> <span class="badge s-c">C</span>. Les initiatives existantes citées en section 11 proviennent de la presse : <span class="badge s-b">B</span>.</p>
+</section>
+
+<section class="part" id="l4-synthese" data-desc="Le système forestier en une page">
+<h2><span class="num">1</span>Synthèse</h2>
+<p class="lead">Les trois forêts ne sont pas trois parcs séparés : elles forment <b>un seul système vivant</b>. La forêt de recherche produit les plants et le savoir ; la forêt de biodiversité conserve les espèces sahéliennes ; la forêt de protection climatique protège la ville des vents et de la poussière. Des <b>corridors verts</b> les relient entre elles et à <b>chaque quartier</b>, où des arbres ombragent les rues, les écoles, les daaras et les abords des mosquées.</p>
+<div class="grid2">
+  <div class="card"><h4>1. Commencer par la forêt n° 3</h4><p>Pépinière pilote et parcelles d'essai d'abord : elles disent quelles espèces réussissent à Touba, avec combien d'eau, avant de planter à grande échelle.</p></div>
+  <div class="card"><h4>2. L'eau avant l'arbre</h4><p>Aucune forêt ne prend l'eau potable de la population. Pluie récupérée, eaux usées traitées et techniques économes d'abord ; bilan hydrique obligatoire.</p></div>
+  <div class="card"><h4>3. Les espèces locales d'abord</h4><p>Priorité aux espèces sahéliennes adaptées ; exclusion des espèces invasives ; prudence avec les espèces gourmandes en eau.</p></div>
+  <div class="card"><h4>4. S'appuyer sur ce qui existe</h4><p>Le reboisement mené à Touba sous le ndigël du Khalife (Touba Ça Kanam, caïlcédrats de l'entrée de la ville) est le point de départ, pas une page blanche.</p></div>
+</div>
+<div class="box green"><div class="bt">La règle d'or</div>Un arbre planté n'est un succès que s'il <b>survit</b>. Le premier indicateur du système est le <b>taux de survie</b>, pas le nombre de plants mis en terre.</div>
+</section>
+
+<section class="part" id="l4-systeme" data-desc="Comment les forêts, les corridors et les quartiers forment un tout">
+<h2><span class="num">2</span>Le système : trois forêts, des corridors, tous les quartiers</h2>
+<div class="schema">
+<svg viewBox="0 0 900 560" role="img" aria-label="Schéma de principe du système forestier">
+  <defs><marker id="l4-af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6b62"/></marker></defs>
+  <circle cx="450" cy="290" r="200" fill="#f3efe3" stroke="#d9cfae"/>
+  <circle cx="450" cy="290" r="48" fill="#fff6dc" stroke="#b8922a" stroke-width="3"/>
+  <text x="450" y="286" text-anchor="middle" font-family="system-ui" font-size="13" font-weight="700" fill="#7a5d12">Cœur</text>
+  <text x="450" y="302" text-anchor="middle" font-family="system-ui" font-size="13" font-weight="700" fill="#7a5d12">sacré</text>
+  <g fill="#0c5c40">
+    <circle cx="450" cy="170" r="9"/><circle cx="555" cy="230" r="9"/><circle cx="555" cy="350" r="9"/>
+    <circle cx="450" cy="410" r="9"/><circle cx="345" cy="350" r="9"/><circle cx="345" cy="230" r="9"/>
+  </g>
+  <g stroke="#7aa86a" stroke-width="7" stroke-linecap="round" opacity=".85">
+    <line x1="450" y1="242" x2="450" y2="100"/><line x1="492" y1="314" x2="690" y2="430"/><line x1="408" y1="314" x2="210" y2="430"/>
+  </g>
+  <rect x="380" y="40" width="140" height="58" rx="14" fill="#2f7d4f"/>
+  <text x="450" y="64" text-anchor="middle" font-family="system-ui" font-size="13" font-weight="700" fill="#fff">Forêt n° 1</text>
+  <text x="450" y="82" text-anchor="middle" font-family="system-ui" font-size="12" fill="#e6f3ea">Biodiversité</text>
+  <rect x="660" y="420" width="170" height="58" rx="14" fill="#5f9a54"/>
+  <text x="745" y="444" text-anchor="middle" font-family="system-ui" font-size="13" font-weight="700" fill="#fff">Forêt n° 2</text>
+  <text x="745" y="462" text-anchor="middle" font-family="system-ui" font-size="12" fill="#eef7ea">Protection climatique</text>
+  <rect x="70" y="420" width="170" height="58" rx="14" fill="#a8842c"/>
+  <text x="155" y="444" text-anchor="middle" font-family="system-ui" font-size="13" font-weight="700" fill="#fff">Forêt n° 3</text>
+  <text x="155" y="462" text-anchor="middle" font-family="system-ui" font-size="12" fill="#fff7e2">Recherche et pépinières</text>
+  <path d="M240,440 C320,520 580,520 660,452" fill="none" stroke="#5b6b62" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#l4-af)"/>
+  <path d="M150,420 C110,250 260,80 378,70" fill="none" stroke="#5b6b62" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#l4-af)"/>
+  <text x="450" y="532" text-anchor="middle" font-family="system-ui" font-size="12" fill="#5b6b62">plants et savoir-faire</text>
+  <text x="150" y="200" font-family="system-ui" font-size="12" fill="#5b6b62">plants</text>
+  <text x="600" y="200" font-family="system-ui" font-size="12" fill="#0c5c40">● jardins et arbres</text>
+  <text x="600" y="216" font-family="system-ui" font-size="12" fill="#0c5c40">de quartier</text>
+  <text x="560" y="300" font-family="system-ui" font-size="12" fill="#4d7a44">corridors verts</text>
+</svg>
+<div class="cap">Schéma de principe — sans échelle et <b>sans orientation géographique</b>. L'emplacement réel de chaque forêt sera issu des études (méthode de la section 10 du livrable 3).</div>
+</div>
+<table>
+<tr><th style="width:24%">Composante</th><th>Rôle dans le système</th></tr>
+<tr><td><b>Forêt n° 3 — Recherche et pépinières</b></td><td>Le « moteur » : produit les plants adaptés, teste les espèces et les techniques d'arrosage, forme les équipes.</td></tr>
+<tr><td><b>Forêt n° 1 — Biodiversité</b></td><td>Le « réservoir » : conserve les espèces sahéliennes, la faune, les semences ; référence écologique.</td></tr>
+<tr><td><b>Forêt n° 2 — Protection climatique</b></td><td>Le « bouclier » : bandes boisées contre les vents chargés de poussière et l'échauffement, là où les études le justifient.</td></tr>
+<tr><td><b>Corridors verts</b></td><td>Les « liens » : avenues arborées, bandes le long des radiales et du contournement, abords des bassins ; ils relient forêts et quartiers.</td></tr>
+<tr><td><b>Végétalisation des quartiers</b></td><td>La « vie quotidienne » : ombre dans les rues, cours d'écoles et de daaras, abords des mosquées, places et lieux d'accueil du Magal.</td></tr>
+</table>
+</section>
+
+<section class="part" id="l4-foret1" data-desc="Conserver les espèces et les écosystèmes sahéliens">
+<h2><span class="num">3</span>Forêt n° 1 — Biodiversité</h2>
+<p class="lead">Objectif : reconstituer un <b>écosystème sahélien</b> stable, servant de réservoir d'espèces, de semences et de faune pour tout Touba.</p>
+<div class="zones4">
+  <div class="card"><h4>Zone noyau</h4><p>Peuplement le plus dense et le plus diversifié ; accès limité aux équipes forestières et aux chercheurs ; aucune construction.</p></div>
+  <div class="card z2"><h4>Zone de régénération</h4><p>Régénération naturelle assistée : protéger et accompagner les jeunes pousses spontanées plutôt que tout planter.</p></div>
+  <div class="card z3"><h4>Zone d'accueil encadré</h4><p>Sentiers de découverte, pédagogie pour les écoles et daaras, points d'ombre ; aucune activité contraire à la charte.</p></div>
+</div>
+<table>
+<tr><th style="width:26%">Élément</th><th>Proposition</th></tr>
+<tr><td><b>Structure végétale</b></td><td>Plusieurs strates : grands arbres, arbres moyens, arbustes et couvert herbacé, pour reproduire la savane arborée sahélienne et protéger le sol.</td></tr>
+<tr><td><b>Faune</b></td><td>Inventaire de départ (oiseaux, petits mammifères, insectes pollinisateurs) puis suivi régulier ; points d'eau à étudier.</td></tr>
+<tr><td><b>Conservation</b></td><td>Banque de semences locales, en lien avec la forêt n° 3 ; récolte de semences sur des arbres-mères identifiés.</td></tr>
+<tr><td><b>Protection</b></td><td>Clôture ou haie défensive selon les études ; pare-feu ; surveillance ; gestion de la divagation animale en concertation avec les éleveurs.</td></tr>
+<tr><td><b>Première action</b></td><td>Inventaire écologique des sites candidats ; repérage de la végétation naturelle subsistante dans et autour de Touba.</td></tr>
+</table>
+</section>
+
+<section class="part" id="l4-foret2" data-desc="Bandes boisées contre les vents et la poussière">
+<h2><span class="num">4</span>Forêt n° 2 — Protection climatique</h2>
+<p class="lead">Objectif : réduire la <b>poussière</b>, les <b>vents chauds</b> et l'<b>échauffement</b>, et favoriser l'infiltration des eaux de pluie, là où c'est écologiquement pertinent.</p>
+<div class="box gold"><div class="bt">Point de méthode</div>La forme et l'orientation de cette forêt <b>ne peuvent pas être décidées sans les données de vent</b> (directions, saisons, vitesses), à obtenir auprès de l'ANACIM. Elle peut prendre la forme d'une ou plusieurs <b>bandes boisées</b> plutôt que d'un massif unique.</div>
+<table>
+<tr><th style="width:26%">Élément</th><th>Proposition</th></tr>
+<tr><td><b>Principe</b></td><td>Bandes de plusieurs rangées, perpendiculaires aux vents dominants à protéger, combinant arbres hauts, arbres moyens et arbustes pour freiner le vent sans le bloquer brutalement.</td></tr>
+<tr><td><b>Lien avec la ville</b></td><td>Les bandes se prolongent par les corridors verts le long du contournement et des radiales, et par les zones tampons boisées autour du pôle industriel et logistique (livrable 3).</td></tr>
+<tr><td><b>Sols et eau</b></td><td>Aménagements de récupération des eaux de pluie au pied des arbres (cuvettes, demi-lunes, diguettes), adaptés à la pente et au sol.</td></tr>
+<tr><td><b>Usages compatibles</b></td><td>Récolte encadrée de produits non ligneux (fruits, gomme, feuilles), à étudier ; pas de coupe de bois sans plan de gestion.</td></tr>
+<tr><td><b>Première action</b></td><td>Étude des vents et des zones exposées ; repérage des secteurs de Touba les plus touchés par la poussière.</td></tr>
+</table>
+</section>
+
+<section class="part" id="l4-foret3" data-desc="Pépinières, essais, semences, formation : à lancer en premier">
+<h2><span class="num">5</span>Forêt n° 3 — Recherche et pépinières</h2>
+<p class="lead">Objectif : produire <b>les plants et le savoir</b> dont les deux autres forêts et tous les quartiers ont besoin. C'est la <b>première forêt à lancer</b>.</p>
+<table>
+<tr><th style="width:26%">Équipement</th><th>Fonction</th><th style="width:16%">Horizon</th></tr>
+<tr><td><b>Pépinière pilote</b></td><td>Produire les premiers plants d'espèces locales ; tester les substrats, les ombrières et l'arrosage économe.</td><td><span class="tag h-ct">Court terme</span></td></tr>
+<tr><td><b>Parcelles d'essai</b></td><td>Comparer les espèces et les techniques en conditions réelles : survie, croissance, eau consommée.</td><td><span class="tag h-ct">Court terme</span></td></tr>
+<tr><td><b>Station de mesure</b></td><td>Pluie, température, humidité du sol ; données intégrées à la plateforme numérique.</td><td><span class="tag h-ct">Court terme</span></td></tr>
+<tr><td><b>Banque de semences</b></td><td>Conserver les semences des espèces locales et des arbres-mères identifiés.</td><td><span class="tag h-mt">Moyen terme</span></td></tr>
+<tr><td><b>Pépinières de secteur</b></td><td>Pépinières relais dans les secteurs, pour approcher les plants des quartiers.</td><td><span class="tag h-mt">Moyen terme</span></td></tr>
+<tr><td><b>Centre de formation forestière</b></td><td>Former pépiniéristes, techniciens et volontaires ; accueillir les élèves des écoles et des daaras.</td><td><span class="tag h-mt">Moyen terme</span></td></tr>
+<tr><td><b>Agroforesterie</b></td><td>Démonstrations d'arbres associés aux cultures et à l'élevage, en lien avec le pôle agricole.</td><td><span class="tag h-mt">Moyen</span> → <span class="tag h-lt">Long</span></td></tr>
+</table>
+<p>Partenaires à approcher (rôle à confirmer) : services des Eaux et Forêts, instituts de recherche agricole et forestière, universités, Agence sénégalaise de la reforestation et de la Grande Muraille verte, futur pôle scientifique de Touba.</p>
+</section>
+
+<section class="part" id="l4-quartiers" data-desc="Des arbres dans chaque quartier, chaque secteur, toute la ville">
+<h2><span class="num">6</span>La végétalisation intérieure, quartier par quartier</h2>
+<p>La végétalisation suit les <b>4 niveaux d'équipement</b> du livrable 3. Chaque quartier de Touba est concerné, sans exception.</p>
+<table>
+<tr><th style="width:16%">Niveau</th><th>Ce qui est végétalisé</th><th style="width:28%">Règles</th></tr>
+<tr><td><b>Concession</b></td><td>Un ou plusieurs arbres d'ombre ou fruitiers dans la cour ; plants fournis par les pépinières.</td><td>Volontaire ; espèces adaptées à la taille de la cour et aux fondations.</td></tr>
+<tr><td><b>Quartier</b></td><td>Rues ombragées ; abords des mosquées de quartier ; cours d'écoles et de daaras ; petit jardin de quartier ; abords des forages et des bornes-fontaines.</td><td>Chaque quartier a au moins un espace ombragé public ; parrainage des arbres par les habitants et les dahiras.</td></tr>
+<tr><td><b>Secteur</b></td><td>Jardin de secteur ; avenues arborées ; abords des centres de santé et des marchés ; pépinière relais.</td><td>Arbres d'alignement sur les axes principaux ; ombre aux arrêts de transport.</td></tr>
+<tr><td><b>Ville</b></td><td>Grandes avenues et radiales ; entrées de la ville ; parcs dans les zones basses ; abords du cœur sacré.</td><td>Aux abords du cœur sacré : plantations sobres et ordonnées, validées par les autorités religieuses.</td></tr>
+</table>
+<h3>6.1 Pendant le Grand Magal</h3>
+<ul>
+  <li>Ombre sur les <b>axes piétons</b> menant aux lieux saints, sur les zones d'attente et d'accueil des pèlerins, et dans les parkings de la couronne.</li>
+  <li>Choix d'espèces au <b>port compatible avec la circulation</b> des foules et des secours (pas de branches basses sur les cheminements).</li>
+  <li>Protection des jeunes arbres pendant l'affluence (grilles et tuteurs).</li>
+</ul>
+<h3>6.2 Ce qu'on évite</h3>
+<ul>
+  <li>Planter sous les lignes électriques ou sur les réseaux d'eau et d'assainissement sans recul suffisant.</li>
+  <li>Les espèces aux racines agressives près des bâtiments et des fosses.</li>
+  <li>Les plantations sans responsable désigné pour l'arrosage et l'entretien.</li>
+</ul>
+</section>
+
+<section class="part" id="l4-trame" data-desc="Corridors verts, bassins et zones basses">
+<h2><span class="num">7</span>La trame verte et bleue</h2>
+<p>La trame relie les forêts, les parcs et l'eau en un seul réseau continu. Elle reprend la proposition de réseaux du livrable 3.</p>
+<table>
+<tr><th style="width:26%">Élément</th><th>Rôle</th></tr>
+<tr><td><b>Corridors radiaux</b></td><td>Bandes arborées le long des grands axes partant du centre : ombre, poussière, continuité pour les oiseaux et les insectes.</td></tr>
+<tr><td><b>Ceinture du contournement</b></td><td>Bande boisée le long du contournement, rattachée à la forêt n° 2.</td></tr>
+<tr><td><b>Zones basses et bassins</b></td><td>Les zones qui recueillent l'eau de pluie deviennent des parcs et bassins plantés plutôt que des quartiers (principe 5 du livrable 3), à confirmer par l'étude des zones inondables.</td></tr>
+<tr><td><b>Zones tampons</b></td><td>Écrans boisés entre les habitations et les pôles industriel et logistique.</td></tr>
+<tr><td><b>Jardins de quartier</b></td><td>Les relais qui rattachent chaque quartier à la trame.</td></tr>
+</table>
+</section>
+
+<section class="part" id="l4-especes" data-desc="Espèces candidates, usages et points de vigilance">
+<h2><span class="num">8</span>Les espèces : candidates à évaluer</h2>
+<p>Liste de travail. Aucune espèce n'est retenue avant les essais de la forêt n° 3 et l'avis des services forestiers et des chercheurs. Les <b>besoins en eau chiffrés ne sont pas donnés ici</b> : les sources consultées pour l'instant sont fragmentaires et parfois contradictoires ; ils seront tirés de fiches scientifiques sourcées.</p>
+<table class="sp4">
+<tr><th style="width:22%">Espèce</th><th>Intérêt pour le système</th><th style="width:26%">Point de vigilance</th><th style="width:12%">Statut</th></tr>
+<tr><td><i>Khaya senegalensis</i><br>(caïlcédrat)</td><td>Grand arbre d'ombre. Selon la presse, c'est l'espèce choisie par le Khalife pour l'entrée de la ville.</td><td>Besoins en eau et vitesse de croissance à documenter pour Touba.</td><td><span class="badge s-b">B</span> pour le choix du Khalife</td></tr>
+<tr><td><i>Faidherbia albida</i><br>(kadd)</td><td>Arbre sahélien associé aux cultures ; perd ses feuilles en saison des pluies, ce qui limite la concurrence avec les cultures.</td><td>Les plages de pluie publiées varient selon les sources.</td><td><span class="badge s-c">C</span></td></tr>
+<tr><td><i>Acacia senegal</i><br>(gommier)</td><td>Espèce sahélienne ; source de gomme arabique ; plantée dans tout le Sahel.</td><td>Épines : à éviter près des cheminements.</td><td><span class="badge s-c">C</span></td></tr>
+<tr><td><i>Balanites aegyptiaca</i><br>(sump)</td><td>Ligneux typique du couvert sahélien ; usage efficace de l'eau suggéré par la recherche.</td><td>Épines ; croissance à évaluer.</td><td><span class="badge s-c">C</span></td></tr>
+<tr><td><i>Adansonia digitata</i><br>(baobab)</td><td>Arbre emblématique ; fruits et feuilles.</td><td>Croissance lente ; grand volume adulte.</td><td><span class="badge s-c">C</span></td></tr>
+<tr><td><i>Tamarindus indica</i><br>(tamarinier)</td><td>Ombre ; fruits.</td><td>Besoins en eau à évaluer.</td><td><span class="badge s-c">C</span></td></tr>
+<tr><td><i>Ziziphus mauritiana</i><br>(jujubier)</td><td>Arbuste sahélien ; fruits ; haies défensives.</td><td>Épines ; tendance à s'étendre.</td><td><span class="badge s-c">C</span></td></tr>
+<tr><td><i>Moringa oleifera</i></td><td>Feuilles nutritives ; jardins de concession.</td><td>Espèce introduite : réserver aux jardins, pas aux forêts naturelles.</td><td><span class="badge s-c">C</span></td></tr>
+<tr><td><i>Azadirachta indica</i><br>(neem)</td><td>Ombre rapide ; déjà très répandu en ville.</td><td>Espèce introduite ; ne doit pas remplacer les espèces locales dans les forêts.</td><td><span class="badge s-d">D</span> à évaluer</td></tr>
+<tr><td><i>Eucalyptus</i> et <i>Prosopis</i> introduits</td><td>—</td><td>Forte consommation d'eau pour le premier, risque d'invasion pour certains <i>Prosopis</i> : à exclure des forêts sauf avis scientifique contraire.</td><td><span class="badge s-c">C</span> exclusion proposée</td></tr>
+</table>
+<p>Les autres espèces locales recensées lors de l'inventaire écologique (forêt n° 1) seront ajoutées à cette liste.</p>
+</section>
+
+<section class="part" id="l4-eau" data-desc="L'eau des forêts sans toucher à l'eau potable">
+<h2><span class="num">9</span>L'eau : la condition de tout</h2>
+<div class="box red"><div class="bt">Règle non négociable du projet</div>Les forêts et la végétalisation ne doivent <b>jamais concurrencer l'eau potable</b> de la population. Le livrable 1 rappelle les problèmes de qualité de l'eau souterraine (fluor) et de forages : l'eau est la ressource la plus sensible de Touba.</div>
+<h3>9.1 Ordre de priorité des sources d'eau</h3>
+<table>
+<tr><th style="width:6%">Rang</th><th style="width:30%">Source</th><th>Conditions</th></tr>
+<tr><td>1</td><td><b>Pluie captée sur place</b></td><td>Cuvettes, demi-lunes, diguettes, paillage du sol ; plantation au début de la saison des pluies.</td></tr>
+<tr><td>2</td><td><b>Eaux pluviales collectées</b></td><td>Bassins de rétention, toitures des grands équipements ; stockage à étudier.</td></tr>
+<tr><td>3</td><td><b>Eaux usées traitées</b></td><td>Seulement après traitement conforme aux normes sanitaires ; dépend des stations d'épuration (domaine D07 du livrable 2).</td></tr>
+<tr><td>4</td><td><b>Eau de forage dédiée</b></td><td>En dernier recours, pour l'établissement des jeunes plants, sur un forage non destiné à l'eau potable, après accord des services de l'hydraulique.</td></tr>
+</table>
+<h3>9.2 Techniques économes à tester en forêt n° 3</h3>
+<p>Goutte-à-goutte ; jarres enterrées ; paillage ; ombrières en pépinière ; arrosage d'établissement limité dans le temps (les premières saisons sèches), puis autonomie de l'arbre.</p>
+<h3>9.3 Bilan hydrique obligatoire</h3>
+<p>Avant chaque phase de plantation : eau disponible par source, besoins par espèce et par phase de croissance, marge de sécurité en année sèche. Le bilan est publié dans la plateforme.</p>
+</section>
+
+<section class="part" id="l4-entretien" data-desc="Qui plante, qui arrose, qui protège, sur des décennies">
+<h2><span class="num">10</span>Entretien, protection et gouvernance</h2>
+<table>
+<tr><th style="width:26%">Acteur (rôle à confirmer)</th><th>Rôle proposé</th></tr>
+<tr><td><b>Khalifat général des Mourides</b></td><td>Orientation et ndigël ; validation des choix touchant les abords des lieux saints.</td></tr>
+<tr><td><b>Touba Ça Kanam et organisations communautaires</b></td><td>Mobilisation, plantation, arrosage et suivi ; expérience déjà acquise à Touba.</td></tr>
+<tr><td><b>Dahiras et habitants</b></td><td>Parrainage d'arbres : chaque arbre de quartier a un responsable nommé.</td></tr>
+<tr><td><b>Services des Eaux et Forêts</b></td><td>Appui technique, réglementation, protection, lutte contre les feux.</td></tr>
+<tr><td><b>Agence de la reforestation et de la Grande Muraille verte</b></td><td>Appui aux campagnes, plants, savoir-faire (déjà partenaire à Touba selon la presse <span class="badge s-b">B</span>).</td></tr>
+<tr><td><b>Collectivités</b></td><td>Entretien des alignements et des espaces publics ; budget annuel.</td></tr>
+<tr><td><b>Chercheurs et universités</b></td><td>Suivi scientifique, essais, inventaires.</td></tr>
+</table>
+<h3>10.1 Le calendrier annuel type</h3>
+<table>
+<tr><th style="width:28%">Période</th><th>Travaux</th></tr>
+<tr><td><b>Saison sèche</b></td><td>Production en pépinière ; préparation des trous et des cuvettes ; pare-feu ; arrosage d'établissement des plants de l'année précédente.</td></tr>
+<tr><td><b>Début de la saison des pluies</b></td><td>Plantation ; campagnes communautaires.</td></tr>
+<tr><td><b>Fin de saison des pluies</b></td><td>Comptage de survie ; remplacement des plants morts ; bilan publié.</td></tr>
+</table>
+<h3>10.2 Protection juridique</h3>
+<p>Les forêts doivent recevoir un <b>statut de protection durable</b> (forme juridique à définir avec le Khalifat et l'administration), pour qu'elles ne soient pas loties plus tard.</p>
+</section>
+
+<section class="part" id="l4-existant" data-desc="Ce qui se fait déjà à Touba">
+<h2><span class="num">11</span>Les initiatives existantes</h2>
+<p>Le projet ne part pas de zéro. Informations issues de la presse, à confirmer auprès des acteurs <span class="badge s-b">B</span> :</p>
+<table>
+<tr><th style="width:30%">Initiative</th><th>Ce qui est rapporté</th><th style="width:20%">Source</th></tr>
+<tr><td><b>Reboisement de l'entrée de Touba</b></td><td>Plus de 1 000 arbres plantés sur 7 km par Touba Ça Kanam avec l'appui de l'agence de la Grande Muraille verte ; le caïlcédrat (<i>Khaya senegalensis</i>) présenté comme l'arbre choisi par le Khalife.</td><td>Dakaractu</td></tr>
+<tr><td><b>Naatal Touba 2026</b></td><td>Campagne lancée sous le ndigël du Khalife par la commission environnement de Touba Ça Kanam ; environ 200 khaya sur 1,5 km au démarrage.</td><td>Senego</td></tr>
+<tr><td><b>Campagne 2024 et suivi</b></td><td>Lancement national du reboisement à Touba en 2024 ; un an après, bon taux de réussite rapporté, l'arrosage pris en charge par des habitants.</td><td>Le Soleil</td></tr>
+<tr><td><b>Espaces publics et écoles</b></td><td>Plantations dans des espaces publics et des écoles en septembre 2026.</td><td>Le Soleil</td></tr>
+</table>
+<div class="box green"><div class="bt">Ce qu'on en retient</div>Le <b>suivi</b> et l'<b>arrosage par les habitants</b> sont cités comme clés de la réussite : le système des trois forêts les généralise (parrainage, comptage de survie, données publiques).</div>
+</section>
+
+<section class="part" id="l4-suivi" data-desc="Indicateurs et étapes dans le temps">
+<h2><span class="num">12</span>Indicateurs et phasage</h2>
+<h3>12.1 Indicateurs (valeurs à fixer après les études)</h3>
+<ul>
+  <li><b>Taux de survie</b> des plants à 1 an et à 3 ans, par espèce et par site.</li>
+  <li>Surface boisée par forêt ; nombre d'arbres vivants par quartier.</li>
+  <li>Eau utilisée par arbre et par source ; <b>part d'eau non potable</b>.</li>
+  <li>Production des pépinières ; nombre d'espèces locales produites.</li>
+  <li>Température de surface et poussière (mesures et images satellite).</li>
+  <li>Inventaires de faune et de flore.</li>
+  <li>Nombre de quartiers dotés d'au moins un espace ombragé public.</li>
+</ul>
+<h3>12.2 Phasage</h3>
+<table>
+<tr><th style="width:22%">Phase</th><th>Contenu</th></tr>
+<tr><td><b>Phase 1 — Études et pilote</b></td><td>Études eau, foncier, sols, vents ; pépinière pilote et parcelles d'essai ; inventaire des arbres existants dans les quartiers.</td></tr>
+<tr><td><b>Phase 2 — Premières plantations</b></td><td>Espèces validées par les essais ; premiers corridors sur les axes ; arbres de quartier avec parrainage.</td></tr>
+<tr><td><b>Phase 3 — Les forêts</b></td><td>Implantation des forêts n° 1 et n° 2 sur les sites validés ; pépinières de secteur ; centre de formation.</td></tr>
+<tr><td><b>Phase 4 — Maturité</b></td><td>Trame continue ; gestion durable ; recherche et transmission du savoir-faire.</td></tr>
+</table>
+<p>Dans la plateforme numérique, chaque forêt, corridor et arbre parrainé deviendra une couche consultable, avec son statut et son évolution dans le temps.</p>
+</section>
+
+<section class="part" id="l4-valider" data-desc="Points à soumettre plus tard">
+<h2><span class="num">13</span>Points à valider plus tard</h2>
+<table>
+<tr><th style="width:5%">N°</th><th>Point</th></tr>
+<tr><td>1</td><td>Les rôles des trois forêts et l'ordre de lancement (forêt n° 3 d'abord).</td></tr>
+<tr><td>2</td><td>Les espèces admises aux abords du cœur sacré.</td></tr>
+<tr><td>3</td><td>Le lien avec Touba Ça Kanam et les campagnes déjà engagées.</td></tr>
+<tr><td>4</td><td>Les terrains disponibles pour la pépinière pilote et les parcelles d'essai.</td></tr>
+<tr><td>5</td><td>La forme de protection juridique des forêts.</td></tr>
+<tr><td>6</td><td>Les sources d'eau autorisées pour l'arrosage.</td></tr>
+</table>
+</section>
+
+<section class="part" id="l4-suite" data-desc="Livrable 5 et sources">
+<h2><span class="num">14</span>Prochaine étape et sources</h2>
+<div class="box green"><div class="bt">Après votre validation</div><b>Livrable 5 — Fonctionnement de la plateforme</b> : les écrans, les couches de la carte, les fiches projets, le tableau de bord et le curseur du temps 2035 – 2040 – 2050.</div>
+<h3>Sources consultées</h3>
+<ul class="sources">
+<li>Reboisement des 7 km de l'entrée de Touba par Touba Ça Kanam avec l'ASERGMV — <a href="https://www.dakaractu.com/Reboisement-des-7-km-de-l-entree-de-Touba-plus-de-1-000-arbres-plantes-par-%20Touba-Ca-Kanam%20-avec-l-appui-de-l-ASERGMV_a223168.html">dakaractu.com</a></li>
+<li>Naatal Touba 2026 — <a href="https://senego.com/naatal-touba-2026-environ-200-khayy-plantes-sur-15-km-pour-demarrer-la-campagne_1996306.html">senego.com</a></li>
+<li>5 000 khaya sous le ndigël du Khalife — <a href="https://www.dakaractu.com/TOUBA-La-cite-se-pare-de-vert-sous-le-Ndigel-du-Khalife-avec-5000-khayy-a-l-initiative-de-Touba-Ca-Kanam_a275272.amp.html">dakaractu.com</a></li>
+<li>Campagne de reboisement 2024 à Touba, un an après — <a href="https://lesoleil.sn/actualites/environnement/campagne-de-reboisement-2024-a-touba-les-fruits-du-bon-suivi-un-an-apres/">lesoleil.sn</a></li>
+<li>Reboisement à Touba : espaces publics et écoles — <a href="https://lesoleil.sn/actualites/environnement/reboisement-a-touba-kiiraay-mise-sur-les-espaces-publics-et-les-ecoles/">lesoleil.sn</a></li>
+<li><i>Faidherbia albida</i> — <a href="https://en.wikipedia.org/wiki/Faidherbia">Wikipedia</a> (source secondaire, à remplacer par une fiche scientifique)</li>
+<li>Végétation ligneuse sahélienne et phénologie — <a href="https://revues.cirad.fr/index.php/BFT/article/view/19763/38313">Bois et Forêts des Tropiques (CIRAD)</a> ; <a href="https://www.fao.org/4/ab386f/ab386f09.htm">FAO, valeur des espèces importantes</a></li>
+<li>Eau, foncier et climat de Touba : voir les sources du livrable 1.</li>
+</ul>
+</section>
+
+<footer>TOUBA 2050 — Livrable 4 · Les trois forêts et la végétalisation · Version 1.0 du 8 décembre 2026 · Document de travail, non officiel, soumis à validation. Aucun emplacement, superficie ou chiffre de consommation d'eau n'est fixé.</footer>
 </div>
 </div>
 <script>
