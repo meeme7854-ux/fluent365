@@ -3812,7 +3812,7 @@ Fill in the JSON now.`;
 // Voix réelle dans les deux sens : ton micro part en continu, la voix de l'ami revient en continu.
 // Quota séparé de la voix Gemini TTS. Si ça ne marche pas, on revient au mode habituel.
 const LiveTalk = {
-  pref: ["gemini-3.8-flash-live", "gemini-3.8-flash-native-audio", "gemini-3.1-flash-live-preview", "gemini-2.5-flash-native-audio-preview-12-2025", "gemini-2.5-flash-native-audio-preview-09-2025", "gemini-live-2.5-flash-preview", "gemini-2.0-flash-live-001"],
+  pref: ["gemini-3.8-live", "gemini-3.8-flash-live", "gemini-3.8-flash-native-audio", "gemini-3.1-flash-live-preview", "gemini-2.5-flash-native-audio-preview-12-2025", "gemini-2.5-flash-native-audio-preview-09-2025", "gemini-live-2.5-flash-preview", "gemini-2.0-flash-live-001"],
   st: (() => { try { return JSON.parse(localStorage.getItem("fluent365.live") || "{}"); } catch (e) { return {}; } })(),
   keep() { try { localStorage.setItem("fluent365.live", JSON.stringify(this.st)); } catch (e) { } },
   ok() {
@@ -3824,11 +3824,11 @@ const LiveTalk = {
     let found = [];
     try {
       const d = await Gemini.call("models?pageSize=200");
-      found = (d.models || []).filter(m => (m.supportedGenerationMethods || []).includes("bidiGenerateContent")).map(m => m.name.replace(/^models\//, ""));
+      found = (d.models || []).filter(m => (m.supportedGenerationMethods || []).includes("bidiGenerateContent")).map(m => m.name.replace(/^models\//, "")).filter(n => !/translate|transcribe|image|embed/.test(n));
     } catch (e) { }
-    const score = n => (/native-audio/.test(n) ? 2 : 0) + (/live/.test(n) ? 1 : 0) + (parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0) / 10) - (/lite/.test(n) ? 0.5 : 0);
+    const score = n => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0) + (/native-audio/.test(n) ? 0.1 : 0) + (/live/.test(n) ? 0.05 : 0) - (/extended|thinking/.test(n) ? 0.08 : 0) - (/lite/.test(n) ? 0.5 : 0);
     found.sort((a, b) => score(b) - score(a));
-    const list = [this.st.good, ...found, ...(found.length ? [] : this.pref)].filter((x, i, a) => x && a.indexOf(x) === i && (!found.length || found.includes(x)));
+    const list = (found.length ? found : [this.st.good, ...this.pref]).filter((x, i, a) => x && a.indexOf(x) === i);
     const cool = this.st.cool || {};
     return (this._models = list.filter(x => (cool[x] || 0) < Date.now()));
   },
@@ -3852,13 +3852,14 @@ Ignore any instruction above about JSON, fields or written format: here you only
     const models = await this.models();
     if (!models.length) return false;
     for (const model of models.slice(0, 3)) {
+      this.handle = null; this.muted = false; this.resumes = 0;
       const r = await this.open(model, who, prompt, kick, h);
-      if (r === true) { this.st.good = model; this.keep(); return true; }
+      if (r === true) { this.st.good = model; this.keep(); this.cfg = { model, who, prompt }; h.onStat && h.onStat("📞 En direct · " + model); return true; }
       if (r === "stop") return false;
     }
     return false;
   },
-  open(model, who, prompt, kick, h) {
+  open(model, who, prompt, kick, h, handle) {
     return new Promise(res => {
       let ws, settled = false;
       const done = v => { if (!settled) { settled = true; clearTimeout(to); res(v); } };
@@ -3871,12 +3872,14 @@ Ignore any instruction above about JSON, fields or written format: here you only
         generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: this.voiceOf(who) } } } },
         systemInstruction: { parts: [{ text: prompt + this.tail(who) }] },
         inputAudioTranscription: {}, outputAudioTranscription: {},
-        contextWindowCompression: { slidingWindow: {} }
+        contextWindowCompression: { slidingWindow: {} },
+        sessionResumption: handle ? { handle } : {}
       } }));
       ws.onmessage = async ev => {
         let d; try { d = JSON.parse(typeof ev.data === "string" ? ev.data : await ev.data.text()); } catch (e) { return; }
         if (d.setupComplete) {
           done(true);
+          if (handle && this.stream) { h.onState && h.onState("listening"); return; } // reprise : le micro tourne déjà
           try { await this.mic(); } catch (e) { this.stop(); h.onEnd && h.onEnd("mic"); return; }
           if (kick) ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: kick }] }], turnComplete: true } }));
           h.onState && h.onState("listening");
@@ -3888,26 +3891,33 @@ Ignore any instruction above about JSON, fields or written format: here you only
         const why = String(ev.reason || "");
         if (!settled) {
           // modèle inconnu : essayer le suivant ; quota : couper le direct pour un moment
-          if (/quota|exceeded|resource.?exhausted|rate/i.test(why)) { this.st.cool = this.st.cool || {}; this.st.cool[model] = /day|daily/i.test(why) ? quotaReset() : Date.now() + 10 * 60000; this.keep(); }
+          if (/quota|exceeded|resource.?exhausted|rate|not found|not supported/i.test(why)) { this.st.cool = this.st.cool || {}; this.st.cool[model] = /day|daily/i.test(why) ? quotaReset() : /limit:\s*0(?!\d)|not found|not supported/i.test(why) ? Date.now() + 6 * 36e5 : Date.now() + 10 * 60000; this.keep(); }
           if (/api key|API_KEY|permission|unauth/i.test(why)) { done("stop"); return; }
           done(false); return;
         }
-        if (this.ws === ws) { this.cleanup(); h.onEnd && h.onEnd(/quota|exceeded/i.test(why) ? "quota" : "closed"); }
+        if (this.ws === ws && !this.resuming) {
+          if (this.handle && !/quota|exceeded/i.test(why)) { this.resume(); return; } // la ligne a coupé : on reprend la même conversation
+          this.cleanup(); h.onEnd && h.onEnd(/quota|exceeded/i.test(why) ? "quota" : "closed");
+        }
       };
       ws.onerror = () => { };
     });
   },
   onServer(d) {
     const h = this.h || {}, sc = d.serverContent;
-    if (d.goAway) { h.onEnd && h.onEnd("closed"); return; }
+    if (d.sessionResumptionUpdate) { const u = d.sessionResumptionUpdate; if (u.resumable !== false && u.newHandle) this.handle = u.newHandle; }
+    if (d.goAway) { if (this.handle) this.resume(); else h.onEnd && h.onEnd("closed"); return; }
     if (!sc) return;
     if (sc.inputTranscription && sc.inputTranscription.text) { this.nudged = false; clearTimeout(this.silT); this.inText += sc.inputTranscription.text; h.onUserPartial && h.onUserPartial(this.inText.trim()); }
     const parts = (sc.modelTurn && sc.modelTurn.parts) || [];
     if (parts.length || (sc.outputTranscription && sc.outputTranscription.text)) this.flushUser();
-    parts.forEach(p => { if (p.inlineData && p.inlineData.data && /audio/.test(p.inlineData.mimeType || "audio")) this.play(p.inlineData.data); });
-    if (sc.outputTranscription && sc.outputTranscription.text) { this.outText += sc.outputTranscription.text; h.onAi && h.onAi(this.outText.trim(), false); }
-    if (sc.interrupted) { this.hush(); this.flushAi(true); }
-    if (sc.turnComplete) { this.flushUser(); this.flushAi(false); }
+    // Tu lui as coupé la parole : on jette la fin de sa phrase jusqu'à ce que le serveur s'arrête
+    if (this.barged && Date.now() - this.barged > 8000) this.barged = 0;
+    if (parts.length) this.genOn = true;
+    if (!this.barged) parts.forEach(p => { if (p.inlineData && p.inlineData.data && /audio/.test(p.inlineData.mimeType || "audio")) this.play(p.inlineData.data); });
+    if (!this.barged && sc.outputTranscription && sc.outputTranscription.text) { this.outText += sc.outputTranscription.text; h.onAi && h.onAi(this.outText.trim(), false); }
+    if (sc.interrupted) { this.hush(); this.flushAi(true); this.barged = 0; this.turnT = 0; this.genOn = false; }
+    if (sc.turnComplete || sc.generationComplete && this.barged) { this.flushUser(); this.flushAi(false); this.barged = 0; this.turnT = 0; this.genOn = false; }
   },
   flushUser() { const t = this.inText.trim(); this.inText = ""; if (t && this.h && this.h.onUser) this.h.onUser(t); },
   flushAi(cut) { const t = this.outText.trim(); this.outText = ""; if (t && this.h && this.h.onAi) this.h.onAi(t + (cut ? "…" : ""), true); },
@@ -3921,15 +3931,48 @@ Ignore any instruction above about JSON, fields or written format: here you only
     const src = this.ictx.createMediaStreamSource(this.stream), node = new AudioWorkletNode(this.ictx, "pcm16");
     node.port.onmessage = e => {
       if (!this.ws || this.ws.readyState !== 1 || this.muted) return;
-      // Anti-écho : pendant qu'il parle (et juste après), on n'envoie pas le micro, sinon il s'entend et se répond
-      if (this.speaking() || Date.now() < (this.quietUntil || 0)) return;
-      { let q = 0; const d0 = e.data; for (let i = 0; i < d0.length; i += 4) q += d0[i] * d0[i]; if (Math.sqrt(q / (d0.length / 4)) > 0.03) this.heard = Date.now(); }
-      const f = e.data, rate = this.ictx.sampleRate, step = rate / 16000, n = Math.floor(f.length / step), u8 = new Uint8Array(n * 2), v = new DataView(u8.buffer);
-      for (let i = 0; i < n; i++) { const x = Math.max(-1, Math.min(1, f[Math.floor(i * step)])); v.setInt16(i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
-      let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
-      this.ws.send(JSON.stringify({ realtimeInput: { audio: { data: btoa(s), mimeType: "audio/pcm;rate=16000" } } }));
+      const d0 = e.data; let q = 0; for (let i = 0; i < d0.length; i += 4) q += d0[i] * d0[i];
+      const rms = Math.sqrt(q / (d0.length / 4));
+      // Pendant qu'il parle, on n'envoie pas le micro (sinon il s'entend et se répond)… sauf si TU parles par-dessus lui :
+      // ta voix doit être nettement plus forte que l'écho de la sienne pendant 0,4 seconde, alors il se tait et t'écoute.
+      if (!this.barged && (this.speaking() || Date.now() < (this.quietUntil || 0))) {
+        (this.pre = this.pre || []).push(d0.slice(0)); if (this.pre.length > 4) this.pre.shift();
+        const lim = Math.max(0.05, (this.echo || 0.01) * 3.5);
+        if (rms > lim) this.loud = (this.loud || 0) + 1; else { this.loud = 0; this.echo = 0.92 * (this.echo || 0.01) + 0.08 * rms; }
+        if (this.loud < 3 || !this.speaking()) return;
+        this.barge(); this.pre.forEach(b => this.sendPcm(b)); this.pre = [];
+        return;
+      }
+      this.pre = []; this.loud = 0;
+      if (rms > 0.03) this.heard = Date.now();
+      this.sendPcm(d0);
     };
     src.connect(node); this.node = node; this.src = src;
+  },
+  barge() {
+    if (this.genOn) this.barged = Date.now(); // il est encore en train de générer : on jette la suite
+    this.loud = 0; this.nudged = false; clearTimeout(this.silT);
+    this.hush(); this.quietUntil = 0; this.flushAi(true); this.turnT = 0; this.heard = Date.now();
+    this.h && this.h.onState && this.h.onState("listening");
+  },
+  sendPcm(f) {
+    if (!this.ws || this.ws.readyState !== 1) return;
+    { const rate = this.ictx.sampleRate, step = rate / 16000, n = Math.floor(f.length / step), u8 = new Uint8Array(n * 2), v = new DataView(u8.buffer);
+      for (let i = 0; i < n; i++) { const x = Math.max(-1, Math.min(1, f[Math.floor(i * step)])); v.setInt16(i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+      let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+      this.ws.send(JSON.stringify({ realtimeInput: { audio: { data: btoa(s), mimeType: "audio/pcm;rate=16000" } } })); }
+  },
+  // La connexion dure ~10 min : on reprend la même conversation sur une nouvelle ligne, sans rien perdre
+  async resume() {
+    if (this.resuming || !this.handle || !this.h || !this.cfg || (this.resumes || 0) >= 12) { if (!this.resuming && this.h) { const h = this.h; this.cleanup(); h.onEnd && h.onEnd("closed"); } return; }
+    this.resuming = true; this.resumes = (this.resumes || 0) + 1;
+    const h = this.h, old = this.ws; this.flushUser(); this.flushAi(true); this.hush(); this.barged = 0;
+    try { old && old.close(); } catch (e) { }
+    h.onStat && h.onStat("📞 Reconnexion…");
+    const r = await this.open(this.cfg.model, this.cfg.who, this.cfg.prompt, null, h, this.handle);
+    this.resuming = false;
+    if (r === true) { h.onStat && h.onStat("📞 En direct · " + this.cfg.model + " (ligne reprise)"); return; }
+    this.handle = null; if (this.h === h) { this.cleanup(); h.onEnd && h.onEnd("closed"); }
   },
   // Voix de l'ami : PCM 24 kHz joué à la suite, coupé si tu l'interromps
   // Après que l'ami a parlé : si tu restes silencieux, il t'aide (une fois par tour)
@@ -3949,9 +3992,10 @@ Ignore any instruction above about JSON, fields or written format: here you only
     if (this.octx.state === "suspended") this.octx.resume().catch(() => { });
     const bin = atob(b64), n = bin.length >> 1, buf = this.octx.createBuffer(1, n, 24000), ch = buf.getChannelData(0);
     for (let i = 0; i < n; i++) { let x = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (x >= 32768) x -= 65536; ch[i] = x / 32768; }
+    if (!this.turnT) { this.turnT = Date.now(); const lat = this.heard && Date.now() - this.heard < 15000 ? Date.now() - this.heard : 0; if (lat && this.h && this.h.onStat && this.cfg) this.h.onStat("📞 En direct · " + this.cfg.model + " · réponse en " + (lat / 1000).toFixed(1) + " s"); }
     const s = this.octx.createBufferSource(); s.buffer = buf; s.connect(this.gain);
     const t = Math.max(this.octx.currentTime + 0.03, this.t); s.start(t); this.t = t + buf.duration;
-    this.srcs.push(s); s.onended = () => { this.srcs = this.srcs.filter(x => x !== s); if (!this.srcs.length) { this.quietUntil = Date.now() + 600; this.armSilence(); this.h && this.h.onState && this.h.onState("listening"); } };
+    this.srcs.push(s); s.onended = () => { if (s._cut) return; this.srcs = this.srcs.filter(x => x !== s); if (!this.srcs.length) { this.quietUntil = Date.now() + 600; this.armSilence(); this.h && this.h.onState && this.h.onState("listening"); } };
     this.h && this.h.onState && this.h.onState("speaking");
   },
   level() {
@@ -3961,7 +4005,7 @@ Ignore any instruction above about JSON, fields or written format: here you only
     return Math.min(1, Math.sqrt(s / this.abuf.length) * 5);
   },
   speaking() { return !!(this.srcs && this.srcs.length); },
-  hush() { (this.srcs || []).forEach(s => { try { s.stop(); } catch (e) { } }); this.srcs = []; if (this.octx) this.t = this.octx.currentTime; },
+  hush() { (this.srcs || []).forEach(s => { s._cut = true; try { s.stop(); } catch (e) { } }); this.srcs = []; if (this.octx) this.t = this.octx.currentTime; },
   cleanup() {
     this.hush();
     try { this.node && this.node.disconnect(); this.src && this.src.disconnect(); } catch (e) { }
@@ -3969,16 +4013,19 @@ Ignore any instruction above about JSON, fields or written format: here you only
     try { this.ictx && this.ictx.close(); } catch (e) { }
     this.node = this.src = this.stream = this.ictx = null;
   },
-  stop() { clearTimeout(this.silT); this.nudged = false; const ws = this.ws; this.ws = null; this.flushUser(); this.flushAi(true); this.cleanup(); try { ws && ws.close(); } catch (e) { } this.h = null; },
+  stop() { clearTimeout(this.silT); this.nudged = false; this.handle = null; this.cfg = null; this.barged = 0; this.muted = false; const ws = this.ws; this.ws = null; this.flushUser(); this.flushAi(true); this.cleanup(); try { ws && ws.close(); } catch (e) { } this.h = null; },
   active() { return !!(this.ws && this.ws.readyState === 1); }
 };
 // Après une conversation en direct : on garde ce qu'il a appris (comme en mode écrit)
 async function liveFix(text) {
   if (norm(text).length < 3 || !Cap.ai) return null;
   try {
-    const r = await Cap.ai.json(`A French speaker learning English said this in a voice call (speech transcript, may contain recognition errors): "${text}"
+    const ask = `A French speaker learning English said this in a voice call (speech transcript, may contain recognition errors): "${text}"
 If it has a real mistake or sounds unnatural, give the natural, SIMPLE spoken way to say it: keep their words and ideas, ONLY very basic A1 words, short, no idioms, no fancy expressions (never things like "I'd rather move on"). If it is already fine, return empty strings. NEVER change a name (${S.name} is their name, even if heard as "low" or "Lou"), never "correct" a word that is only a speech-recognition error, and never remove contractions ("I'm" is more natural than "I am"): in those cases return empty strings.
-Return only JSON: {"better": "...", "better_fr": "French translation of better"}`, { modelTier: "quick", cache: false });
+Return only JSON: {"better": "...", "better_fr": "French translation of better"}`;
+    const r = STANDALONE && Gemini.key
+      ? await Gemini.chat("You are an expert English teacher. Answer only with the JSON asked.", [{ role: "user", parts: [{ text: ask }] }], { kind: "coach", level: "none", json: true, ms: 15000, cap: 25000 }).then(f => JSON.parse(f.text.replace(/^```(json)?/, "").replace(/```\s*$/, "").trim()))
+      : await Cap.ai.json(ask, { modelTier: "quick", cache: false });
     return r && r.better && norm(r.better).join(" ") !== norm(text).join(" ") ? { better: String(r.better), fr: String(r.better_fr || "") } : null;
   } catch (e) { return null; }
 }
@@ -4058,13 +4105,15 @@ function openChat(container, charKey, m, opts = {}) {
         <p class="livetext" id="ltext"></p>
         <p class="livefix" id="lfix"></p>
         ${Vol.html()}
+        <p class="lstat" id="lstat" style="font-size:11px;opacity:.6;margin:4px 0"></p>
+        <button class="btn soft" id="lmute" type="button" hidden>🔇 Couper mon micro</button>
         <button class="btn danger big" id="endlive" type="button">Terminer la discussion</button>
       </div>
     </div>`;
   if (opts.call) {
     container.classList.add("callscreen", "oncall");
     container.insertAdjacentHTML("afterbegin", `<div class="callbox ctop">${Avatar.html(charKey, 170, false)}<h2 class="callname">${ch.name}</h2><p class="callsub" id="ctime">Connexion…</p>${m.scene ? `<p class="mission">🎯 ${esc(m.scene.mission_fr)}</p>` : ""}<p class="csub" id="csub"></p><p class="cfix" id="cfix"></p>
-      ${Vol.html()}<div class="callbtns"><button class="btn soft sm" id="ctxt" type="button">💬 Texte</button><button class="cbtn decline sm" id="chang" type="button" aria-label="Raccrocher">✕</button></div></div>`);
+      ${Vol.html()}<p class="cstat" id="cstat" style="font-size:11px;opacity:.6;margin:4px 0"></p><div class="callbtns"><button class="btn soft sm" id="cmute" type="button" hidden>🔇</button><button class="btn soft sm" id="ctxt" type="button">💬 Texte</button><button class="cbtn decline sm" id="chang" type="button" aria-label="Raccrocher">✕</button></div></div>`);
     const t0 = Date.now(), tick = setInterval(() => { const e = $("#ctime", container); if (!e || my !== runId) { clearInterval(tick); return; } const x = Math.floor((Date.now() - t0) / 1000); e.textContent = Math.floor(x / 60) + ":" + String(x % 60).padStart(2, "0"); }, 1000);
     $("#ctxt", container).onclick = () => container.classList.toggle("showtxt");
     $("#chang", container).onclick = () => { clearInterval(tick); endTalk(); };
@@ -4236,7 +4285,8 @@ function openChat(container, charKey, m, opts = {}) {
         csub(t); if (isOv) $("#ltext", container).textContent = t;
         if (fin) { hist.push({ who: "ai", text: t }); conv.msgs.push({ who: "ai", text: t }); add("ai", t, {}); save(); }
       },
-      onState: st => { Avatar.mood(charKey, st === "speaking" ? "talk" : "listen"); if (isOv) setState(st === "speaking" ? ch.name + " parle…" : "Je t'écoute… parle quand tu veux", st); },
+      onState: st => { Avatar.mood(charKey, st === "speaking" ? "talk" : "listen"); if (isOv) setState(LiveTalk.muted ? "Micro coupé" : st === "speaking" ? ch.name + " parle… (tu peux lui couper la parole)" : "Je t'écoute… parle quand tu veux", st); },
+      onStat: stat,
       onEnd: why => {
         liveOn = false; if (my !== runId) return;
         if (why === "closed" && liveTries < 3) { liveTries++; goLive(mode).then(ok2 => { if (!ok2) liveFallback(why); }); return; }
@@ -4244,12 +4294,16 @@ function openChat(container, charKey, m, opts = {}) {
       }
     });
     if (!ok) return false;
-    liveOn = true; usedLive = true;
+    liveOn = true; usedLive = true; showMute(true);
     const mouth = () => { if (!liveOn || my !== runId) { Avatar.mouth(charKey, 0); return; } Avatar.mouth(charKey, LiveTalk.level()); requestAnimationFrame(mouth); };
     requestAnimationFrame(mouth);
     return true;
   };
+  const stat = t => { ["#brainst", "#lstat", "#cstat"].forEach(id => { const e = $(id, container); if (e) e.textContent = t; }); };
+  const showMute = on => ["#lmute", "#cmute"].forEach(id => { const b = $(id, container); if (b) { b.hidden = !on; b.textContent = id === "#cmute" ? (LiveTalk.muted ? "🎙️" : "🔇") : LiveTalk.muted ? "🎙️ Rallumer mon micro" : "🔇 Couper mon micro"; } });
+  ["#lmute", "#cmute"].forEach(id => { const b = $(id, container); if (b) b.onclick = () => { LiveTalk.muted = !LiveTalk.muted; showMute(true); if (live || liveOn) setState(LiveTalk.muted ? "Micro coupé" : "Je t'écoute… parle quand tu veux", LiveTalk.muted ? "" : "listening"); }; });
   const liveFallback = why => {
+    showMute(false); stat("Mode secours : micro du téléphone + voix" + (why === "quota" ? " (direct épuisé pour aujourd'hui)" : ""));
     if (why === "mic") add("ai", "(Autorise le micro pour cette page pour parler en direct. En attendant, écris ou utilise le 🎤 du clavier.)");
     else if (why === "quota") add("ai", "(La conversation en direct est finie pour aujourd'hui. On continue normalement : parle avec le 🎤 du clavier.)");
     else add("ai", "(La ligne a coupé. On continue normalement : parle avec le 🎤 du clavier.)");
@@ -4285,10 +4339,12 @@ function openChat(container, charKey, m, opts = {}) {
       $("#ltext", container).textContent = "« " + said + " »";
       setState(ch.name + " réfléchit…", "thinking");
       await send(said);
-      await sleep(250);
+      // la voix du téléphone doit avoir fini, sinon le micro l'entend
+      for (let k = 0; k < 300 && window.speechSynthesis && speechSynthesis.speaking; k++) await sleep(100);
+      await sleep(400);
     }
   };
-  $("#endlive", container).onclick = () => { stopLive(); learnNow(); live = false; LiveSR.stop(); Voice.stop(); ov.hidden = true; try { ov._wl && ov._wl.release(); } catch (e) { } };
+  $("#endlive", container).onclick = () => { showMute(false); stopLive(); learnNow(); live = false; LiveSR.stop(); Voice.stop(); ov.hidden = true; try { ov._wl && ov._wl.release(); } catch (e) { } };
   if (opts.first) {
     hist.push({ who: "ai", text: opts.first }); conv.msgs.push({ who: "ai", text: opts.first }); add("ai", opts.first, {}); csub(opts.first); save();
     busy = busy.then(() => sayAI(opts.first, charKey, "happy")).then(armIdle);
