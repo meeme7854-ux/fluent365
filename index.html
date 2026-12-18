@@ -1817,6 +1817,7 @@ const Gemini = {
     return (free.length ? free : list).slice(0, 6); // tout est bloqué : on réessaie quand même
   },
   noThinkM: {},
+  noSearch: {},
   // level : none | low | medium | high
   thinkFor(model, level) {
     if (this.noThinkM[model]) return null;
@@ -1838,6 +1839,7 @@ const Gemini = {
       for (let tries = 0; tries < 3; tries++) {
         const tc = this.thinkFor(model, opts.level || "low");
         const body = { systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: Object.assign(this.gen(model), opts.json ? { responseMimeType: "application/json" } : {}, tc ? { thinkingConfig: tc } : {}) };
+        const search = opts.search && !this.noSearch[model]; if (search) body.tools = [{ google_search: {} }];
         const t1 = Date.now();
         try {
           const d = opts.onText && !this.noStream ? await this.stream(`models/${model}:generateContent`, body, opts.ms || 25000, opts.onText) : await this.call(`models/${model}:generateContent`, body, opts.ms || 25000);
@@ -1848,10 +1850,11 @@ const Gemini = {
           if (sp) { this.sigs.set(text, sp.thoughtSignature); if (this.sigs.size > 40) this.sigs.delete(this.sigs.keys().next().value); }
           const ms = Date.now() - t1;
           if (opts.kind !== "coach") this.stat = { model, ms, kind: opts.kind || "friend" };
-          return { text, model, ms };
+          return { text, model, ms, searched: !!search };
         } catch (e) {
           last = e;
           if (e.status === 400 && /thinking/i.test(e.detail || "") && !this.noThinkM[model]) { this.noThinkM[model] = true; continue; }
+          if (search && (e.status === 400 || e.status === 403 || (e.code === "rate_limited" && /search|grounding/i.test(e.detail || "")))) { this.noSearch[model] = true; continue; } // recherche refusée : on répond sans
           if (e.code === "offline" || e.code === "bad_key") throw e;
           if (e.status === 400 && opts.onText && !this.noStream) { this.noStream = true; continue; }
           if (e.status >= 500 && tries === 0) { await sleep(800); continue; } // Google surchargé : un essai de plus
@@ -3409,6 +3412,9 @@ const PEOPLE = {
   officer: { kv: "am_adam", name: "Officer Brown", emoji: "👮🏾‍♂️", from: "Miami", voice: "rounded", lang: "en-us", female: false, gb: false, gv: "Charon", accent: "a serious American airport immigration officer, speaking fast and dry", desc: "Agent de l'immigration à l'aéroport", look: { skin: "#6b4530", hair: "#151515", beard: false, age: 1 } },
   shop: { kv: "af_nicole", name: "Chloe", emoji: "👩🏼", from: "Sydney", voice: "airy", lang: "en-au", female: true, gb: true, gv: "Leda", accent: "a cheerful young Australian shop assistant with a strong Aussie accent", desc: "Vendeuse dans un magasin de vêtements", look: { skin: "#f2c6a0", hair: "#e3b45a", long: true, age: 0 } },
   hotel: { kv: "bm_daniel", name: "Ewan", emoji: "🧑🏼‍💼", from: "Edinburgh", voice: "rounded", lang: "en-gb", female: false, gb: true, gv: "Iapetus", accent: "a polite hotel receptionist with a Scottish accent", desc: "Réceptionniste d'hôtel à Édimbourg", look: { skin: "#f1cdb0", hair: "#b5532c", beard: true, age: 0 } },
+  jury: { kv: "bm_george", name: "Professor Martin", emoji: "👨🏻‍🏫", from: "Rennes", voice: "rounded", lang: "en-gb", female: false, gb: true, gv: "Schedar", accent: "a French university professor of dairy science who speaks clear, slightly formal English with a light French accent, kind but demanding", desc: "Jury d'admission en master (sciences laitières)", look: { skin: "#f1c9a5", hair: "#8a8a8a", beard: true, age: 1 } },
+  labhead: { kv: "bf_emma", name: "Dr. Mensah", emoji: "👩🏾‍🔬", from: "Accra", voice: "glassy", lang: "en-gb", female: true, gb: true, gv: "Gacrux", accent: "a Ghanaian food scientist, warm, curious and precise, who asks real scientific questions", desc: "Chercheuse en sciences des aliments (conférence)", look: { skin: "#6b4226", hair: "#1a1a1a", long: true, age: 0 } },
+  dairyhr: { kv: "am_liam", name: "Tom", emoji: "🧑🏼‍💼", from: "Cork", voice: "rounded", lang: "en-gb", female: false, gb: true, gv: "Achird", accent: "a friendly Irish HR manager at a big dairy company, relaxed but asks precise questions", desc: "Recruteur dans une entreprise laitière", look: { skin: "#f3d0b5", hair: "#b5651d", beard: false, age: 0 } },
   customer: { kv: "am_michael", name: "Mr. Wilson", emoji: "👨🏼‍🦳", from: "Texas", voice: "rounded", lang: "en-us", female: false, gb: false, gv: "Algieba", accent: "an impatient older Texan man with a Southern accent", desc: "Client pressé et un peu énervé", look: { skin: "#eabf9c", hair: "#d6d3cf", beard: false, age: 1 } }
 };
 const SCENES = [
@@ -3419,6 +3425,9 @@ const SCENES = [
   { id: "aeroport", who: "officer", emoji: "🛂", title: "À l'aéroport", setting: "the immigration desk at Miami airport", role: "the immigration officer", mission: "answer the officer's questions: purpose of the trip, how long, where you stay", mission_fr: "Réponds aux questions de l'agent : but du voyage, durée, où tu dors.", twists: "you are a bit suspicious and ask for details (return ticket? hotel address?)" },
   { id: "magasin", who: "shop", emoji: "👕", title: "Dans un magasin", setting: "a clothes shop in Sydney", role: "the shop assistant", mission: "find a shirt in your size and colour, try it on, and ask for a discount", mission_fr: "Trouve une chemise à ta taille et dans ta couleur, essaie-la, et demande une réduction.", twists: "your size is not available in that colour" },
   { id: "hotel", who: "hotel", emoji: "🏨", title: "À l'hôtel", setting: "a hotel reception in Edinburgh", role: "the receptionist", mission: "check in, ask about breakfast and the wifi, and report a problem with the room", mission_fr: "Fais ton check-in, demande pour le petit-déjeuner et le wifi, puis signale un problème dans ta chambre.", twists: "the reservation is under a misspelled name at first" },
+  { id: "master", who: "jury", emoji: "🎓", title: "Entretien de master", setting: "an online admission interview for a master's degree in dairy science and food technology at a French university", role: "the admission professor", mission: "introduce yourself, explain your studies and your internship, say why you want this master in France, and answer the professor's questions", mission_fr: "Présente-toi, explique tes études et ton stage, dis pourquoi tu veux ce master en France, et réponds aux questions du professeur.", twists: "you ask real admission questions one at a time: tell me about yourself, your project in the lab, why France, why this master, your career plan, a technical question about milk or fermentation, your weaknesses" },
+  { id: "stage", who: "labhead", emoji: "🔬", title: "Présenter mon stage", setting: "a small food science conference; the learner presents their internship project", role: "a researcher who listens to the presentation and then asks questions", mission: "present your internship: the fermentation of pearl millet bran to make a functional ingredient (aim, method, first results), then answer questions", mission_fr: "Présente ton stage : la fermentation du son de mil pour en faire un ingrédient fonctionnel (but, méthode, premiers résultats), puis réponds aux questions.", twists: "you ask about the microorganisms, the fermentation time and temperature, how they measure the results, and what the ingredient could be used for" },
+  { id: "laitier", who: "dairyhr", emoji: "🥛", title: "Entretien dans une laiterie", setting: "a job interview for a quality and production assistant position in a dairy company", role: "the HR manager", mission: "present yourself, your food science studies and your lab experience, and explain why you want to work in the dairy industry", mission_fr: "Présente-toi, tes études en sciences des aliments et ton expérience au labo, et explique pourquoi tu veux travailler dans l'industrie laitière.", twists: "you ask about hygiene and quality control, teamwork, a problem they solved, night shifts, and their salary expectations" },
   { id: "client", who: "customer", emoji: "🔧", title: "Un client pressé", setting: "the learner's workplace (a garage or shop); you are a customer", role: "an impatient customer", mission: "calm the customer, understand his problem, and propose a solution", mission_fr: "Calme le client, comprends son problème et propose une solution.", twists: "you are in a hurry and complain about the price and the waiting time" }
 ];
 const GAMES = [
@@ -3462,7 +3471,7 @@ ${convo ? "Conversation so far:\n" + convo + "\n" : "Start the scene: greet " + 
   return { done: !!r.done, words, better_fr: String(r.better_fr || ""), reply: String(r.reply || "Sorry, can you say that again?"), heard: String(r.heard || ""), pron: String(r.pron || ""), better: String(r.better || ""), fr: String(r.fr || ""), emo };
 }
 // Bilan après un appel ou une scène
-async function showRecap(stage, who, hist, m) {
+async function showRecap(stage, who, hist, m, ms) {
   const mine = hist.filter(h => h.who === "me" && h.text !== STUCK);
   if (mine.length < 2 || !Cap.ai) { go("parler"); return; }
   const p = whoOf(who);
@@ -3478,7 +3487,11 @@ Return only JSON, in simple English except where French is asked:
 - "fluency": a score from 1 to 10 for how fluently they communicated, kind but honest.
 - "message": one short sentence from ${p.name} to ${S.name}, like a real friend after a call, that names ONE specific thing they said well in this conversation, quoting their words (e.g. "Today you said 'Nice to meet you' really well!"). Only very basic A1 words, max 12 words, no empty praise ("great job", "keep it up", "your progress is showing", "confidence").
 - "challenge": one small speaking challenge for the next conversation, in simple English (e.g. "Tell Jake about your weekend using 'I went to…'").
-- "challenge_fr": French translation of the challenge.`, { modelTier: "quick", cache: false });
+- "challenge_fr": French translation of the challenge.
+- "message_fr": French translation of "message".
+- "sounds": up to 2 English sounds or words ${S.name} should work on, guessed from this conversation (words the transcript got wrong, words ${p.name} had to correct), as [{"sound": "th", "word": "think", "tip_fr": "astuce très courte en français : où mettre la langue, etc."}]. [] if nothing clear.${m.scene ? `
+- "role_feedback": honest feedback from ${p.name} AS ${m.scene.role}, 2 short sentences in simple English: one real strength, one thing to improve for the real situation.
+- "role_feedback_fr": French translation of role_feedback.` : ""}`, { modelTier: "quick", cache: false });
   } catch (e) { stage.innerHTML = `<div class="card center"><p>${esc(aiErrorText(e))}</p><button class="btn primary" id="rk" type="button">Continuer</button></div>`; $("#rk").onclick = () => go("parler"); return; }
   if (!stage.isConnected) return;
   const phrases = (Array.isArray(r && r.phrases) ? r.phrases : []).filter(x => x && x.en).slice(0, 3);
@@ -3486,6 +3499,8 @@ Return only JSON, in simple English except where French is asked:
   const good = (Array.isArray(r && r.said_well) ? r.said_well : []).slice(0, 3);
   const fl = Math.max(1, Math.min(10, Math.round(+(r && r.fluency) || 5)));
   if (r && r.challenge) { const M = Memory.get(); M.challenge = { t: String(r.challenge).slice(0, 200), d: today() }; save(); }
+  const sounds = (Array.isArray(r && r.sounds) ? r.sounds : []).filter(x => x && (x.sound || x.word)).slice(0, 2);
+  const mins = ms ? Math.max(1, Math.round(ms / 60000)) : 0, pl = Progress.lines();
   let testHtml = "";
   if (Tutor.convMode === "test" && !m.scene) {
     const C = Tutor.get(), T = C.tests = C.tests || [], prev = T[T.length - 1];
@@ -3495,10 +3510,14 @@ Return only JSON, in simple English except where French is asked:
     testHtml = `<h3>📈 Ton test du mois</h3><ul class="memlist"><li><span>Fluidité : <b>${fl}/10</b>${cmp(fl, prev && prev.fl, "/10")}</span></li><li><span>Longueur de tes phrases : <b>${len} mots</b> en moyenne${cmp(len, prev && prev.len, " mots")}</span></li><li><span>Mots différents utilisés : <b>${voc}</b>${cmp(voc, prev && prev.voc, "")}</span></li></ul>${prev ? "" : `<p class="muted small">C'est ton point de départ. Le prochain test, dans 30 jours, te montrera tes progrès.</p>`}`;
   }
   stage.innerHTML = `<div class="card recap"><p class="eyebrow">Bilan ${m.scene ? "de la scène" : "de l'appel"}</p>
-      <div class="row">${Avatar.html(who, 64, false)}<p class="rmsg">« ${esc(String(r && r.message || "Great talk!"))} »</p></div>
+      <div class="row">${Avatar.html(who, 64, false)}<p class="rmsg">« ${esc(String(r && r.message || "Great talk!"))} »${r && r.message_fr ? `<br><small class="muted">${esc(String(r.message_fr))}</small>` : ""}</p></div>
+      <p class="muted small">${mins ? `⏱️ ${mins} min · ` : ""}🗣️ ${mine.length} phrase${mine.length > 1 ? "s" : ""} dite${mine.length > 1 ? "s" : ""}${pl.said ? ` · ${pl.said} cette semaine` : ""}</p>
+      ${r && r.role_feedback ? `<h3>🎭 Le retour de ${esc(p.name)}</h3><p><b>${esc(String(r.role_feedback))}</b><br><small class="muted">${esc(String(r.role_feedback_fr || ""))}</small></p>` : ""}
       <p class="fluency"><b>Fluidité : ${fl}/10</b><span class="bar"><i style="width:${fl * 10}%"></i></span></p>${testHtml}
       ${good.length ? `<h3>👍 Tu as bien dit</h3><ul class="memlist">${good.map(g => `<li><span>${esc(String(g))}</span></li>`).join("")}</ul>` : ""}
       ${phrases.length ? `<h3>✨ Tes 3 phrases à retenir <small class="muted">(ajoutées à tes révisions)</small></h3><ul class="memlist">${phrases.map(x => `<li><span><b>${esc(String(x.en))}</b><br><small class="muted">${esc(String(x.fr || ""))}</small></span><button class="spk2" data-say="${esc(String(x.en))}" type="button">🔊</button></li>`).join("")}</ul>` : ""}
+      ${sounds.length ? `<h3>🗣️ Les sons à travailler</h3><ul class="memlist">${sounds.map(x => `<li><span><b>${esc(String(x.sound || ""))}</b>${x.word ? ` · ${esc(String(x.word))}` : ""}<br><small class="muted">${esc(String(x.tip_fr || ""))}</small></span>${x.word ? `<button class="spk2" data-say="${esc(String(x.word))}" type="button">🔊</button>` : ""}</li>`).join("")}</ul>` : ""}
+      ${pl.out.length ? `<h3>📈 Ta faute n°1 en ce moment</h3><p class="small">${pl.out[0]}</p>` : ""}
       ${r && r.challenge ? `<h3>🎯 Ton défi pour la prochaine fois</h3><p><b>${esc(String(r.challenge))}</b><br><small class="muted">${esc(String(r.challenge_fr || ""))}</small></p>` : ""}
       <button class="btn primary" id="rk" type="button">Continuer</button></div>`;
   $$("[data-say]", stage).forEach(b => b.onclick = () => Voice.say(b.dataset.say));
@@ -3795,18 +3814,26 @@ ${convo ? "Conversation so far:\n" + convo + "\n" : opener}Write your next turn.
 // ---------- Phase 1 : l'ami parle, le prof corrige à côté ----------
 // Vraie question (science, lait, études, carrière, actualité, comment ça marche) => réflexion profonde
 const DEEP_RX = /\b(science|scien\w+|biolog\w*|chemi\w+|physic\w*|dairy|milk|lait|yogh?o?urt|kefir|cheese|fromage|ferment\w*|bacteri\w*|probiotic\w*|protein\w*|enzyme\w*|nutri\w+|vitamin\w*|millet|mil|food (science|processing|safety|industry)|laborator\w+|labo|research|recherche|master'?s?|phd|doctorat|universit\w+|scholarship|bourse|career|carri[eè]re|salary|salaire|visa|campus france|news|actualit\w+|election\w*|economy|[ée]conomie|history|histoire|real madrid|champions league|la liga|football result\w*|score|match result\w*|how (does|do|is|are) .{2,40} (work|made|produced)|what('?s| is) the difference|difference between|diff[ée]rence entre|explain|expliqu\w+|why (is|are|do|does|did)|pourquoi|comment (fonctionne|on fait|ça marche|ca marche)|c'?est quoi)\b/i;
+const NEWS_RX = /\b(news|actualit\w*|latest|today'?s|this (week|weekend|morning|season)|last (night|week|weekend|match|game)|yesterday'?s? (match|game|result)|result\w*|score\w*|did (they|real|senegal|madrid|barca) (win|lose|play)|tournament|league|cup|ballon d'or|real madrid|madrid|bar[cç]a|barcelona|psg|arsenal|chelsea|man(chester)? (united|city)|liverpool|senegal (team|national)|lions of teranga|afcon|can 20\d\d|world cup|champions league|premier league|la liga|election\w*|president|government|weather|m[ée]t[ée]o|exchange rate|bitcoin)\b/i;
+function newsAsk(history) {
+  const lh = history[history.length - 1]; if (!lh || lh.who !== "me" || lh.text === STUCK) return false;
+  const t = lh.text.trim();
+  const q = /\?/.test(t) || /^(so |and |but |ok |hey |jake |emma )?(what|why|how|which|who|when|where|is|are|do|does|did|can|could|tell me|c'?est|qui|quel|quelle|est-ce|any)\b/i.test(t);
+  return q && NEWS_RX.test(t);
+}
 function deepAsk(history) {
   const lh = history[history.length - 1]; if (!lh || lh.who !== "me" || lh.text === STUCK) return false;
   const t = lh.text.trim();
   const q = /\?/.test(t) || /^(so |and |but |ok |okay |hey |jake |emma )?(what|why|how|which|who|when|where|is|are|do|does|can|could|should|would|tell me|explain|c'?est|pourquoi|comment|quel|quelle|est-ce)\b/i.test(t);
   return q && DEEP_RX.test(t) && norm(t).length >= 4;
 }
-const FRIEND_TAIL = deep => `
+const FRIEND_TAIL = (deep, search) => `
 
 HOW TO ANSWER NOW: write ONLY what you SAY out loud, in plain spoken English: no JSON, no field names, no lists, no emojis, no stage directions, no "${"Name"}:" prefix. Someone else takes care of notes, translations and the fields mentioned above ("repeat_target", "slow", "explain"…): just say your words. For a correction, put the correct sentence in double quotes, then "Say it!".
 THINK BEFORE YOU SPEAK: what did ${S.name} really mean (speech recognition makes mistakes)? How do they feel? Is there a real mistake to fix first? What did they tell you before (in this talk and in your memories)? What would a smart, caring, funny friend say right now? Then answer like a real person: specific, never generic, with your own opinions, memories and humour.
 If their message looks like random words from bad speech recognition (for example "Oklahoma weather blue" out of nowhere), don't joke and don't guess: kindly ask them to say it again.${deep ? `
-REAL QUESTION: ${S.name} just asked a real question (science, food, dairy, studies, career, news, how something works…). Answer it PROPERLY, like a friend who is also an expert: correct, precise facts, no vague answer. But keep it in simple English at their level: 2 to 5 short sentences, one idea per sentence, explain any hard word with easy words. If you are not sure about a fact, or it is recent news you may not know, say so honestly instead of inventing. Then ask one question back.` : ""}`;
+REAL QUESTION: ${S.name} just asked a real question (science, food, dairy, studies, career, news, how something works…). Answer it PROPERLY, like a friend who is also an expert: correct, precise facts, no vague answer. But keep it in simple English at their level: 2 to 5 short sentences, one idea per sentence, explain any hard word with easy words. If you are not sure about a fact, or it is recent news you may not know, say so honestly instead of inventing. Then ask one question back.` : ""}${search ? `
+GOOGLE SEARCH: you can search the web for this answer. For news, sports results, dates or prices, use it and give the REAL, up-to-date facts (say when it happened: "On Saturday, Real won 2-1 against…"), simply, like a friend who just checked on their phone. Never invent a score or a fact.` : ""}`;
 // Les vrais tours de parole pour Gemini (user / model)
 function chatContents(history, opener) {
   const out = [];
@@ -3823,14 +3850,14 @@ function chatContents(history, opener) {
 }
 const emoOf = t => /\bha(ha)+\b|\blol\b|😂/i.test(t) ? "laugh" : /\b(no way|wow|really\?|what\?!|seriously)/i.test(t) ? "surprised" : /\b(oh no|sorry to hear|aw+|that'?s sad|poor)\b/i.test(t) ? "sad" : /\b(hmm+|let me think|good question)\b/i.test(t) ? "think" : /\b(miss(ed)? you|proud|love|dear)\b/i.test(t) ? "warm" : "happy";
 async function friendSplit(charKey, m, history, onReply, ctx, prompt, opener, fields, lvl) {
-  const ch = CHARACTERS[charKey], deep = deepAsk(history), serious = Alive.serious(history), t0 = Date.now();
-  const system = prompt.split("\nReturn only JSON")[0] + FRIEND_TAIL(deep);
+  const ch = CHARACTERS[charKey], news = newsAsk(history), deep = deepAsk(history) || news, serious = Alive.serious(history), t0 = Date.now();
+  const system = prompt.split("\nReturn only JSON")[0] + FRIEND_TAIL(deep, news);
   const clean = t => { t = String(t || "").trim(); if (/^\{/.test(t)) { try { t = JSON.parse(t.replace(/```\s*$/, "")).reply || t; } catch (e) { const mm = t.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)/); if (mm) t = mm[1]; } } return t.replace(new RegExp("^\\s*\\**" + ch.name + "\\**\\s*:\\s*"), "").replace(/^"(.*)"$/s, "$1").trim(); };
-  const f = await Gemini.chat(system, chatContents(history, opener), { kind: deep ? "deep" : "friend", level: deep ? "high" : serious ? "medium" : "low", onText: onReply ? (t => { if (!/^\s*\{/.test(t)) onReply(clean(t)); }) : null, ms: deep ? 45000 : 25000, cap: deep ? 70000 : 45000 });
+  const f = await Gemini.chat(system, chatContents(history, opener), { kind: deep ? "deep" : "friend", level: deep ? "high" : serious ? "medium" : "low", onText: onReply ? (t => { if (!/^\s*\{/.test(t)) onReply(clean(t)); }) : null, ms: deep ? 45000 : 25000, cap: deep ? 70000 : 45000, search: news });
   const reply = clean(f.text) || "Sorry, can you say that again?";
   const lh = history[history.length - 1], said = lh && lh.who === "me" ? lh.text : "";
   const quoted = (reply.match(/["“]([^"”]{3,160})["”]\s*[.!]?\s*(?:Say it|Try|Your turn|Again)/i) || [])[1] || "";
-  const r = { reply, slow: !!said && norm(said).length <= 6 && /\b(sorry|what|pardon|hein|repeat|again|understand|compris|slowly|lentement)\b/i.test(said), repeat_target: quoted, explain: null, words: [], better_fr: "", heard: "", pron: "", better: "", fr: "", emo: emoOf(reply), meta: { model: f.model, ms: Date.now() - t0, deep } };
+  const r = { reply, slow: !!said && norm(said).length <= 6 && /\b(sorry|what|pardon|hein|repeat|again|understand|compris|slowly|lentement)\b/i.test(said), repeat_target: quoted, explain: null, words: [], better_fr: "", heard: "", pron: "", better: "", fr: "", emo: emoOf(reply), meta: { model: f.model, ms: Date.now() - t0, deep, searched: f.searched } };
   const snap = history.slice();
   r.more = coachTurn(charKey, snap, reply, ctx, fields, lvl).then(c => {
     try {
@@ -4192,7 +4219,7 @@ function openChat(container, charKey, m, opts = {}) {
   const onLeave = () => { removeEventListener("hashchange", onLeave); document.removeEventListener("visibilitychange", onHide); stopLive(); learnNow(); Deep.reflect(charKey, hist, conv); };
   const stopLive = () => { if (liveOn) { liveOn = false; LiveTalk.stop(); } };
   addEventListener("hashchange", onLeave);
-  const endTalk = () => { removeEventListener("hashchange", onLeave); document.removeEventListener("visibilitychange", onHide); stopLive(); learnNow(); runId++; Voice.stop(); container.classList.remove("callscreen", "oncall", "showtxt"); const st = $("#stage") || container; window.scrollTo(0, 0); showRecap(st, charKey, hist, m).then(() => Deep.reflect(charKey, hist, conv)); };
+  const endTalk = () => { removeEventListener("hashchange", onLeave); document.removeEventListener("visibilitychange", onHide); stopLive(); learnNow(); runId++; Voice.stop(); container.classList.remove("callscreen", "oncall", "showtxt"); const st = $("#stage") || container; window.scrollTo(0, 0); showRecap(st, charKey, hist, m, Date.now() - conv.id).then(() => Deep.reflect(charKey, hist, conv)); };
   $("#endchat", container).onclick = endTalk;
   const csub = t => { const e = $("#csub", container); if (e) e.textContent = t; };
   // Ta phrase reste affichée au-dessus de sa réponse pendant l'appel
@@ -4246,7 +4273,7 @@ function openChat(container, charKey, m, opts = {}) {
       notes(r);
       hist.push({ who: "ai", text: r.reply }); const aiEl = add("ai", r.reply, { fr: r.fr, emo: r.emo });
       const bs = $("#brainst", container);
-      if (r.meta && bs) bs.textContent = "🧠 " + r.meta.model + " · " + (r.meta.ms / 1000).toFixed(1) + " s" + (r.meta.deep ? " · réflexion profonde" : "");
+      if (r.meta && bs) bs.textContent = "🧠 " + r.meta.model + " · " + (r.meta.ms / 1000).toFixed(1) + " s" + (r.meta.deep ? " · réflexion profonde" : "") + (r.meta.searched ? " · 🔎 Google" : "");
       if (r.more) {
         const at = hist.length;
         r.more.then(c => {
