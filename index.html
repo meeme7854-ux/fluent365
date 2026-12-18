@@ -4102,6 +4102,7 @@ function openChat(container, charKey, m, opts = {}) {
         ${Avatar.html(charKey, 150, false)}
         <div class="orb" id="orb" aria-hidden="true"></div>
         <p class="livestate" id="lstate">Je t'écoute…</p>
+        <p class="lme" id="lme" style="font-size:15px;opacity:.85;margin:6px 0;font-style:italic"></p>
         <p class="livetext" id="ltext"></p>
         <p class="livefix" id="lfix"></p>
         ${Vol.html()}
@@ -4112,7 +4113,7 @@ function openChat(container, charKey, m, opts = {}) {
     </div>`;
   if (opts.call) {
     container.classList.add("callscreen", "oncall");
-    container.insertAdjacentHTML("afterbegin", `<div class="callbox ctop">${Avatar.html(charKey, 170, false)}<h2 class="callname">${ch.name}</h2><p class="callsub" id="ctime">Connexion…</p>${m.scene ? `<p class="mission">🎯 ${esc(m.scene.mission_fr)}</p>` : ""}<p class="csub" id="csub"></p><p class="cfix" id="cfix"></p>
+    container.insertAdjacentHTML("afterbegin", `<div class="callbox ctop">${Avatar.html(charKey, 170, false)}<h2 class="callname">${ch.name}</h2><p class="callsub" id="ctime">Connexion…</p>${m.scene ? `<p class="mission">🎯 ${esc(m.scene.mission_fr)}</p>` : ""}<p class="cme" id="cme" style="font-size:15px;opacity:.85;margin:6px 0;font-style:italic"></p><p class="csub" id="csub"></p><p class="cfix" id="cfix"></p>
       ${Vol.html()}<p class="cstat" id="cstat" style="font-size:11px;opacity:.6;margin:4px 0"></p><div class="callbtns"><button class="btn soft sm" id="cmute" type="button" hidden>🔇</button><button class="btn soft sm" id="ctxt" type="button">💬 Texte</button><button class="cbtn decline sm" id="chang" type="button" aria-label="Raccrocher">✕</button></div></div>`);
     const t0 = Date.now(), tick = setInterval(() => { const e = $("#ctime", container); if (!e || my !== runId) { clearInterval(tick); return; } const x = Math.floor((Date.now() - t0) / 1000); e.textContent = Math.floor(x / 60) + ":" + String(x % 60).padStart(2, "0"); }, 1000);
     $("#ctxt", container).onclick = () => container.classList.toggle("showtxt");
@@ -4130,6 +4131,8 @@ function openChat(container, charKey, m, opts = {}) {
   const endTalk = () => { removeEventListener("hashchange", onLeave); document.removeEventListener("visibilitychange", onHide); stopLive(); learnNow(); runId++; Voice.stop(); container.classList.remove("callscreen", "oncall", "showtxt"); const st = $("#stage") || container; window.scrollTo(0, 0); showRecap(st, charKey, hist, m).then(() => Deep.reflect(charKey, hist, conv)); };
   $("#endchat", container).onclick = endTalk;
   const csub = t => { const e = $("#csub", container); if (e) e.textContent = t; };
+  // Ta phrase reste affichée au-dessus de sa réponse pendant l'appel
+  const meLine = t => ["#cme", "#lme"].forEach(id => { const e = $(id, container); if (e) e.textContent = t ? "🙋 " + t : ""; });
   const lc = $("#lc", container);
   const add = (who, text, extra = {}) => {
     const el = document.createElement("div"); el.className = "msg " + (who === "ai" ? "them" : "me");
@@ -4222,7 +4225,7 @@ function openChat(container, charKey, m, opts = {}) {
     }
     busy = busy.then(async () => {
       if (rep && text !== STUCK) { rep.tries++; ctxNext = { repeat: { target: rep.target, pct: scoreSpeech(rep.target, text).pct, tries: rep.tries } }; }
-      hist.push({ who: "me", text }); conv.msgs.push({ who: "me", text: text.replace(STUCK, "🤔 …") }); if (text !== STUCK) { Tutor.said(text); stepTick(); } const el = add("me", text.replace(STUCK, "🤔 …"));
+      meLine(text.replace(STUCK, "🤔 …")); hist.push({ who: "me", text }); conv.msgs.push({ who: "me", text: text.replace(STUCK, "🤔 …") }); if (text !== STUCK) { Tutor.said(text); stepTick(); } const el = add("me", text.replace(STUCK, "🤔 …"));
       addSpoken(Math.max(2, Math.round(norm(text).length * 0.5)));
       await ai(el);
     }).then(armIdle);
@@ -4269,9 +4272,9 @@ function openChat(container, charKey, m, opts = {}) {
       : `(Start the conversation like a real friend, with your mood of the moment. If you remember something about ${S.name}, ask about it. Then one easy question.)`;
     const isOv = mode === "overlay";
     const ok = await LiveTalk.start(charKey, prompt, kick, {
-      onUserPartial: t => { csub("🙋 " + t); if (isOv) $("#ltext", container).textContent = t; },
+      onUserPartial: t => meLine(t),
       onUser: t => {
-        hist.push({ who: "me", text: t }); const cm = { who: "me", text: t }; conv.msgs.push(cm); Tutor.said(t);
+        meLine(t); hist.push({ who: "me", text: t }); const cm = { who: "me", text: t }; conv.msgs.push(cm); Tutor.said(t);
         if (stepTick() && step() && LiveTalk.active()) LiveTalk.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `(Coach note from the app, not words from ${S.name}: in your next reply, react in a few words to what they said (no empty praise like "you're doing great / killing it / for real"), then go straight to your NEXT STEP, without asking if they want to: ${step()})` }] }], turnComplete: false } })); const el = add("me", t); addSpoken(Math.max(2, Math.round(norm(t).length * 0.5))); save();
         if (hist.slice(learnedTo).filter(x => x.who === "me").length >= 6) learnNow();
         liveFix(t).then(f => {
