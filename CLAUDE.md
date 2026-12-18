@@ -9,7 +9,7 @@ This file is the brief for Claude Code working on this repository. Read it fully
 > - Phase 1 is done (2026-12-18): `Gemini.route()/chat()/thinkFor()`, `friendSplit()` + `coachTurn()`, `deepAsk()`, status line `#brainst`. See `tests/bench.md` and `tests/check.mjs`.
 > - Phase 2 is done (2026-12-18): `LiveTalk` picks the newest Live model (gemini-3.8-live), barge-in (`barge()`, echo-aware mic gate), mute button, session resumption on goAway/close (`resume()`), latency in the status line, live corrections on the fast coach model.
 > - Phase 3 is done (2026-12-18): `Progress` (mistake kinds per day, sentences said, goals, conversation recaps from `Deep.reflect`), injected via `Memory.promptBlock`; goals + progress cards in `viewMemory`.
-> - Phase 4 is done (2026-12-18): Google Search grounding in text chat (`newsAsk`, `opts.search`, falls back without tools), scenes `master`, `stage`, `laitier` (PEOPLE jury, labhead, dairyhr), richer `showRecap` (duration, sentences, sounds, role feedback, FR). Live calls also get `googleSearch` (dropped for 1 day per model if the setup is refused).
+> - Phase 4 is done (2026-12-18): Google Search grounding in text chat (`newsAsk`, `opts.search`, falls back without tools), scenes `master`, `stage`, `laitier` (PEOPLE jury, labhead, dairyhr), richer `showRecap` (duration, sentences, sounds, role feedback, FR). Google Search in Live calls was tried and REMOVED at Lo's request (calls stopped working); `search = false` in `LiveTalk.open`.
 
 ## 1. Who you work for
 
