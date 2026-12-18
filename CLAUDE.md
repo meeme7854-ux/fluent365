@@ -7,6 +7,7 @@ This file is the brief for Claude Code working on this repository. Read it fully
 > - The app is built from source parts kept in Lo's project files (`content.js`, `app.js`, `shell.html`, plus `patchNN.py` scripts). In this repo, edit `index.html` directly with targeted replacements; keep the source copy in sync if you have it.
 > - A Gemini Live call (`LiveTalk`, native audio, transcriptions, reconnection) **already exists** and is used for calls and the hands-free button; the old 3-step chain is only its fallback. Phase 2 improves it rather than rebuilding it.
 > - Phase 1 is done (2026-12-18): `Gemini.route()/chat()/thinkFor()`, `friendSplit()` + `coachTurn()`, `deepAsk()`, status line `#brainst`. See `tests/bench.md` and `tests/check.mjs`.
+> - Phase 2 is done (2026-12-18): `LiveTalk` picks the newest Live model (gemini-3.8-live), barge-in (`barge()`, echo-aware mic gate), mute button, session resumption on goAway/close (`resume()`), latency in the status line, live corrections on the fast coach model.
 
 ## 1. Who you work for
 
