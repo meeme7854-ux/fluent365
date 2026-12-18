@@ -3850,7 +3850,7 @@ function chatContents(history, opener) {
 }
 const emoOf = t => /\bha(ha)+\b|\blol\b|😂/i.test(t) ? "laugh" : /\b(no way|wow|really\?|what\?!|seriously)/i.test(t) ? "surprised" : /\b(oh no|sorry to hear|aw+|that'?s sad|poor)\b/i.test(t) ? "sad" : /\b(hmm+|let me think|good question)\b/i.test(t) ? "think" : /\b(miss(ed)? you|proud|love|dear)\b/i.test(t) ? "warm" : "happy";
 async function friendSplit(charKey, m, history, onReply, ctx, prompt, opener, fields, lvl) {
-  const ch = CHARACTERS[charKey], news = newsAsk(history), deep = deepAsk(history) || news, serious = Alive.serious(history), t0 = Date.now();
+  const ch = CHARACTERS[charKey], news = false, deep = deepAsk(history), serious = Alive.serious(history), t0 = Date.now();
   const system = prompt.split("\nReturn only JSON")[0] + FRIEND_TAIL(deep, news);
   const clean = t => { t = String(t || "").trim(); if (/^\{/.test(t)) { try { t = JSON.parse(t.replace(/```\s*$/, "")).reply || t; } catch (e) { const mm = t.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)/); if (mm) t = mm[1]; } } return t.replace(new RegExp("^\\s*\\**" + ch.name + "\\**\\s*:\\s*"), "").replace(/^"(.*)"$/s, "$1").trim(); };
   const f = await Gemini.chat(system, chatContents(history, opener), { kind: deep ? "deep" : "friend", level: deep ? "high" : serious ? "medium" : "low", onText: onReply ? (t => { if (!/^\s*\{/.test(t)) onReply(clean(t)); }) : null, ms: deep ? 45000 : 25000, cap: deep ? 70000 : 45000, search: news });
