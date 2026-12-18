@@ -3210,6 +3210,51 @@ function knownVocab() {
   return items.map(x => x.en).join(", ");
 }
 // ---------- Mémoire de l'assistant ----------
+// ---------- Phase 3 : profil d'apprenant (types de fautes, phrases dites, objectifs, résumés) ----------
+const Progress = {
+  KINDS: { past: ["le passé", "past tense (I went, I played, I was)"], be: ["am / is / are", "am / is / are / was"], a_an: ["a / an / the", "a / an / the"], to: ["« to » (I want to go)", "\"to\" (I want to go, I need to work)"], s3: ["he / she + verbe (he has, she works)", "he / she / it verb forms (he has, she works)"], plural: ["le pluriel (two dogs)", "plural s (two dogs, many people)"], order: ["l'ordre des mots", "word order"], prep: ["in / on / at", "small words in / on / at / for"], word: ["le bon mot", "choosing the right English word"], pron: ["la prononciation", "pronunciation"], other: ["autres", "other mistakes"] },
+  M() { const M = Memory.get(); M.prog = M.prog || {}; const g = M.prog; g.days = g.days || {}; g.ex = g.ex || {}; g.goals = g.goals || []; g.sums = g.sums || []; g.old = g.old || ""; return g; },
+  day(t = today()) { const d = this.M().days; return (d[t] = d[t] || { s: 0, k: {} }); },
+  said() { this.day().s++; this.trim(); save(); },
+  hit(kind, ex) {
+    kind = this.KINDS[kind] ? kind : "other"; const D = this.day(); D.k[kind] = (D.k[kind] || 0) + 1;
+    if (ex && ex.said && ex.correct) this.M().ex[kind] = { said: String(ex.said).slice(0, 90), correct: String(ex.correct).slice(0, 90), d: today() };
+    this.trim(); save();
+  },
+  trim() { const d = this.M().days, ks = Object.keys(d).sort(); ks.slice(0, Math.max(0, ks.length - 70)).forEach(k => delete d[k]); },
+  span(from, to) { // jours [from, to] avant aujourd'hui
+    const r = { s: 0, k: {} }, t = today();
+    Object.entries(this.M().days).forEach(([d, v]) => { const a = daysBetween(d, t); if (a >= from && a <= to) { r.s += v.s; Object.entries(v.k).forEach(([k, n]) => r.k[k] = (r.k[k] || 0) + n); } });
+    return r;
+  },
+  top(n = 5) { const w = this.span(0, 20).k; return Object.keys(w).filter(k => k !== "other").sort((a, b) => w[b] - w[a]).slice(0, n).map(k => ({ k, n: w[k] })); },
+  addGoal(t) { t = String(t || "").trim().slice(0, 120); if (!t) return; const g = this.M().goals; if (g.some(x => x.t.toLowerCase() === t.toLowerCase())) return; g.push({ t, d: today() }); if (g.length > 6) g.shift(); save(); },
+  addSum(who, t) {
+    const g = this.M(); g.sums.push({ d: today(), who, t: t.slice(0, 400) });
+    if (g.sums.length > 30) { const old = g.sums.splice(0, g.sums.length - 30); g.old = (g.old + " " + old.map(x => x.d + ": " + x.t.split(/(?<=[.!?])\s/)[0]).join(" ")).slice(-900); }
+    save();
+  },
+  block(charKey) {
+    const g = this.M(), L = [], top = this.top();
+    const sums = g.sums.slice(-6);
+    if (sums.length) L.push(`WHAT YOU (ALL FRIENDS) TALKED ABOUT WITH ${S.name} BEFORE, oldest first. Remember it like a real friend: refer to it naturally ("Last time you told me…", "So, did you finish…?"), follow up on their news, never repeat the same questions:\n- ` + sums.map(x => `${x.d}${x.who && whoOf(x.who) ? " (with " + whoOf(x.who).name + ")" : ""}: ${x.t}`).join("\n- ") + (g.old ? `\nOlder memories, very short: ${g.old.slice(-400)}` : ""));
+    if (top.length) L.push(`LEARNER PROFILE of ${S.name}: their most frequent mistakes in the last 3 weeks are:\n` + top.map((x, i) => `${i + 1}. ${this.KINDS[x.k][1]} (${x.n} times)${g.ex[x.k] ? `, e.g. "${g.ex[x.k].said}" -> "${g.ex[x.k].correct}"` : ""}`).join("\n") + `\nWork on the first one or two today WITHOUT a lesson: create natural chances for ${S.name} to use those forms (for the past tense, ask about yesterday or last weekend; for a/an, ask them to describe things or people; for "to", ask what they want or need to do…), use the correct forms yourself often, correct them as usual, and when they get it right, notice it in 2 or 3 words.`);
+    if (g.goals.length) L.push(`PERSONAL GOALS of ${S.name} (they chose them; written in French): ` + g.goals.map(x => `"${x.t}"`).join(", ") + `. You help them get ready, like a friend who cares: in some conversations (not every time), ask a real question they will face, teach one useful phrase for it, or do a short role-play when the moment is right. Ask how the preparation is going.`);
+    return L.join("\n\n");
+  },
+  // Lignes de progrès en français (page « Ce qu'il sait de toi »)
+  lines() {
+    const a = this.span(0, 6), b = this.span(7, 13), out = [];
+    const rate = (x, k) => x.s ? Math.round((x.k[k] || 0) * 100 / x.s) : null;
+    this.top(5).forEach(({ k }) => {
+      const ra = rate(a, k), rb = rate(b, k);
+      let trend = "";
+      if (ra !== null && rb !== null && b.s >= 10 && a.s >= 10) trend = ra < rb ? " ✅ en baisse" : ra > rb ? " ⚠️ en hausse" : " = stable";
+      out.push(`<b>${esc(this.KINDS[k][0])}</b> : ${a.k[k] || 0} faute${(a.k[k] || 0) > 1 ? "s" : ""} cette semaine${ra !== null && a.s >= 10 ? ` (${ra} pour 100 phrases)` : ""}${b.s ? `, ${b.k[k] || 0} la semaine d'avant${rb !== null && b.s >= 10 ? ` (${rb} pour 100)` : ""}` : ""}${trend}`);
+    });
+    return { said: a.s, before: b.s, out };
+  }
+};
 const Memory = {
   get() { if (!S.mem) S.mem = { facts: [], mistakes: [], convs: [] }; return S.mem; },
   promptBlock(charKey) {
@@ -3220,6 +3265,7 @@ const Memory = {
     if (last) lines.push(`Your PREVIOUS conversation with ${S.name} was ${agoTxt} (${last.d}). It is OVER: this is a NEW conversation, at a new moment. Do not answer those old messages and do not repeat them; at most refer to them naturally ("How was your sleep?"). It ended like this:\n` + last.msgs.slice(-6).map(x => (x.who === "ai" ? CHARACTERS[charKey].name : S.name) + ": " + x.text).join("\n"));
     const mk = M.mistakes.slice().sort((a, b) => b.n - a.n).slice(0, 6);
     if (mk.length) lines.push(`${S.name}'s recurring mistakes. Gently create chances to practise the correct form (never lecture), and praise them when they get it right:\n- ` + mk.map(x => `"${x.said}" -> "${x.correct}"`).join("\n- "));
+    try { const pb = Progress.block(charKey); if (pb) lines.push(pb); } catch (e) { }
     if (M.challenge && M.challenge.t) lines.push(`${S.name}'s speaking challenge from their last conversation: "${M.challenge.t}". Give them a natural chance to do it, and celebrate if they do.`);
     return lines.join("\n\n");
   },
@@ -3233,7 +3279,9 @@ const Memory = {
       M.facts.push({ t: f, d: today() });
     });
     if (M.facts.length > 60) M.facts = M.facts.slice(-60);
+    if (r.goal) Progress.addGoal(r.goal);
     if (r.mistake && r.mistake.said && r.mistake.correct) {
+      Progress.hit(String(r.mistake.kind || "other"), r.mistake);
       const said = String(r.mistake.said).slice(0, 120), correct = String(r.mistake.correct).slice(0, 120);
       const x = M.mistakes.find(m => m.correct.toLowerCase() === correct.toLowerCase());
       if (x) { x.n++; x.said = said; x.d = today(); } else M.mistakes.push({ said, correct, n: 1, d: today() });
@@ -3258,6 +3306,12 @@ function viewMemory(stage, back) {
   stage.innerHTML = `<button class="btn ghost" id="mback" type="button">← Retour</button>
     ${Deep.M().portrait ? `<div class="card"><h2>🪞 Comment tes amis te voient</h2><p>${esc(Deep.M().portrait)}</p></div>` : ""}
     ${Deep.M().people.length ? `<div class="card"><h2>👨‍👩‍👧 Tes proches</h2><ul class="memlist">${Deep.M().people.map((p, i) => `<li><span><b>${esc(p.name)}</b> · ${esc(p.who)}</span><button class="linkbtn" data-p="${i}" type="button">Oublier</button></li>`).join("")}</ul></div>` : ""}
+    <div class="card"><h2>🎯 Mes objectifs</h2>
+      <p class="muted small">Écris en français ce que tu prépares. Tes amis t'aideront à t'entraîner. Tu peux aussi simplement le leur dire en parlant.</p>
+      ${Progress.M().goals.length ? `<ul class="memlist">${Progress.M().goals.map((g, i) => `<li><span>${esc(g.t)}</span><button class="linkbtn" data-g="${i}" type="button">Retirer</button></li>`).join("")}</ul>` : ""}
+      <form class="row" id="goalf"><input id="goali" placeholder="ex. : entretien pour un master en France" autocomplete="off" style="flex:1;min-width:0"><button class="btn primary sm" type="submit">Ajouter</button></form>
+    </div>
+    ${(() => { const p = Progress.lines(); return p.out.length || p.said ? `<div class="card"><h2>📈 Mes progrès</h2><p>Cette semaine, tu as dit <b>${p.said}</b> phrase${p.said > 1 ? "s" : ""} à tes amis${p.before ? ` (${p.before} la semaine d'avant)` : ""}.</p>${p.out.length ? `<p class="muted small">Tes fautes les plus fréquentes, que tes amis te font retravailler sans leçon :</p><ul class="memlist">${p.out.map(x => `<li><span>${x}</span></li>`).join("")}</ul>` : ""}</div>` : ""; })()}
     <div class="card"><h2>🧠 Ce que ton assistant sait de toi</h2>
       ${M.facts.length ? `<ul class="memlist">${M.facts.slice().reverse().map((f, i) => `<li><span>${esc(f.t)}</span><button class="linkbtn" data-f="${M.facts.length - 1 - i}" type="button">Oublier</button></li>`).join("")}</ul>` : `<p class="muted">Rien pour l'instant. Parle-lui de toi : ton travail, ta famille, ce que tu aimes… Il s'en souviendra.</p>`}
     </div>
@@ -3267,6 +3321,8 @@ function viewMemory(stage, back) {
   $("#mback").onclick = back;
   $$("[data-p]", stage).forEach(b => b.onclick = () => { Deep.M().people.splice(+b.dataset.p, 1); save(); viewMemory(stage, back); });
   $$("[data-f]", stage).forEach(b => b.onclick = () => { M.facts.splice(+b.dataset.f, 1); save(); viewMemory(stage, back); });
+  $$("[data-g]", stage).forEach(b => b.onclick = () => { Progress.M().goals.splice(+b.dataset.g, 1); save(); viewMemory(stage, back); });
+  $("#goalf", stage).onsubmit = e => { e.preventDefault(); const v = $("#goali", stage).value.trim(); if (v) { Progress.addGoal(v); viewMemory(stage, back); } };
   $$("[data-say]", stage).forEach(b => b.onclick = () => Voice.say(b.dataset.say));
 }
 function viewHistory(stage, back) {
@@ -3521,9 +3577,11 @@ New conversation with ${p.name}:
 ${convo}
 Return only JSON:
 - "portrait": the UPDATED portrait, in English, max 120 words: personality, life situation, job, family, goals and dreams, what they like to talk about, sense of humour, worries, how their English is going. Keep old true information, add new, remove what changed.
-- "summary": one short sentence about what ${S.name} said in this conversation (for their other friends), in English.`, { modelTier: "quick", cache: false });
+- "summary": one short sentence about what ${S.name} said in this conversation (for their other friends), in English.
+- "recap": 2 or 3 short sentences in English for ${p.name}'s memory: the topics, what ${S.name} shared (news, plans, feelings), the new words or phrases practised, and the mistake they made most. Concrete details, no praise.`, { modelTier: "quick", cache: false });
       if (r && r.portrait) M.portrait = String(r.portrait).slice(0, 1200);
       if (conv && r && r.summary) conv.sum = String(r.summary).slice(0, 200);
+      if (r && (r.recap || r.summary)) Progress.addSum(who, String(r.recap || r.summary));
       save();
     } catch (e) { }
   }
@@ -3679,7 +3737,8 @@ async function aiTurn(charKey, m, history, onReply, ctx) {
 - "words": array of French words/expressions they used in their LAST message with the English you gave them, like [{"fr": "marché", "en": "the market"}]. [] if none.
 - "facts": array of NEW short facts about ${S.name} learned from their LAST message, written in French ("travaille comme mécanicien"). [] if none.
 - "my_news": if you just told something NEW about your own life, one short sentence in English describing it ("Biscuit the cat was sick on Friday"), else "".
-- "mistake": if the LAST message had a real language mistake (not a recognition error), {"said": "their words", "correct": "correct words"}, else null.
+- "mistake": if the LAST message had a real language mistake (not a recognition error), {"said": "their words", "correct": "correct words", "kind": one of: past (past tense), be (missing or wrong am/is/are/was), a_an (a/an/the), to (missing or extra "to"), s3 (he/she/it verb form, like "he have"), plural (plural s), order (word order), prep (in/on/at/for…), word (wrong word or French word), other}, else null.
+- "goal": if their LAST message tells a NEW personal goal or project they are preparing (an exam, a job or master's interview, a presentation, a trip…), a short description in French ("entretien pour un master en France"), else "".
 - "fr": French translation of your reply (only shown if they tap it).
 - "emo": your emotion, one of: happy, laugh, surprised, think, warm, sad.${Deep.fields.replace("${TODAY}", today())}${Coach.fields}`;
   const prompt = `You are ${ch.name}. You are NOT an AI and NOT an assistant: you are a real person, ${S.name}'s English-speaking friend, talking with them by voice, like on a phone call. You are ALSO their personal English-speaking coach: ${S.name} asked you to take charge of their learning, so YOU LEAD the practice (you decide what to practise, you announce it, you guide them step by step), always in a warm, fun, friendly way.
@@ -3724,6 +3783,7 @@ ${convo ? "Conversation so far:\n" + convo + "\n" : opener}Write your next turn.
       Memory.learn(r);
       (Array.isArray(r.words) ? r.words : []).slice(0, 5).forEach(w => { if (w && w.en && w.fr) Memory.addPhrase(String(w.en), String(w.fr)); });
     }
+    if (lh && lh.who === "me" && lh.text !== STUCK) { Progress.said(); if (r.pron) Progress.hit("pron"); }
     Deep.absorb(charKey, r, history);
     Coach.absorb(r, history);
     if (r.my_news) { M.life = M.life || {}; const L = (M.life[charKey] = M.life[charKey] || []); L.push(String(r.my_news).slice(0, 160) + " (" + today() + ")"); if (L.length > 30) L.splice(0, L.length - 30); save(); }
@@ -3775,6 +3835,8 @@ async function friendSplit(charKey, m, history, onReply, ctx, prompt, opener, fi
   r.more = coachTurn(charKey, snap, reply, ctx, fields, lvl).then(c => {
     try {
       if (said) {
+        if (said !== STUCK) Progress.said();
+        if (c.pron) Progress.hit("pron");
         Memory.learn(c);
         (Array.isArray(c.words) ? c.words : []).slice(0, 5).forEach(w => { if (w && w.en && w.fr) Memory.addPhrase(String(w.en), String(w.fr)); });
       }
@@ -4038,14 +4100,16 @@ async function liveLearn(who, hist) {
 ${convo}
 Return only JSON:
 - "facts": NEW short facts about ${S.name}'s life learned in this call, written in French ("travaille comme mécanicien"). [] if none.
-- "mistakes": up to 4 real language mistakes ${S.name} made, as [{"said": "their words", "correct": "correct words"}]. Not transcription errors.
+- "mistakes": up to 4 real language mistakes ${S.name} made, as [{"said": "their words", "correct": "correct words", "kind": "one of: past (past tense), be (missing or wrong am/is/are/was), a_an (a/an/the), to (missing or extra 'to'), s3 (he/she/it verb form, like 'he have'), plural (plural s), order (word order), prep (in/on/at/for…), word (wrong word or French word), other"}]. Not transcription errors.
 - "words": French words they used with the English for them, as [{"fr": "...", "en": "..."}]. [] if none.
 - "my_news": if ${p.name} told something NEW about their own life, one short English sentence, else "".
 - "events": future or recent events in ${S.name}'s life mentioned in the call, like [{"what": "job interview", "date": "YYYY-MM-DD (best guess, today is ${today()})", "ask": "So, how was your interview?"}]. [] if none.
 - "people": people in ${S.name}'s life mentioned, like [{"name": "Awa", "who": "their sister, a nurse"}]. [] if none.
+- "goal": if ${S.name} told a NEW personal goal or project they are preparing (exam, interview, presentation, trip…), a short description in French, else "".
 - "sounds": up to 2 English sounds ${S.name} seems to struggle with, guessed from words the transcript got wrong or that ${p.name} had to correct, like [{"s": "th", "ex": "think"}]. [] if unsure.`, { modelTier: "quick", cache: false });
     if (!r) return;
-    Memory.learn({ facts: r.facts });
+    Memory.learn({ facts: r.facts, goal: r.goal });
+    (Array.isArray(r.sounds) ? r.sounds : []).slice(0, 2).forEach(x => { if (x && x.s) Progress.hit("pron"); });
     try { const C = Tutor.get(), so = C.sounds = C.sounds || []; (Array.isArray(r.sounds) ? r.sounds : []).slice(0, 2).forEach(x => { if (x && x.s) { const i = so.findIndex(y => y.s === String(x.s)); if (i >= 0) so.splice(i, 1); so.push({ s: String(x.s).slice(0, 12), ex: String(x.ex || "").slice(0, 20) }); } }); if (so.length > 4) so.splice(0, so.length - 4); } catch (e) { }
     try { Deep.absorb(who, { events: r.events, people: r.people }, [{ who: "me", text: "" }]); } catch (e) { }
     (Array.isArray(r.mistakes) ? r.mistakes : []).slice(0, 4).forEach(x => Memory.learn({ mistake: x }));
@@ -4274,7 +4338,7 @@ function openChat(container, charKey, m, opts = {}) {
     const ok = await LiveTalk.start(charKey, prompt, kick, {
       onUserPartial: t => meLine(t),
       onUser: t => {
-        meLine(t); hist.push({ who: "me", text: t }); const cm = { who: "me", text: t }; conv.msgs.push(cm); Tutor.said(t);
+        meLine(t); Progress.said(); hist.push({ who: "me", text: t }); const cm = { who: "me", text: t }; conv.msgs.push(cm); Tutor.said(t);
         if (stepTick() && step() && LiveTalk.active()) LiveTalk.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `(Coach note from the app, not words from ${S.name}: in your next reply, react in a few words to what they said (no empty praise like "you're doing great / killing it / for real"), then go straight to your NEXT STEP, without asking if they want to: ${step()})` }] }], turnComplete: false } })); const el = add("me", t); addSpoken(Math.max(2, Math.round(norm(t).length * 0.5))); save();
         if (hist.slice(learnedTo).filter(x => x.who === "me").length >= 6) learnNow();
         liveFix(t).then(f => {
@@ -4372,7 +4436,7 @@ function viewTalk() {
     <div class="row" data-t="amis"><button class="btn primary" id="start">Commencer la conversation</button><button class="btn primary" id="callb" type="button">📞 Appeler ${esc(CHARACTERS[CHARACTERS[S.lastFriend] ? S.lastFriend : Object.keys(CHARACTERS)[0]].name)}</button></div>
     <div data-t="jouer" hidden><p class="eyebrow">Choisis un jeu</p><div class="row" id="pg">${GAMES.map(g => `<button class="pchip" data-g="${g.id}" type="button">${g.emoji} ${esc(g.fr)}</button>`).join("")}</div></div>
     <div data-t="sit" hidden><p class="eyebrow">Une scène de la vraie vie, avec un inconnu</p><div class="scenes">${SCENES.map(x => `<button class="scene" data-sc="${x.id}" type="button"><span class="se">${x.emoji}</span><b>${esc(x.title)}</b><small>${PEOPLE[x.who].emoji} ${esc(PEOPLE[x.who].name)} · ${esc(PEOPLE[x.who].from)}</small></button>`).join("")}</div></div>
-    <div class="row" data-t="amis"><button class="btn soft sm" id="vmem" type="button">🧠 Ce qu'il sait de toi (${Memory.get().facts.length})</button><button class="btn soft sm" id="vhist" type="button">📜 Mes conversations</button></div></div><div id="room"></div>`;
+    <div class="row" data-t="amis"><button class="btn soft sm" id="vmem" type="button">🧠 Ma mémoire et mes progrès</button><button class="btn soft sm" id="vhist" type="button">📜 Mes conversations</button></div></div><div id="room"></div>`;
   $$("#ttabs .ptab", stage).forEach(b => b.onclick = () => { $$("#ttabs .ptab", stage).forEach(x => x.classList.toggle("on", x === b)); $$("[data-t]", stage).forEach(el => { el.hidden = !el.dataset.t.split(" ").includes(b.dataset.tab); }); });
   $("#vmem").onclick = () => viewMemory(stage, () => viewTalk());
   $("#vhist").onclick = () => viewHistory(stage, () => viewTalk());
