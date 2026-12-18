@@ -1729,7 +1729,7 @@ const Gemini = {
       throw { code: r.status === 429 ? "rate_limited" : r.status === 404 ? "model" : bad ? "bad_key" : "upstream_error", status: r.status, detail: msg, raw: d };
     }
     const reader = r.body.getReader(), dec = new TextDecoder();
-    let buf = "", full = "", first = true;
+    let buf = "", full = "", first = true, sig = "";
     try {
       for (;;) {
         const { done, value } = await reader.read();
@@ -1743,7 +1743,8 @@ const Gemini = {
           try {
             const d = JSON.parse(line.slice(5));
             const parts = (((d.candidates || [])[0] || {}).content || {}).parts || [];
-            const t = parts.map(p => p.text || "").join("");
+            const sp = parts.find(p => p.thoughtSignature); if (sp) sig = sp.thoughtSignature;
+            const t = parts.filter(p => !p.thought).map(p => p.text || "").join("");
             if (t) { full += t; try { onText(full); } catch (e) { } }
           } catch (e) { }
         }
@@ -1751,7 +1752,7 @@ const Gemini = {
     } catch (e) { clearTimeout(to); if (!full) throw { code: e && e.name === "AbortError" ? "timeout" : "offline" }; }
     clearTimeout(to);
     if (!full) throw { code: "upstream_error", detail: "réponse vide" };
-    return { candidates: [{ content: { parts: [{ text: full }] } }] };
+    return { candidates: [{ content: { parts: [sig ? { text: full, thoughtSignature: sig } : { text: full }] } }] };
   },
   base: "https://generativelanguage.googleapis.com/v1beta/",
   async call(url, body, ms = 30000) {
@@ -1787,15 +1788,91 @@ const Gemini = {
     const txt = (((d.candidates || [])[0] || {}).content || {}).parts ? d.candidates[0].content.parts.map(p => p.text || "").join("") : "";
     try { return JSON.parse(txt.replace(/^```(json)?/, "").replace(/```\s*$/, "").trim()); } catch (e) { return { reply: txt }; }
   },
+  // ---- Choix du modèle : découverte sur la clé, meilleur d'abord, jamais de nom figé ----
+  ver(n) { const m = n.match(/gemini-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; },
+  tierOf(n) { if (/image|tts|audio|live|embed|robotics|computer|gemma|aqa|learnlm|native|vision|thinking-exp/.test(n)) return ""; return /pro/.test(n) ? "pro" : /lite/.test(n) ? "lite" : /flash/.test(n) ? "flash" : ""; },
+  BLK: "fluent365.gblock",
+  blocks() { try { return JSON.parse(localStorage.getItem(this.BLK) || "{}"); } catch (e) { return {}; } },
+  block(model, hours) { const b = this.blocks(), now = Date.now(); Object.keys(b).forEach(k => { if (b[k] < now) delete b[k]; }); b[model] = now + hours * 36e5; try { localStorage.setItem(this.BLK, JSON.stringify(b)); } catch (e) { } },
+  // refus clairs seulement (modèle inconnu, quota à zéro sur cette clé) : bloqués quelques heures ; le reste = pause courte en mémoire
+  blockIf(model, e) { const txt = JSON.stringify((e && e.raw) || {}) + " " + ((e && e.detail) || ""); if (e && (e.code === "model" || (e.code === "rate_limited" && /limit:\s*0(?!\d)|"limit":\s*"?0(?!\d)/i.test(txt)))) this.block(model, 6); },
+  blocked(model) { return (this.cool[model] || 0) > Date.now() || (this.blocks()[model] || 0) > Date.now(); },
+  async catalog() {
+    if (this._cat) return this._cat;
+    let c = null; try { c = JSON.parse(localStorage.getItem("fluent365.gmodels") || "null"); } catch (e) { }
+    if (c && c.t > Date.now() - 864e5 && c.list && c.list.length) return (this._cat = c.list);
+    let list = [];
+    try { const d = await this.call("models?pageSize=200", null, 10000); list = (d.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => m.name.replace(/^models\//, "")).filter(n => this.tierOf(n)); } catch (e) { }
+    if (!list.length) return this.models.slice(); // pas de cache : on redécouvre la prochaine fois
+    try { localStorage.setItem("fluent365.gmodels", JSON.stringify({ t: Date.now(), list })); } catch (e) { }
+    return (this._cat = list);
+  },
+  // kind : friend (conversation), deep (vraie question), coach (corrections, rapide)
+  async route(kind) {
+    const cat = await this.catalog();
+    const by = t => cat.filter(n => this.tierOf(n) === t).sort((a, b) => (this.ver(b) - this.ver(a)) || (/preview|exp/.test(a) - /preview|exp/.test(b)) || (/latest/.test(a) - /latest/.test(b)));
+    const order = kind === "deep" ? ["pro", "flash", "lite"] : kind === "coach" ? ["lite", "flash"] : ["flash", "lite", "pro"];
+    const list = [].concat(...order.map(by));
+    const free = list.filter(n => !this.blocked(n));
+    return (free.length ? free : list).slice(0, 6); // tout est bloqué : on réessaie quand même
+  },
+  noThinkM: {},
+  // level : none | low | medium | high
+  thinkFor(model, level) {
+    if (this.noThinkM[model]) return null;
+    const v = this.ver(model) || (/latest/.test(model) ? 3 : 0), pro = /pro/.test(model);
+    if (v >= 3) return { thinkingLevel: level !== "none" ? level : pro ? "low" : /lite/.test(model) || v < 3.7 ? "minimal" : "low" };
+    if (v >= 2.5) return { thinkingBudget: { none: pro ? 128 : 0, low: 512, medium: 1024, high: pro ? 8192 : 4096 }[level] };
+    return null;
+  },
+  gen(model) { return { temperature: this.ver(model) >= 3 || /latest/.test(model) ? 1 : 0.9 }; },
+  sigs: new Map(),
+  stat: null,
+  // Un échange avec de vrais tours (user/model) et une consigne système. Renvoie { text, model, ms }.
+  async chat(system, contents, opts = {}) {
+    if (navigator.onLine === false) throw { code: "offline" };
+    const list = await this.route(opts.kind || "friend"), t0 = Date.now();
+    let last = null;
+    for (const model of list) {
+      if (Date.now() - t0 > (opts.cap || 45000)) break;
+      for (let tries = 0; tries < 3; tries++) {
+        const tc = this.thinkFor(model, opts.level || "low");
+        const body = { systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: Object.assign(this.gen(model), opts.json ? { responseMimeType: "application/json" } : {}, tc ? { thinkingConfig: tc } : {}) };
+        const t1 = Date.now();
+        try {
+          const d = opts.onText && !this.noStream ? await this.stream(`models/${model}:generateContent`, body, opts.ms || 25000, opts.onText) : await this.call(`models/${model}:generateContent`, body, opts.ms || 25000);
+          const parts = (((d && d.candidates || [])[0] || {}).content || {}).parts || [];
+          const text = parts.filter(p => !p.thought).map(p => p.text || "").join("").trim();
+          if (!text) throw { code: "upstream_error", status: 500, detail: "réponse vide" };
+          const sp = parts.find(p => p.thoughtSignature);
+          if (sp) { this.sigs.set(text, sp.thoughtSignature); if (this.sigs.size > 40) this.sigs.delete(this.sigs.keys().next().value); }
+          const ms = Date.now() - t1;
+          if (opts.kind !== "coach") this.stat = { model, ms, kind: opts.kind || "friend" };
+          return { text, model, ms };
+        } catch (e) {
+          last = e;
+          if (e.status === 400 && /thinking/i.test(e.detail || "") && !this.noThinkM[model]) { this.noThinkM[model] = true; continue; }
+          if (e.code === "offline" || e.code === "bad_key") throw e;
+          if (e.status === 400 && opts.onText && !this.noStream) { this.noStream = true; continue; }
+          if (e.status >= 500 && tries === 0) { await sleep(800); continue; } // Google surchargé : un essai de plus
+          this.blockIf(model, e);
+          if (e.code === "rate_limited" || e.code === "timeout") this.coolFor(model, e);
+          break;
+        }
+      }
+    }
+    throw last || { code: "upstream_error" };
+  },
   async json(prompt, opts = {}) {
     if (navigator.onLine === false) throw { code: "offline" };
-    const body = json => ({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: Object.assign(json ? { responseMimeType: "application/json", temperature: 0.9 } : { temperature: 0.9 }, this.noThink ? {} : { thinkingConfig: { thinkingBudget: opts.think ? 1024 : 0 } }) });
+    let model = "";
+    const body = json => { const tc = this.thinkFor(model, opts.think ? "medium" : "none"); return { contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: Object.assign(json ? { responseMimeType: "application/json" } : {}, this.gen(model), tc ? { thinkingConfig: tc } : {}) }; };
     let list = (this.good ? [this.good] : []).concat(this.models.filter(x => x !== this.good)), last = null, discovered = false;
     const t0 = Date.now();
     for (let k = 0; k < list.length; k++) {
       if (Date.now() - t0 > (opts.cap || 50000)) throw last && last.code === "rate_limited" ? last : { code: "timeout" };
-      const model = list[k];
-      if ((this.cool[model] || 0) > Date.now()) { if (!last) last = { code: "rate_limited" }; }
+      model = list[k];
+      if (this.blocked(model)) { if (!last) last = { code: "rate_limited" }; }
       else for (const asJson of [true, false]) {
         try {
           const d = asJson && opts.onReply && !this.noStream
@@ -1805,14 +1882,15 @@ const Gemini = {
           return this.parse(d);
         } catch (e) {
           last = e;
-          if (!this.noThink && e.status === 400 && /thinking/i.test(e.detail || "")) {
-            this.noThink = true;
+          if (!this.noThinkM[model] && e.status === 400 && /thinking/i.test(e.detail || "")) {
+            this.noThinkM[model] = true;
             try { const d = await this.call(`models/${model}:generateContent`, body(asJson), opts.ms || 20000); this.good = model; return this.parse(d); } catch (e2) { last = e2; e = e2; }
           }
           if (e.code === "offline" || e.code === "bad_key") throw e;
           if (opts.onReply && !this.noStream && e.status === 400) { this.noStream = true; }
+          this.blockIf(model, e);
           if (e.code === "rate_limited" || e.code === "timeout") { this.coolFor(model, e); if (this.good === model) this.good = null; break; }
-          if (e.code === "model" || e.status >= 500) break;
+          if (e.code === "model" || e.status >= 500) { if (this.good === model) this.good = null; break; }
         }
       }
       if (k === list.length - 1 && !discovered) { discovered = true; const extra = (await this.discover()).filter(n => !list.includes(n)); list = list.concat(extra); }
@@ -3592,6 +3670,18 @@ async function aiTurn(charKey, m, history, onReply, ctx) {
   const ch = CHARACTERS[charKey], M = Memory.get(), lvl = Friend.level();
   const convo = history.map(h => (h.who === "ai" ? ch.name : S.name) + ": " + h.text).join("\n");
   const life = ((M.life || {})[charKey] || []).slice(-15);
+  const opener = m.call === "outgoing" ? `${S.name} is calling you on the phone and you just picked up. Answer like a real friend ("Hey ${S.name}! What's up?"), with your mood of the moment and what you were doing. If you remember something about them, ask about it naturally.\n` : m.call === "incoming" && m.reason ? `YOU are calling ${S.name} on the phone right now because you remembered something in their life: "${m.reason.what}" (${m.reason.date}). You really want to know how it went. They just picked up. Start like a real phone call ("Hey! So… how was it?"), e.g. "${m.reason.ask}", then listen.\n` : m.call === "incoming" ? `YOU are calling ${S.name} on the phone right now because you felt like talking, or you have some news from your life to tell them. They just picked up. Start like a real phone call ("Hey! Is this a good time?"), say why you call, then one easy question.\n` : `Start the conversation like a real friend would, with your mood of the moment. If you remember something about them, ask about it naturally. Then one easy question.\n`;
+  const fields = `- "reply": what you say now (only English).
+- "heard": what they most likely MEANT in their LAST message, recognition errors fixed, own words kept. "" if it was already fine or there is no learner message.
+- "pron": if a word in the LAST message was probably mispronounced, a tiny tip in simple English (e.g. "ship: short i, like chip"). Else "".
+- "better": if the LAST message had a mistake or was unnatural, the natural way to say it (short). Else "".
+- "better_fr": French translation of "better" ("" if none).
+- "words": array of French words/expressions they used in their LAST message with the English you gave them, like [{"fr": "marché", "en": "the market"}]. [] if none.
+- "facts": array of NEW short facts about ${S.name} learned from their LAST message, written in French ("travaille comme mécanicien"). [] if none.
+- "my_news": if you just told something NEW about your own life, one short sentence in English describing it ("Biscuit the cat was sick on Friday"), else "".
+- "mistake": if the LAST message had a real language mistake (not a recognition error), {"said": "their words", "correct": "correct words"}, else null.
+- "fr": French translation of your reply (only shown if they tap it).
+- "emo": your emotion, one of: happy, laugh, surprised, think, warm, sad.${Deep.fields.replace("${TODAY}", today())}${Coach.fields}`;
   const prompt = `You are ${ch.name}. You are NOT an AI and NOT an assistant: you are a real person, ${S.name}'s English-speaking friend, talking with them by voice, like on a phone call. You are ALSO their personal English-speaking coach: ${S.name} asked you to take charge of their learning, so YOU LEAD the practice (you decide what to practise, you announce it, you guide them step by step), always in a warm, fun, friendly way.
 YOUR LIFE: ${LIVES[charKey]}
 ${life.length ? "Things that happened in your life recently (stay consistent with them):\n- " + life.join("\n- ") : ""}
@@ -3621,19 +3711,11 @@ WHEN THEY ASK WHAT A WORD MEANS: explain with very easy words and one tiny examp
 
 ${S.name}'s messages come from speech recognition, so a mispronounced word can appear as a wrong similar-sounding word ("sheep" for "ship"). Answer what they MEANT.
 Return only JSON with these fields:
-- "reply": what you say now (only English).
-- "heard": what they most likely MEANT in their LAST message, recognition errors fixed, own words kept. "" if it was already fine or there is no learner message.
-- "pron": if a word in the LAST message was probably mispronounced, a tiny tip in simple English (e.g. "ship: short i, like chip"). Else "".
-- "better": if the LAST message had a mistake or was unnatural, the natural way to say it (short). Else "".
-- "better_fr": French translation of "better" ("" if none).
-- "words": array of French words/expressions they used in their LAST message with the English you gave them, like [{"fr": "marché", "en": "the market"}]. [] if none.
-- "facts": array of NEW short facts about ${S.name} learned from their LAST message, written in French ("travaille comme mécanicien"). [] if none.
-- "my_news": if you just told something NEW about your own life, one short sentence in English describing it ("Biscuit the cat was sick on Friday"), else "".
-- "mistake": if the LAST message had a real language mistake (not a recognition error), {"said": "their words", "correct": "correct words"}, else null.
-- "fr": French translation of your reply (only shown if they tap it).
-- "emo": your emotion, one of: happy, laugh, surprised, think, warm, sad.${Deep.fields.replace("${TODAY}", today())}${Coach.fields}
-${convo ? "Conversation so far:\n" + convo + "\n" : (m.call === "outgoing" ? `${S.name} is calling you on the phone and you just picked up. Answer like a real friend ("Hey ${S.name}! What's up?"), with your mood of the moment and what you were doing. If you remember something about them, ask about it naturally.\n` : m.call === "incoming" && m.reason ? `YOU are calling ${S.name} on the phone right now because you remembered something in their life: "${m.reason.what}" (${m.reason.date}). You really want to know how it went. They just picked up. Start like a real phone call ("Hey! So… how was it?"), e.g. "${m.reason.ask}", then listen.\n` : m.call === "incoming" ? `YOU are calling ${S.name} on the phone right now because you felt like talking, or you have some news from your life to tell them. They just picked up. Start like a real phone call ("Hey! Is this a good time?"), say why you call, then one easy question.\n` : `Start the conversation like a real friend would, with your mood of the moment. If you remember something about them, ask about it naturally. Then one easy question.\n`)}Write your next turn.`;
+${fields}
+${convo ? "Conversation so far:\n" + convo + "\n" : opener}Write your next turn.`;
   if (ctx && ctx.promptOnly) return prompt.split("\nReturn only JSON")[0].replace(/\n[^\n]*come from speech recognition[^\n]*/g, "");
+  // Version site/fichier avec Gemini : l'ami ne fait QUE parler (avec réflexion), le prof corrige à côté
+  if (STANDALONE && Gemini.key && Cap.ai) return friendSplit(charKey, m, history, onReply, ctx, prompt, opener, fields, lvl);
   const r = await Cap.ai.json(prompt, { modelTier: "quick", cache: false, onReply, think: Alive.serious(history) }) || {};
   const emo = ["happy", "laugh", "surprised", "think", "warm", "sad"].includes(r.emo) ? r.emo : "happy";
   try {
@@ -3648,6 +3730,82 @@ ${convo ? "Conversation so far:\n" + convo + "\n" : (m.call === "outgoing" ? `${
   } catch (e) { }
   const words = (Array.isArray(r.words) ? r.words : []).filter(w => w && w.en && w.fr).map(w => ({ fr: String(w.fr), en: String(w.en) }));
   return { slow: !!r.slow, repeat_target: String(r.repeat_target || ""), explain: r.explain && r.explain.word ? { word: String(r.explain.word), def: String(r.explain.def || "") } : null, words, better_fr: String(r.better_fr || ""), reply: String(r.reply || "Sorry, can you say that again?"), heard: String(r.heard || ""), pron: String(r.pron || ""), better: String(r.better || ""), fr: String(r.fr || ""), emo };
+}
+
+// ---------- Phase 1 : l'ami parle, le prof corrige à côté ----------
+// Vraie question (science, lait, études, carrière, actualité, comment ça marche) => réflexion profonde
+const DEEP_RX = /\b(science|scien\w+|biolog\w*|chemi\w+|physic\w*|dairy|milk|lait|yogh?o?urt|kefir|cheese|fromage|ferment\w*|bacteri\w*|probiotic\w*|protein\w*|enzyme\w*|nutri\w+|vitamin\w*|millet|mil|food (science|processing|safety|industry)|laborator\w+|labo|research|recherche|master'?s?|phd|doctorat|universit\w+|scholarship|bourse|career|carri[eè]re|salary|salaire|visa|campus france|news|actualit\w+|election\w*|economy|[ée]conomie|history|histoire|real madrid|champions league|la liga|football result\w*|score|match result\w*|how (does|do|is|are) .{2,40} (work|made|produced)|what('?s| is) the difference|difference between|diff[ée]rence entre|explain|expliqu\w+|why (is|are|do|does|did)|pourquoi|comment (fonctionne|on fait|ça marche|ca marche)|c'?est quoi)\b/i;
+function deepAsk(history) {
+  const lh = history[history.length - 1]; if (!lh || lh.who !== "me" || lh.text === STUCK) return false;
+  const t = lh.text.trim();
+  const q = /\?/.test(t) || /^(so |and |but |ok |okay |hey |jake |emma )?(what|why|how|which|who|when|where|is|are|do|does|can|could|should|would|tell me|explain|c'?est|pourquoi|comment|quel|quelle|est-ce)\b/i.test(t);
+  return q && DEEP_RX.test(t) && norm(t).length >= 4;
+}
+const FRIEND_TAIL = deep => `
+
+HOW TO ANSWER NOW: write ONLY what you SAY out loud, in plain spoken English: no JSON, no field names, no lists, no emojis, no stage directions, no "${"Name"}:" prefix. Someone else takes care of notes, translations and the fields mentioned above ("repeat_target", "slow", "explain"…): just say your words. For a correction, put the correct sentence in double quotes, then "Say it!".
+THINK BEFORE YOU SPEAK: what did ${S.name} really mean (speech recognition makes mistakes)? How do they feel? Is there a real mistake to fix first? What did they tell you before (in this talk and in your memories)? What would a smart, caring, funny friend say right now? Then answer like a real person: specific, never generic, with your own opinions, memories and humour.
+If their message looks like random words from bad speech recognition (for example "Oklahoma weather blue" out of nowhere), don't joke and don't guess: kindly ask them to say it again.${deep ? `
+REAL QUESTION: ${S.name} just asked a real question (science, food, dairy, studies, career, news, how something works…). Answer it PROPERLY, like a friend who is also an expert: correct, precise facts, no vague answer. But keep it in simple English at their level: 2 to 5 short sentences, one idea per sentence, explain any hard word with easy words. If you are not sure about a fact, or it is recent news you may not know, say so honestly instead of inventing. Then ask one question back.` : ""}`;
+// Les vrais tours de parole pour Gemini (user / model)
+function chatContents(history, opener) {
+  const out = [];
+  const push = (role, text) => {
+    const l = out[out.length - 1];
+    if (l && l.role === role) { l.parts[0].text += "\n" + text; delete l.parts[0].thoughtSignature; return; }
+    const p = { text }; if (role === "model") { const sg = Gemini.sigs.get(text); if (sg) p.thoughtSignature = sg; }
+    out.push({ role, parts: [p] });
+  };
+  push("user", history.length ? "(How the conversation started: " + opener.trim() + ")" : opener.trim());
+  history.forEach(h => push(h.who === "ai" ? "model" : "user", h.text));
+  if (out[out.length - 1].role !== "user") push("user", "(" + S.name + " says nothing. Continue naturally.)");
+  return out;
+}
+const emoOf = t => /\bha(ha)+\b|\blol\b|😂/i.test(t) ? "laugh" : /\b(no way|wow|really\?|what\?!|seriously)/i.test(t) ? "surprised" : /\b(oh no|sorry to hear|aw+|that'?s sad|poor)\b/i.test(t) ? "sad" : /\b(hmm+|let me think|good question)\b/i.test(t) ? "think" : /\b(miss(ed)? you|proud|love|dear)\b/i.test(t) ? "warm" : "happy";
+async function friendSplit(charKey, m, history, onReply, ctx, prompt, opener, fields, lvl) {
+  const ch = CHARACTERS[charKey], deep = deepAsk(history), serious = Alive.serious(history), t0 = Date.now();
+  const system = prompt.split("\nReturn only JSON")[0] + FRIEND_TAIL(deep);
+  const clean = t => { t = String(t || "").trim(); if (/^\{/.test(t)) { try { t = JSON.parse(t.replace(/```\s*$/, "")).reply || t; } catch (e) { const mm = t.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)/); if (mm) t = mm[1]; } } return t.replace(new RegExp("^\\s*\\**" + ch.name + "\\**\\s*:\\s*"), "").replace(/^"(.*)"$/s, "$1").trim(); };
+  const f = await Gemini.chat(system, chatContents(history, opener), { kind: deep ? "deep" : "friend", level: deep ? "high" : serious ? "medium" : "low", onText: onReply ? (t => { if (!/^\s*\{/.test(t)) onReply(clean(t)); }) : null, ms: deep ? 45000 : 25000, cap: deep ? 70000 : 45000 });
+  const reply = clean(f.text) || "Sorry, can you say that again?";
+  const lh = history[history.length - 1], said = lh && lh.who === "me" ? lh.text : "";
+  const quoted = (reply.match(/["“]([^"”]{3,160})["”]\s*[.!]?\s*(?:Say it|Try|Your turn|Again)/i) || [])[1] || "";
+  const r = { reply, slow: !!said && norm(said).length <= 6 && /\b(sorry|what|pardon|hein|repeat|again|understand|compris|slowly|lentement)\b/i.test(said), repeat_target: quoted, explain: null, words: [], better_fr: "", heard: "", pron: "", better: "", fr: "", emo: emoOf(reply), meta: { model: f.model, ms: Date.now() - t0, deep } };
+  const snap = history.slice();
+  r.more = coachTurn(charKey, snap, reply, ctx, fields, lvl).then(c => {
+    try {
+      if (said) {
+        Memory.learn(c);
+        (Array.isArray(c.words) ? c.words : []).slice(0, 5).forEach(w => { if (w && w.en && w.fr) Memory.addPhrase(String(w.en), String(w.fr)); });
+      }
+      Deep.absorb(charKey, c, snap);
+      Coach.absorb(c, snap);
+      if (c.my_news) { const M = Memory.get(); M.life = M.life || {}; const L = (M.life[charKey] = M.life[charKey] || []); L.push(String(c.my_news).slice(0, 160) + " (" + today() + ")"); if (L.length > 30) L.splice(0, L.length - 30); save(); }
+    } catch (e) { }
+    const words = (Array.isArray(c.words) ? c.words : []).filter(w => w && w.en && w.fr).map(w => ({ fr: String(w.fr), en: String(w.en) }));
+    return { ms: c._ms, model: c._model, repeat_target: String(c.repeat_target || ""), explain: c.explain && c.explain.word ? { word: String(c.explain.word), def: String(c.explain.def || "") } : null, words, better_fr: String(c.better_fr || ""), heard: String(c.heard || ""), pron: String(c.pron || ""), better: String(c.better || ""), fr: String(c.fr || ""), emo: ["happy", "laugh", "surprised", "think", "warm", "sad"].includes(c.emo) ? c.emo : r.emo };
+  }).catch(() => null);
+  return r;
+}
+// Le prof : analyse le dernier échange (corrections, traduction, prononciation, mémoire), sur un modèle rapide
+async function coachTurn(charKey, history, reply, ctx, fields, lvl) {
+  const ch = CHARACTERS[charKey], lh = history[history.length - 1], learner = lh && lh.who === "me" ? lh.text : "";
+  const convo = history.slice(-8).map(h => (h.who === "ai" ? ch.name : S.name) + ": " + h.text).join("\n");
+  const lex = (Deep.M().lex || []).slice(-40).join(", ");
+  const sys = `You are an expert English teacher working silently behind ${S.name}, a French-speaking learner of English (speaking level ${lvl} of 5), who is talking by voice with their English-speaking friend ${ch.name}. You talk to nobody: you only analyse the LAST exchange and fill in notes for the app, as JSON.
+${lex ? "Names and words from the learner's life (speech recognition often gets them wrong): " + lex + "\n" : ""}The learner's messages come from speech recognition: a mispronounced word can appear as a wrong similar-sounding word ("sheep" for "ship"). Only real language mistakes count as mistakes, not recognition errors or missing punctuation.
+${ctx && ctx.repeat ? `${ch.name} had asked them to say: "${ctx.repeat.target}" (their attempt matched about ${ctx.repeat.pct}%).\n` : ""}Be accurate and strict: "better" must be natural, correct English that keeps their meaning and their own words as much as possible.
+Return only JSON with these fields. In the field descriptions, "you" means ${ch.name} and "your reply" means ${ch.name}'s reply below; "their LAST message" means the learner's last message:
+${fields.replace("${TODAY}", today())}`;
+  const user = `${convo ? "Recent conversation:\n" + convo + "\n\n" : ""}LEARNER'S LAST MESSAGE: ${learner || "(none: " + ch.name + " speaks first)"}
+${ch.name.toUpperCase()}'S REPLY: ${reply}
+
+Fill in the JSON now.`;
+  const f = await Gemini.chat(sys, [{ role: "user", parts: [{ text: user }] }], { kind: "coach", level: "none", json: true, ms: 20000, cap: 35000 });
+  let c = {};
+  try { c = JSON.parse(f.text.replace(/^```(json)?/, "").replace(/```\s*$/, "").trim()) || {}; } catch (e) { }
+  c._ms = f.ms; c._model = f.model;
+  return c;
 }
 
 // ---------- Conversation en direct (Gemini Live, version site) ----------
@@ -3888,6 +4046,7 @@ function openChat(container, charKey, m, opts = {}) {
     <div class="chat live" id="lc"></div>
     <form class="composer" id="cf"><div id="micslot"></div><input id="ci" placeholder="Écris en anglais… ou parle" autocomplete="off"><button class="btn primary" type="submit">Envoyer</button></form>
     <label class="autos"><input type="checkbox" id="autosend" checked> Envoyer tout seul quand j'ai fini de parler</label>
+    <p class="muted small" id="brainst" style="font-size:11px;opacity:.7;margin:2px 0"></p>
     ${m.scene ? `<p class="mission">🎯 ${esc(m.scene.mission_fr)}</p>` : ""}
     <button class="btn soft" id="endchat" type="button">✅ Terminer et voir mon bilan</button>
     <p class="muted small">Touche une réponse de ${ch.name} pour la réécouter. « FR » montre la traduction.</p>
@@ -3955,18 +4114,33 @@ function openChat(container, charKey, m, opts = {}) {
       if (r.repeat_target) rep = rep && norm(rep.target).join(" ") === norm(r.repeat_target).join(" ") ? rep : { target: r.repeat_target, tries: 0 }; else rep = null;
       if (g !== aiGen) { t.remove(); return; }
       if (my !== runId) return; t.remove();
-      const last = hist[hist.length - 1];
-      if (mineEl && last && last.who === "me") {
+      const last = hist[hist.length - 1], cm = conv.msgs[conv.msgs.length - 1];
+      const notes = r => {
+        if (!(mineEl && last && last.who === "me")) return;
         const fixes = [];
         if (r.heard && norm(r.heard).join(" ") !== norm(last.text).join(" ")) { note(mineEl, "heardfix", `🔎 Tu voulais dire : <b>${esc(r.heard)}</b> `, r.heard); fixes.push("🔎 " + esc(r.heard)); last.text = r.heard; }
         if (r.pron) { note(mineEl, "prontip", `🗣️ ${esc(r.pron)}`); fixes.push("🗣️ " + esc(r.pron)); }
         if (r.explain) note(mineEl, "heardfix", `📖 <b>${esc(r.explain.word)}</b> : ${esc(r.explain.def)} <small>(ajouté à tes révisions)</small>`);
         if (r.words && r.words.length) { note(mineEl, "heardfix", "🔁 " + r.words.map(w => `${esc(w.fr)} → <b>${esc(w.en)}</b>`).join(", ") + " <small>(ajouté à tes révisions)</small>"); }
         if (r.better) { note(mineEl, "better", `✨ Plus naturel : <b>${esc(r.better)}</b> <small>(ajouté à tes révisions)</small> `, r.better); fixes.push("✨ " + esc(r.better)); Memory.addPhrase(r.better, r.better_fr); }
-        const cm = conv.msgs[conv.msgs.length - 1]; if (cm && cm.who === "me") { cm.text = last.text.replace(STUCK, "🤔 …"); cm.fix = [r.better && "Plus naturel : " + r.better, r.pron].filter(Boolean).join(" · "); }
+        if (cm && cm.who === "me") { cm.text = last.text.replace(STUCK, "🤔 …"); cm.fix = [r.better && "Plus naturel : " + r.better, r.pron].filter(Boolean).join(" · "); save(); }
         if (live) $("#lfix", container).innerHTML = fixes.join("<br>");
+        if (opts.call && fixes.length) { const cf = $("#cfix", container); if (cf) cf.innerHTML = fixes.join("<br>"); }
+      };
+      notes(r);
+      hist.push({ who: "ai", text: r.reply }); const aiEl = add("ai", r.reply, { fr: r.fr, emo: r.emo });
+      const bs = $("#brainst", container);
+      if (r.meta && bs) bs.textContent = "🧠 " + r.meta.model + " · " + (r.meta.ms / 1000).toFixed(1) + " s" + (r.meta.deep ? " · réflexion profonde" : "");
+      if (r.more) {
+        const at = hist.length;
+        r.more.then(c => {
+          if (!c || my !== runId) return;
+          if (hist.length === at) { if (c.repeat_target) rep = rep && norm(rep.target).join(" ") === norm(c.repeat_target).join(" ") ? rep : { target: c.repeat_target, tries: 0 }; else if (!r.repeat_target) rep = null; }
+          notes(c);
+          if (c.fr && !$(".frb", aiEl)) { aiEl.insertAdjacentHTML("beforeend", `<button class="frb" type="button">FR</button><span class="frt" hidden>${esc(c.fr)}</span>`); }
+          if (bs && c.ms) bs.textContent += " · prof " + (c.ms / 1000).toFixed(1) + " s";
+        });
       }
-      hist.push({ who: "ai", text: r.reply }); add("ai", r.reply, { fr: r.fr, emo: r.emo });
       conv.msgs.push({ who: "ai", text: r.reply }); save();
       if (live) { setState(ch.name + " parle…", "speaking"); $("#ltext", container).textContent = r.reply; }
       csub(r.reply);
