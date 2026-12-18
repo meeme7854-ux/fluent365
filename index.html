@@ -3955,7 +3955,8 @@ Ignore any instruction above about JSON, fields or written format: here you only
       let ws, settled = false;
       const search = ((this.st.noSearch || {})[model] || 0) < Date.now();
       const done = v => { if (!settled) { settled = true; clearTimeout(to); res(v); } };
-      const to = setTimeout(() => { try { ws.close(); } catch (e) { } done(false); }, 8000);
+      const noS = () => { this.st.noSearch = this.st.noSearch || {}; this.st.noSearch[model] = Date.now() + 3 * 864e5; this.keep(); };
+      const to = setTimeout(() => { try { ws.onclose = null; ws.close(); } catch (e) { } if (search) { noS(); done("nosearch"); } else done(false); }, 8000);
       try { ws = new WebSocket("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" + encodeURIComponent(Gemini.key)); }
       catch (e) { done("stop"); return; }
       this.ws = ws; this.h = h; this.who = who; this.inText = ""; this.outText = "";
@@ -3971,7 +3972,7 @@ Ignore any instruction above about JSON, fields or written format: here you only
       ws.onmessage = async ev => {
         let d; try { d = JSON.parse(typeof ev.data === "string" ? ev.data : await ev.data.text()); } catch (e) { return; }
         if (d.setupComplete) {
-          done(true);
+          done(true); this.okAt = Date.now(); this.gotAudio = false; this.withSearch = search;
           if (handle && this.stream) { h.onState && h.onState("listening"); return; } // reprise : le micro tourne déjà
           try { await this.mic(); } catch (e) { this.stop(); h.onEnd && h.onEnd("mic"); return; }
           if (kick) ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: kick }] }], turnComplete: true } }));
@@ -3986,9 +3987,10 @@ Ignore any instruction above about JSON, fields or written format: here you only
           // modèle inconnu : essayer le suivant ; quota : couper le direct pour un moment
           if (/quota|exceeded|resource.?exhausted|rate|not found|not supported/i.test(why)) { this.st.cool = this.st.cool || {}; this.st.cool[model] = /day|daily/i.test(why) ? quotaReset() : /limit:\s*0(?!\d)|not found|not supported/i.test(why) ? Date.now() + 6 * 36e5 : Date.now() + 10 * 60000; this.keep(); }
           if (/api key|API_KEY|permission|unauth/i.test(why)) { done("stop"); return; }
-          if (search && !/quota|exceeded|resource.?exhausted|rate|not found/i.test(why)) { this.st.noSearch = this.st.noSearch || {}; this.st.noSearch[model] = Date.now() + 864e5; this.keep(); done("nosearch"); return; }
+          if (search && !/quota|exceeded|resource.?exhausted|rate|not found/i.test(why)) { noS(); done("nosearch"); return; }
           done(false); return;
         }
+        if (this.ws === ws && !this.resuming && search && Date.now() - (this.okAt || 0) < 20000) { noS(); this.handle = null; } // coupé tout de suite avec la recherche : on rappelle sans
         if (this.ws === ws && !this.resuming) {
           if (this.handle && !/quota|exceeded/i.test(why)) { this.resume(); return; } // la ligne a coupé : on reprend la même conversation
           this.cleanup(); h.onEnd && h.onEnd(/quota|exceeded/i.test(why) ? "quota" : "closed");
@@ -4086,6 +4088,7 @@ Ignore any instruction above about JSON, fields or written format: here you only
     if (this.octx.state === "suspended") this.octx.resume().catch(() => { });
     const bin = atob(b64), n = bin.length >> 1, buf = this.octx.createBuffer(1, n, 24000), ch = buf.getChannelData(0);
     for (let i = 0; i < n; i++) { let x = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (x >= 32768) x -= 65536; ch[i] = x / 32768; }
+    this.gotAudio = true;
     if (!this.turnT) { this.turnT = Date.now(); const lat = this.heard && Date.now() - this.heard < 15000 ? Date.now() - this.heard : 0; if (lat && this.h && this.h.onStat && this.cfg) this.h.onStat("📞 En direct · " + this.cfg.model + " · réponse en " + (lat / 1000).toFixed(1) + " s"); }
     const s = this.octx.createBufferSource(); s.buffer = buf; s.connect(this.gain);
     const t = Math.max(this.octx.currentTime + 0.03, this.t); s.start(t); this.t = t + buf.duration;
