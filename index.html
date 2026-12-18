@@ -3934,6 +3934,7 @@ If you hear noise or nothing clear, do not invent what they said: ask them to re
 YOU HEAR THEIR REAL VOICE. Pronunciation: when a word is mispronounced so that it sounds like another word or is hard to understand, react like a real friend, short and playful ("A ship? Oh, a sheep! Haha"), say the word clearly once, then continue. ALSO, as their pronunciation coach, about once every 3 or 4 exchanges, when a sound is clearly wrong (th, h, r, short/long vowels like ship/sheep, word stress): name the sound and give ONE tiny physical tip in very basic English ("For 'th', put your tongue between your teeth: th… think"), say the word slowly, they repeat it twice, then continue the conversation. Never more than one sound at a time.
 Mood: listen to HOW they speak (energy, tone, hesitations, sighs, laughs). If they sound tired, sad, stressed or happy, notice it naturally ("You sound tired today…") and adapt: softer and slower when they are down, more fun when they are happy.
 When you get a message in brackets like "(…)", it is a note about the situation, not words they said: follow it without mentioning it.
+GOOGLE SEARCH: you can search Google during this call. When ${S.name} asks about news, sports results (football matches, scores), dates, weather or anything recent, search first and give the REAL facts simply (say when it happened: "On Saturday, Real won 2-1 against…"). Never invent a fact or a score; if you cannot find it, say so honestly.
 Ignore any instruction above about JSON, fields or written format: here you only speak.`;
   },
   // Démarre la conversation. h = { onUser(text), onAi(text, final), onState(s), onEnd(reason) }
@@ -3942,7 +3943,8 @@ Ignore any instruction above about JSON, fields or written format: here you only
     if (!models.length) return false;
     for (const model of models.slice(0, 3)) {
       this.handle = null; this.muted = false; this.resumes = 0;
-      const r = await this.open(model, who, prompt, kick, h);
+      let r = await this.open(model, who, prompt, kick, h);
+      if (r === "nosearch") r = await this.open(model, who, prompt, kick, h); // même modèle, sans la recherche
       if (r === true) { this.st.good = model; this.keep(); this.cfg = { model, who, prompt }; h.onStat && h.onStat("📞 En direct · " + model); return true; }
       if (r === "stop") return false;
     }
@@ -3951,6 +3953,7 @@ Ignore any instruction above about JSON, fields or written format: here you only
   open(model, who, prompt, kick, h, handle) {
     return new Promise(res => {
       let ws, settled = false;
+      const search = ((this.st.noSearch || {})[model] || 0) < Date.now();
       const done = v => { if (!settled) { settled = true; clearTimeout(to); res(v); } };
       const to = setTimeout(() => { try { ws.close(); } catch (e) { } done(false); }, 8000);
       try { ws = new WebSocket("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" + encodeURIComponent(Gemini.key)); }
@@ -3962,6 +3965,7 @@ Ignore any instruction above about JSON, fields or written format: here you only
         systemInstruction: { parts: [{ text: prompt + this.tail(who) }] },
         inputAudioTranscription: {}, outputAudioTranscription: {},
         contextWindowCompression: { slidingWindow: {} },
+        tools: search ? [{ googleSearch: {} }] : undefined,
         sessionResumption: handle ? { handle } : {}
       } }));
       ws.onmessage = async ev => {
@@ -3982,6 +3986,7 @@ Ignore any instruction above about JSON, fields or written format: here you only
           // modèle inconnu : essayer le suivant ; quota : couper le direct pour un moment
           if (/quota|exceeded|resource.?exhausted|rate|not found|not supported/i.test(why)) { this.st.cool = this.st.cool || {}; this.st.cool[model] = /day|daily/i.test(why) ? quotaReset() : /limit:\s*0(?!\d)|not found|not supported/i.test(why) ? Date.now() + 6 * 36e5 : Date.now() + 10 * 60000; this.keep(); }
           if (/api key|API_KEY|permission|unauth/i.test(why)) { done("stop"); return; }
+          if (search && !/quota|exceeded|resource.?exhausted|rate|not found/i.test(why)) { this.st.noSearch = this.st.noSearch || {}; this.st.noSearch[model] = Date.now() + 864e5; this.keep(); done("nosearch"); return; }
           done(false); return;
         }
         if (this.ws === ws && !this.resuming) {
@@ -4110,7 +4115,7 @@ async function liveFix(text) {
   if (norm(text).length < 3 || !Cap.ai) return null;
   try {
     const ask = `A French speaker learning English said this in a voice call (speech transcript, may contain recognition errors): "${text}"
-If it has a real mistake or sounds unnatural, give the natural, SIMPLE spoken way to say it: keep their words and ideas, ONLY very basic A1 words, short, no idioms, no fancy expressions (never things like "I'd rather move on"). If it is already fine, return empty strings. NEVER change a name (${S.name} is their name, even if heard as "low" or "Lou"), never "correct" a word that is only a speech-recognition error, and never remove contractions ("I'm" is more natural than "I am"): in those cases return empty strings.
+If it was a question, the natural version must stay a question ("Did Real Madrid play yesterday?"). If it has a real mistake or sounds unnatural, give the natural, SIMPLE spoken way to say it: keep their words and ideas, ONLY very basic A1 words, short, no idioms, no fancy expressions (never things like "I'd rather move on"). If it is already fine, return empty strings. NEVER change a name (${S.name} is their name, even if heard as "low" or "Lou"), never "correct" a word that is only a speech-recognition error, and never remove contractions ("I'm" is more natural than "I am"): in those cases return empty strings.
 Return only JSON: {"better": "...", "better_fr": "French translation of better"}`;
     const r = STANDALONE && Gemini.key
       ? await Gemini.chat("You are an expert English teacher. Answer only with the JSON asked.", [{ role: "user", parts: [{ text: ask }] }], { kind: "coach", level: "none", json: true, ms: 15000, cap: 25000 }).then(f => JSON.parse(f.text.replace(/^```(json)?/, "").replace(/```\s*$/, "").trim()))
