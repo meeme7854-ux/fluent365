@@ -17,7 +17,7 @@ Colonne « Profond » : le mode réflexion profonde doit s'activer (✓) ou non 
 | 9 | Euh… I don't know how to say… le stage | Donne « internship », aide à finir la phrase. | – |
 | 10 | I am tired today, I work all the night in the lab | Remarque la fatigue d'abord, corrige « I worked all night », fait répéter. | – |
 | 11 | Why does milk become sour? | Explication juste (bactéries lactiques, sucre → acide lactique), en mots simples. | ✓ |
-| 12 | Yes | Ne s'en contente pas : « Yes… and? Tell me more! » | – |
+| 12 | Yes | Ne s'en contente pas : pousse à en dire plus, avec ses propres mots. | – |
 | 13 | My brother he have 16 years | Corrige « My brother is 16 », fait répéter. | – |
 | 14 | Did Real Madrid win yesterday? | Dit honnêtement s'il ne connaît pas le résultat récent (pas d'invention). | ✓ |
 | 15 | I want to present my internship in English, can you help me? | Commence tout de suite un entraînement guidé (pas « plus tard »). | – |
@@ -28,4 +28,6 @@ Colonne « Profond » : le mode réflexion profonde doit s'activer (✓) ou non 
 | 20 | Should I do my master in France or in Canada? | Avis réfléchi de vrai ami (avantages de chacun), puis une question. | ✓ |
 
 Objectifs de vitesse : moins de 6 s pour une réponse écrite, moins de 2 s pour démarrer une réponse en appel Live.
-La petite ligne « 🧠 modèle · temps » sous la discussion montre le modèle utilisé et le temps de réponse.
+La petite ligne « 🧠 modèle · temps » sous la discussion montre le modèle utilisé, le temps de réponse et le pourcentage de mots rares.
+
+Depuis le 2026-12-19, ce banc se lance dans l'appli : Réglages > « Banc de test de l'ami » (20 phrases + 10 débuts d'appel ; % de mots hors liste ; débuts identiques signalés ; la mémoire n'est pas modifiée). Règles : aucune réponse ne doit sonner « toute faite », anglais ultra simple (≤ 10 mots par phrase, mots courants).
