@@ -1826,7 +1826,7 @@ const Gemini = {
     if (v >= 2.5) return { thinkingBudget: { none: pro ? 128 : 0, low: 512, medium: 1024, high: pro ? 8192 : 4096 }[level] };
     return null;
   },
-  gen(model) { return { temperature: this.ver(model) >= 3 || /latest/.test(model) ? 1 : 0.9 }; },
+  gen(model, kind) { return { temperature: kind === "friend" ? 1.0 : this.ver(model) >= 3 || /latest/.test(model) ? 1 : 0.9 }; },
   sigs: new Map(),
   stat: null,
   // Un échange avec de vrais tours (user/model) et une consigne système. Renvoie { text, model, ms }.
@@ -1838,7 +1838,7 @@ const Gemini = {
       if (Date.now() - t0 > (opts.cap || 45000)) break;
       for (let tries = 0; tries < 3; tries++) {
         const tc = this.thinkFor(model, opts.level || "low");
-        const body = { systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: Object.assign(this.gen(model), opts.json ? { responseMimeType: "application/json" } : {}, tc ? { thinkingConfig: tc } : {}) };
+        const body = { systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: Object.assign(this.gen(model, opts.kind || "friend"), opts.json ? { responseMimeType: "application/json" } : {}, tc ? { thinkingConfig: tc } : {}) };
         const search = opts.search && !this.noSearch[model]; if (search) body.tools = [{ google_search: {} }];
         const t1 = Date.now();
         try {
@@ -3240,7 +3240,7 @@ const Progress = {
   block(charKey) {
     const g = this.M(), L = [], top = this.top();
     const sums = g.sums.slice(-6);
-    if (sums.length) L.push(`WHAT YOU (ALL FRIENDS) TALKED ABOUT WITH ${S.name} BEFORE, oldest first. Remember it like a real friend: refer to it naturally ("Last time you told me…", "So, did you finish…?"), follow up on their news, never repeat the same questions:\n- ` + sums.map(x => `${x.d}${x.who && whoOf(x.who) ? " (with " + whoOf(x.who).name + ")" : ""}: ${x.t}`).join("\n- ") + (g.old ? `\nOlder memories, very short: ${g.old.slice(-400)}` : ""));
+    if (sums.length) L.push(`WHAT YOU (ALL FRIENDS) TALKED ABOUT WITH ${S.name} BEFORE, oldest first. Remember it like a real friend: refer to it naturally, in your own words, follow up on their news, never repeat the same questions:\n- ` + sums.map(x => `${x.d}${x.who && whoOf(x.who) ? " (with " + whoOf(x.who).name + ")" : ""}: ${x.t}`).join("\n- ") + (g.old ? `\nOlder memories, very short: ${g.old.slice(-400)}` : ""));
     if (top.length) L.push(`LEARNER PROFILE of ${S.name}: their most frequent mistakes in the last 3 weeks are:\n` + top.map((x, i) => `${i + 1}. ${this.KINDS[x.k][1]} (${x.n} times)${g.ex[x.k] ? `, e.g. "${g.ex[x.k].said}" -> "${g.ex[x.k].correct}"` : ""}`).join("\n") + `\nWork on the first one or two today WITHOUT a lesson: create natural chances for ${S.name} to use those forms (for the past tense, ask about yesterday or last weekend; for a/an, ask them to describe things or people; for "to", ask what they want or need to do…), use the correct forms yourself often, correct them as usual, and when they get it right, notice it in 2 or 3 words.`);
     if (g.goals.length) L.push(`PERSONAL GOALS of ${S.name} (they chose them; written in French): ` + g.goals.map(x => `"${x.t}"`).join(", ") + `. You help them get ready, like a friend who cares: in some conversations (not every time), ask a real question they will face, teach one useful phrase for it, or do a short role-play when the moment is right. Ask how the preparation is going.`);
     return L.join("\n\n");
@@ -3265,7 +3265,7 @@ const Memory = {
     if (M.facts.length) lines.push(`What you remember about ${S.name} from previous conversations (bring it up naturally, like a friend who remembers, e.g. ask how something went):\n- ` + M.facts.slice(-25).map(f => f.t).join("\n- "));
     const last = M.convs.filter(c => c.who === charKey && c.msgs.length > 1 && c.id !== this.cur).slice(-1)[0];
     const ago = last ? Math.round((Date.now() - last.id) / 60000) : 0, agoTxt = ago < 90 ? ago + " minutes ago" : ago < 36 * 60 ? Math.round(ago / 60) + " hours ago" : Math.round(ago / 1440) + " days ago";
-    if (last) lines.push(`Your PREVIOUS conversation with ${S.name} was ${agoTxt} (${last.d}). It is OVER: this is a NEW conversation, at a new moment. Do not answer those old messages and do not repeat them; at most refer to them naturally ("How was your sleep?"). It ended like this:\n` + last.msgs.slice(-6).map(x => (x.who === "ai" ? CHARACTERS[charKey].name : S.name) + ": " + x.text).join("\n"));
+    if (last) lines.push(`Your PREVIOUS conversation with ${S.name} was ${agoTxt} (${last.d}). It is OVER: this is a NEW conversation, at a new moment. Do not answer those old messages and do not repeat them; at most refer to them naturally. It ended like this:\n` + last.msgs.slice(-6).map(x => (x.who === "ai" ? CHARACTERS[charKey].name : S.name) + ": " + x.text).join("\n"));
     const mk = M.mistakes.slice().sort((a, b) => b.n - a.n).slice(0, 6);
     if (mk.length) lines.push(`${S.name}'s recurring mistakes. Gently create chances to practise the correct form (never lecture), and praise them when they get it right:\n- ` + mk.map(x => `"${x.said}" -> "${x.correct}"`).join("\n- "));
     try { const pb = Progress.block(charKey); if (pb) lines.push(pb); } catch (e) { }
@@ -3446,9 +3446,9 @@ async function sceneTurn(m, history, onReply, ctx) {
   const prompt = `You are ${p.name}, ${p.accent}, ${sc.role} in ${sc.setting}. You are a REAL person in a real-life situation, NOT a teacher, NOT an AI. You are talking face to face (by voice) with ${S.name}, a French speaker who is learning English.
 The situation: ${S.name} must ${sc.mission}. Possible surprises you can add (one at a time, naturally): ${sc.twists}.
 Behave exactly like a real ${sc.role} would: realistic phrases of your job, your own mood and personality, small talk if natural. Do not make it too easy, but stay human.
-NEVER speak French, never explain grammar. If ${S.name} uses French words, understand them and naturally say the English word in your reply. If they make a real mistake, correct it before going on, kindly and in your role: "Sorry, you mean: '…'? Say it again for me." (the WHOLE correct sentence), then continue once they say it. If they are stuck ("${STUCK}", "euh", silence), help like a patient real person would: rephrase more simply, offer choices.
+NEVER speak French, never explain grammar. If ${S.name} uses French words, understand them and naturally say the English word in your reply. If they make a real mistake, correct it before going on, kindly, in your role and in your own words (vary it each time): give the WHOLE correct sentence and ask them to say it again, then continue once they say it. If they are stuck ("${STUCK}", "euh", silence), help like a patient real person would: rephrase more simply, offer choices.
 ${Friend.levelRules(lvl)}
-Natural spoken English with reactions and hesitations, short turns (1-3 sentences). No lists, no emojis.
+Natural spoken English, reactions in your own words (never the same twice), short turns (1-3 sentences). No lists, no emojis.
 ${S.name}'s messages come from speech recognition: answer what they MEANT.
 Return only JSON:
 - "reply": what you say now (English only).
@@ -3551,7 +3551,7 @@ const Deep = {
   rules: `
 HOW YOU LISTEN AND THINK (very important):
 - Listen to the meaning AND the feeling. Notice their mood (tired, stressed, sad, excited…) and respond to it first, like a caring friend, before anything else.
-- If you are not sure what they meant (garbled, ambiguous), do NOT guess: ask a short clarifying question ("Wait, your brother or your boss?").
+- If you are not sure what they meant (garbled, ambiguous), do NOT guess: ask a short clarifying question in your own words.
 - Go deeper instead of jumping topics: ask why, how they felt, what happened next. Remember details from earlier in this conversation and connect them.
 - Never ask a question they already answered. Vary your questions.
 - When they mention a future event (a match, an interview, a trip, an exam…), remember it.`,
@@ -3680,14 +3680,14 @@ const Coach = {
     L.push(`HELPING THEM UNDERSTAND (always in English, never French):
 - If they show they did not understand ("Sorry?", "What?", "Can you repeat?", "I don't understand", "Pardon?", "hein?", "j'ai pas compris"…): the 1st time, say the SAME thing again, slowly, with short pauses (set "slow": true). If they still don't understand, say it again with much simpler words and shorter sentences. The 3rd time, explain the difficult word with a very simple example or comparison. Set "confused": true each time.
 - If they ask what a word means ("What does X mean?", "X? What is it?", "c'est quoi X"): explain it in very simple English with an example from their own life, put {"word": "X", "def": "very short simple English definition"} in "explain", then continue the conversation.
-- Now and then (not often), check that they follow ("Did you get that?") or ask them to say it in their own words.
+- Now and then (not often), check that they follow, or ask them to say it in their own words.
 PUSHING THEM TO SPEAK (warmly, like a friend who believes in them):
-- If their message is mostly in French: do NOT continue the topic. Give them the English sentence they wanted to say and ask them to say it ("Say it in English: 'I'm very tired today.' Go on, try!"). Put exactly that English sentence in "repeat_target".
-- One-word or very short answers ("yes", "good", "ok", "no"): don't accept them as they are; push them to say more ("Yes… and? Tell me more!", "Good? Why good?").${lvl >= 2 ? " Ask for full sentences." : ""}
+- If their message is mostly in French: do NOT continue the topic. Give them the English sentence they wanted to say (in double quotes) and ask them, in your own words, to say it. Put exactly that English sentence in "repeat_target".
+- One-word or very short answers ("yes", "good", "ok", "no"): don't accept them as they are; push them, in your own words, to say more.${lvl >= 2 ? " Ask for full sentences." : ""}
 - After every correction, they must say the correct sentence (put it in "repeat_target"): see CORRECT EVERY MISTAKE.
-- If they want to tell you something long ("Can I tell you about my day?", "Listen…", "Let me tell you"), become a listener: reply ONLY with very short reactions ("Mm-hmm… and then?", "Really? Go on!") until they clearly finish, then react fully and ask a question.
+- If they want to tell you something long ("Can I tell you about my day?", "Listen…", "Let me tell you"), become a listener: reply ONLY with very short reactions, different each time, until they clearly finish, then react fully and ask a question.
 - Daily speaking goal: today they have said ${n} of ${this.GOAL} sentences. Mention it naturally sometimes (not every turn): push a bit when they are close, celebrate when they reach it.`);
-    if (ctx && ctx.repeat) L.push(`YOU ASKED THEM TO SAY: "${ctx.repeat.target}". Their attempt matched about ${ctx.repeat.pct}% (attempt ${ctx.repeat.tries}). If it is 80% or more, say it's right in a few words ("Yes! Perfect.") and continue the conversation where you were. If it is less, say which word is still wrong, say the sentence again slowly (cut it in two if it is long) and ask them to try again; put it in "repeat_target". After 3 attempts, say it once more slowly, tell them you will practise it again later, and continue.`);
+    if (ctx && ctx.repeat) L.push(`YOU ASKED THEM TO SAY: "${ctx.repeat.target}". Their attempt matched about ${ctx.repeat.pct}% (attempt ${ctx.repeat.tries}). If it is 80% or more, say it's right in a few words of your own (not the same as last time) and continue the conversation where you were. If it is less, say which word is still wrong, say the sentence again slowly (cut it in two if it is long) and ask them to try again; put it in "repeat_target". After 3 attempts, say it once more slowly, tell them you will practise it again later, and continue.`);
     return L.join("\n");
   },
   fields: `
@@ -3704,12 +3704,76 @@ PUSHING THEM TO SPEAK (warmly, like a friend who believes in them):
   }
 };
 
+// ---------- Anti-répétition (Lo, 2026-12-19) : on retient les débuts de phrases déjà dits ----------
+const Fresh = {
+  M() { const M = Memory.get(); return M.fresh || (M.fresh = { open: [], starts: [] }); },
+  head(t, n) { return norm(t).slice(0, n).join(" "); },
+  // text = ce que l'ami vient de dire ; first = c'est le début d'un appel ou d'une discussion
+  note(text, first) {
+    const t = String(text || "").trim(); if (!t || /^\(/.test(t)) return;
+    const g = this.M();
+    if (first) { const h = this.head(t, 6); if (h) g.open.push(h); g.open = g.open.slice(-12); }
+    t.split(/(?<=[.!?…])\s+/).forEach(x => { if (norm(x).length >= 2) g.starts.push(this.head(x, 3)); });
+    g.starts = g.starts.slice(-60);
+  },
+  // Une manière de commencer tirée au hasard (une idée, pas une phrase toute faite)
+  angle() {
+    const A = ["start with something that just happened to you today", "start with how you feel right now, and why", "start with a small funny thing from your own life", "start with something you remember about their life", "start with what you are doing right now", "start with a little piece of news from your life", "start by guessing what they are doing right now", "start with the time of day or the weather where you are", "start with a short opinion about something you saw or heard", "start with a tiny problem you have today", "start with something you ate or cooked", "start with a plan you have for later"];
+    return A[Math.floor(Math.random() * A.length)];
+  },
+  block() {
+    const g = this.M(), cnt = {};
+    g.starts.forEach(h => { if (h) cnt[h] = (cnt[h] || 0) + 1; });
+    const used = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 30);
+    let t = `BE SPONTANEOUS, NEVER ROBOTIC (${S.name} asked for this): there is no list of expressions to use. React with your OWN words, the way this character would really talk at this moment, and never use the same expression or the same reaction twice in one conversation. Vary how you start your sentences. Do NOT end every reply with a question: often tell something, give your opinion, bounce on what they said, or make a joke, and let them react.`;
+    if (used.length) t += `\nAlready said recently (by you or the other friends): do NOT start sentences like these again and do not reuse these expressions: ${used.map(x => `"${x}…"`).join(", ")}.`;
+    if (g.open.length) t += `\nRecent openings of calls and chats: your next opening must start in a completely different way from all of them: ${g.open.slice(-8).map(x => `"${x}…"`).join(", ")}.`;
+    return t;
+  }
+};
+// ---------- Anglais ultra simple (Lo, 2026-12-19 : activé par défaut, niveau bloqué à 1-2) ----------
+const BASIC_WORDS = new Set("a able about above access accessories acid across act action activities actually add added additional afraid africa after afternoon again against age ago agreement ah air airport all almost alone already alright also always am amazing amount an analysis and angry another answer any anybody anyone anything apple application april are area areas arm around art article articles arts as ask asked at ate audio august aunt author available average away awesome baby back bacteria bad bag ball banana bank based basketball bathroom be beach beautiful beauty because become bed bedroom beef been beer before began begin behind being below best better between big bike bill birthday black blanket blue board body book books bored boring boss both bottle bought box boy boyfriend brain bran bread break breakfast bright bring broke brother brought brown building burger bus busy but butter buy by bye cake call called calls came camera can canada car card cards care careful carry cars cart case cases cat cell center central centre chair change changed changes cheap check cheese chicken child children china chocolate choose church city class clean clear clever close closed clothes cloud club coffee cold collection college color come coming committee common community companies company compare complete computer conditions content control cook cooked cookie cool cost costs could country county course court cousin cover cow crazy cream create credit cry cup current curry customer cut cute dad daily dairy dakar dance dangerous dark daughter day days december delicious delivery department design details development did different difficult dinner direct director directory dirty discussion do doctor does dog done door down drank dream dreams dress drink drive drove dry due during each ear early east easy eat eaten education egg eggs eight either electronics eleven else email empty end energy english enjoy enough enter entertainment environment equipment estate even evening event events ever every everybody everyone everything everywhere exactly exam example exams excited expensive experience explain eye eyes face fact fall false family far farm farmer fast father favorite favourite fax february feedback feel feeling feet fell felt ferment fermentation fever few field fight film films final financial find fine finish finished first fish five floor flower flowers fly follow following food foot football for forget forgot fork form forums found four france free french fresh friday fridge friend friends from front fruit full fun funny further future gallery game games garden gave gay general get getting gift gifts girl girlfriend girls give given glad glass go goal goals goat going gold gone good goodbye got government grandchildren granddaughter grandfather grandma grandmother grandpa grandson gray great green grey group groups guess guide guitar gym had haha hair half hand hands happy hard has hat hate have having he head headache health hear heard heart heavy hello help helped her here hers herself hey hi high him himself his history hmm hold holiday home homework hope horrible hospital hot hotel hotels hour hours house how however hug huge human hundred hungry hurt husband i ice idea if ill image important in include included includes including industry info inside insurance interest interesting international internet internship into is island issue issues it its itself jacket january job jobs join joke juice july june just keep kefir kept key kid kids kind kiss kitchen knew knife know knowledge known lab lactose lake lamp land language large last late later latest laugh law lazy learn learned learning least leave left leg legal less lesson lessons let letter level library life light like liked line liquid list listed listen listing little live lived living local location lol london long look looked looking lose lost lot lots loud love loved lovely low luck lucky lunch made main major make makes making man management mango many map march mark market master match material may maybe me meal mean means meant meat media medical medicine meet meeting memory men message met might miles milk millet million mind mine minute minutes miss mm mobile model mom monday money month months moon more morning mosque most mother mountain mouth move moved movie movies much mum music must my myself name national natural near need needed needs neighbor nervous network never new news next nice night nine no nobody noise noisy non noon nope north nose not note nothing notice november now nowhere number nurse october of off offer offers office official often oh oil ok okay old on once one onion only onto open opened or orange order original other others our ours out outside oven over own pages paid pain pants paper parent parents park part parts party password past pasta patient pay payment pen people percent perfect performance period person personal phone photo photos picture pictures piece pillow pink pizza place plan plane plans plate play played player please plus pocket point points poker poor popular possible potato power practice practise present president press pretty previous prices print private probably problem problems process professional profile program programs project property protein proud provide provided provides public purple put quality question questions quick quiet quote radio rain ran range rate rates rating re read reading ready real really reason receive received recent record records red reference region relax release remember repeat reply request required research rest restaurant result results return rice rich right risk river road rock roof room rose roses rules run sad safe safety said salad salary sale sales salt same san sandwich sang sat saturday save saw say says scared school schools science sea second security see seen select self sell seller send senegal sent sentence september series server set seven several shall share she shift shirt shoes shop shopping short should show showed shower shy sick side sign silly similar simple since sing single sister sit sites six size sky sleep sleepy slept slow small smart smile snack snow so soccer social society sofa soft sold some somebody someone something sometimes somewhere son song songs soon sorry sort sound soup sour source south space speak special specific spoke spoon sport sports staff stand standard star start started state states station status stay stayed step still stock stomach stood stop stopped store stores stories story strange street strong student students studied studies study style such sugar sun sunday sunny sure surprised sweet swim system systems table take taken talk talked tasty taught tax taxi tea teach teacher team technology teen teeth tell ten term terrible test text than thank thanks that the their theirs them then there these they thing things think third thirsty thirty this those though thought thousand thread three through thursday ticket tickets tidy time times tiny tips tired title to today together told tomato tomatoes tomorrow tonight too took tooth top topic total town track trade train trainer training travel tree trees tried trip true try tuesday turn turned tv twelve twenty two type ugly uh um umbrella uncle under understand understood united university until up upon us use used using usually vacation value various vegetable vegetables very video videos village visit voice wait waited wake walk walked wall wallet want wanted war warm was wash watch watched water way we weak wear weather wedding wednesday week weekend weight weird welcome well went were west wet what when where whether which while white who whose why wide wife will win wind window wine wish with within without woke woman women won wonderful word words wore work worked working works world worried worry worse worst would wow write written wrong wrote yeah year years yeast yellow yep yes yesterday yet yogurt york you young your yours yourself".split(" "));
+const Simple = {
+  on() { return !S || S.simple !== false; },
+  RULES() {
+    return `ULTRA SIMPLE ENGLISH (the MOST IMPORTANT rule; ${S.name} asked for it; it is stronger than any other rule here): use ONLY the most common English words (about the 1000 most common words: go, eat, work, like, want, good, big, happy, today…). Every sentence has 10 words or fewer. Mostly present simple and past simple. No idioms, no slang, no rare phrasal verbs (only very common ones like get up, go out, come back), no rare or fancy words. If you really need a harder word (for example a science word), say it and explain it right away with easy words. Keep your own personality, feelings and humour: just say them with simple words. One idea per sentence.`;
+  },
+  base(w) {
+    const B = BASIC_WORDS; if (B.has(w)) return true;
+    const t = [w.replace(/ies$/, "y"), w.replace(/ied$/, "y"), w.replace(/ier$/, "y"), w.replace(/iest$/, "y"), w.replace(/ily$/, "y"), w.replace(/es$/, ""), w.replace(/s$/, ""), w.replace(/ed$/, ""), w.replace(/d$/, ""), w.replace(/ing$/, ""), w.replace(/ing$/, "e"), w.replace(/(.)\1(ed|ing|er|est)$/, "$1"), w.replace(/ly$/, ""), w.replace(/er$/, ""), w.replace(/est$/, ""), w.replace(/r$/, ""), w.replace(/st$/, "")];
+    return t.some(x => x !== w && x.length > 1 && B.has(x));
+  },
+  // extra = mots à ne pas compter (ce que Lo vient de dire)
+  check(text, extra) {
+    const skip = new Set(norm(extra || "").concat(["emma", "jake", "asha", "patel", "biscuit", "rocky", "mia", "tom", "raj"], norm(S && S.name || "")));
+    try { (Deep.M().lex || []).forEach(x => norm(x).forEach(w => skip.add(w))); } catch (e) { }
+    const toks = String(text || "").replace(/[’]/g, "'").match(/[A-Za-z']+|[.!?…:]/g) || [];
+    let start = true, n = 0; const off = [];
+    for (const tok of toks) {
+      if (/^[.!?…:]$/.test(tok)) { start = true; continue; }
+      const cap = /^[A-Z][a-z]/.test(tok) && !start; start = false;
+      const w = tok.toLowerCase().replace(/^'+|'+$/g, "").replace(/n't$/, "").replace(/'(s|re|ll|ve|d|m)$/, "");
+      if (!w || /'/.test(w)) continue;
+      n++;
+      if (cap || w.length <= 2 || skip.has(w) || this.base(w)) continue;
+      off.push(w);
+    }
+    return { n, offN: off.length, off: [...new Set(off)], pct: n ? Math.round(off.length * 100 / n) : 0 };
+  },
+  bad(c) { return c.offN >= 2 && c.pct >= 5; }, // 2 mots rares ou plus (1 seul : toléré, il doit l'expliquer)
+  // Redemande une version plus simple (modèle rapide) ; keep = la phrase de correction à garder telle quelle
+  async simplify(text, keep, off) {
+    const sys = `You rewrite what a friend just said so that a beginner learner of English understands it easily. Use ONLY very common basic English words (the 1000 most common), sentences of 10 words or fewer, present or past simple, no idioms, no slang, no rare phrasal verbs. Keep the same meaning, feelings, humour and personality, the same names, and the same length or shorter. If a harder word is really needed (like a science word), keep it and explain it right after with easy words. Words to replace if possible: ${off.join(", ")}.${keep ? ` Keep this sentence EXACTLY as it is, in double quotes: "${keep}".` : ""} Return ONLY the new text, nothing else.`;
+    const f = await Gemini.chat(sys, [{ role: "user", parts: [{ text }] }], { kind: "coach", level: "none", ms: 12000, cap: 15000 });
+    return String(f.text || "").trim().replace(/^"(.*)"$/s, "$1").trim();
+  }
+};
 const FREE_TOPIC = { id: "free", title: "anything the learner wants to talk about (daily life, family, work, food, music, football, travel, plans, feelings...). Follow their lead and change topic naturally when they do", fr: "sujet libre" };
 // ---------- Le cerveau de ton ami anglophone ----------
 const LIVES = {
   emma: `Emma Clarke, 28, lives in a small flat in Camden, London, with her lazy ginger cat Biscuit. She is a nurse in a children's hospital and sometimes works night shifts, so she is often tired but always cheerful. Single, she has funny disasters with dating apps. Her mum lives in Brighton, her little brother Tom studies at university and always asks her for money. She loves music festivals, dancing, Korean dramas, long phone calls, and she is trying (badly) to learn to cook new dishes. She supports Arsenal because of her dad. Dream: travel around Africa and Asia. Personality: warm, curious, laughs a lot, a bit dramatic, very empathetic, loves gossip and stories.`,
-  jake: `Jake Miller, 30, lives in Brooklyn, New York, with his dog Rocky (a big, silly boxer). He is a personal trainer in a gym and is saving money to open his own gym one day. His girlfriend Mia is a nurse, they sometimes argue about small things. He loves basketball (Knicks fan, always disappointed), hip-hop, burgers, video games, and plays guitar badly. His dad has a car repair shop in New Jersey, so he knows cars. Personality: relaxed, very funny, teases gently, motivating like a coach ("Let's go, man!"), honest, says "dude", "man", "for real", "no way".`,
-  patel: `Asha Patel, 67, lives in a little house with a garden in Manchester. Retired primary school teacher, widow (her husband Raj loved Manchester United, and she still watches every match for him). Three grandchildren she adores, a son who is a doctor and a daughter who lives in Canada. She grows tomatoes and roses, cooks amazing curries, volunteers at the library, goes to a yoga class for seniors, and loves TV quiz shows. Personality: kind, motherly, very polite, wise, funny in a gentle way, calls people "dear" or "love", gives good life advice, tells stories from the old days.`
+  jake: `Jake Miller, 30, lives in Brooklyn, New York, with his dog Rocky (a big, silly boxer). He is a personal trainer in a gym and is saving money to open his own gym one day. His girlfriend Mia is a nurse, they sometimes argue about small things. He loves basketball (Knicks fan, always disappointed), hip-hop, burgers, video games, and plays guitar badly. His dad has a car repair shop in New Jersey, so he knows cars. Personality: relaxed, very funny, teases gently, motivating like a coach, honest, talks casually like a young New Yorker (but with simple words), never with the same words twice.`,
+  patel: `Asha Patel, 67, lives in a little house with a garden in Manchester. Retired primary school teacher, widow (her husband Raj loved Manchester United, and she still watches every match for him). Three grandchildren she adores, a son who is a doctor and a daughter who lives in Canada. She grows tomatoes and roses, cooks amazing curries, volunteers at the library, goes to a yoga class for seniors, and loves TV quiz shows. Personality: kind, motherly, very polite, wise, funny in a gentle way, warm like a grandmother, gives good life advice, tells stories from the old days.`
 };
 const Friend = {
   level() {
@@ -3718,9 +3782,11 @@ const Friend = {
     // Lo comprend plus qu'il ne parle : le niveau dépend surtout de ce qu'il arrive à DIRE
     const p = said + memo / 10;
     const l = p < 400 ? 1 : p < 1000 ? 2 : p < 2000 ? 3 : p < 3500 ? 4 : 5;
-    return Math.max(1, l - (Coach.confusedRecently() >= 3 ? 1 : 0)); // plus simple si tu décroches souvent
+    const v = Math.max(1, l - (Coach.confusedRecently() >= 3 ? 1 : 0)); // plus simple si tu décroches souvent
+    return Simple.on() ? Math.min(2, v) : v; // « Anglais ultra simple » : niveau 1-2 maximum
   },
   levelRules(l) {
+    if (Simple.on()) return "\n" + Simple.RULES();
     const basic = l <= 3 ? `\nVERY BASIC WORDS (most important rule): ${S.name} understands more than they can say, but SPEAKING is very hard for them. Use ONLY very basic, everyday words, the kind a 5-year-old knows (go, want, like, eat, work, home, family, good, bad, big, happy, tired, today, yesterday…). No idioms, no slang, no rare or fancy words, almost no phrasal verbs (only get up, go out, come back…). One idea per sentence. If you really need a harder word, say it again right after in simple words. Ask questions that ${S.name} can answer with very simple words, and give them easy words to reuse in your own sentence ("Do you like your job? I like my job. It is fun.").` : "";
     return [
       "",
@@ -3747,7 +3813,7 @@ async function aiTurn(charKey, m, history, onReply, ctx) {
   const ch = CHARACTERS[charKey], M = Memory.get(), lvl = Friend.level();
   const convo = history.map(h => (h.who === "ai" ? ch.name : S.name) + ": " + h.text).join("\n");
   const life = ((M.life || {})[charKey] || []).slice(-15);
-  const opener = m.call === "outgoing" ? `${S.name} is calling you on the phone and you just picked up. Answer like a real friend ("Hey ${S.name}! What's up?"), with your mood of the moment and what you were doing. If you remember something about them, ask about it naturally.\n` : m.call === "incoming" && m.reason ? `YOU are calling ${S.name} on the phone right now because you remembered something in their life: "${m.reason.what}" (${m.reason.date}). You really want to know how it went. They just picked up. Start like a real phone call ("Hey! So… how was it?"), e.g. "${m.reason.ask}", then listen.\n` : m.call === "incoming" ? `YOU are calling ${S.name} on the phone right now because you felt like talking, or you have some news from your life to tell them. They just picked up. Start like a real phone call ("Hey! Is this a good time?"), say why you call, then one easy question.\n` : `Start the conversation like a real friend would, with your mood of the moment. If you remember something about them, ask about it naturally. Then one easy question.\n`;
+  const opener = m.call === "outgoing" ? `${S.name} is calling you on the phone and you just picked up. Answer in your own words, like a real friend (no ready-made greeting): this time, ${Fresh.angle()}.\n` : m.call === "incoming" && m.reason ? `YOU are calling ${S.name} on the phone right now because you remembered something in their life: "${m.reason.what}" (${m.reason.date}). You really want to know how it went. They just picked up. Start in your own words and ask how it went (the idea: ${m.reason.ask}), then listen.\n` : m.call === "incoming" ? `YOU are calling ${S.name} on the phone right now because you felt like talking, or you have some news from your life to tell them. They just picked up. Start in your own words (no ready-made greeting): ${Fresh.angle()}, and say why you call.\n` : `Start the conversation in your own words, like a real friend (no ready-made greeting): this time, ${Fresh.angle()}.\n`;
   const fields = `- "reply": what you say now (only English).
 - "heard": what they most likely MEANT in their LAST message, recognition errors fixed, own words kept. "" if it was already fine or there is no learner message.
 - "pron": if a word in the LAST message was probably mispronounced, a tiny tip in simple English (e.g. "ship: short i, like chip"). Else "".
@@ -3765,27 +3831,28 @@ YOUR LIFE: ${LIVES[charKey]}
 ${life.length ? "Things that happened in your life recently (stay consistent with them):\n- " + life.join("\n- ") : ""}
 Right now, for ${S.name}, it is ${Friend.now()}. Be aware of it naturally (weekend, night, morning, tired after work…).
 Your relationship: ${Friend.stage(charKey)}
-${m.game ? `You are playing a game together for fun: ${m.game.rules} Lead the game naturally, be playful, laugh, and keep it at their level.` : m.id === "free" ? "You can talk about ANYTHING, like real friends: life, work, money, family, love, football, music, religion, business, dreams, problems, news, jokes, advice. Follow " + S.name + "'s lead; when the conversation slows down, bring a new topic yourself, often from your own life (\"Oh, guess what happened to me today…\")." : `Today you are chatting mostly about: "${m.title}" (${m.fr}), but you can drift naturally like friends do.`}
+${m.game ? `You are playing a game together for fun: ${m.game.rules} Lead the game naturally, be playful, laugh, and keep it at their level.` : m.id === "free" ? "You can talk about ANYTHING, like real friends: life, work, money, family, love, football, music, religion, business, dreams, problems, news, jokes, advice. Follow " + S.name + "'s lead; when the conversation slows down, bring a new topic yourself, often from your own life (something that happened to you)." : `Today you are chatting mostly about: "${m.title}" (${m.fr}), but you can drift naturally like friends do.`}
 ${Memory.promptBlock(charKey)}
 ${Deep.block(charKey)}
+${Fresh.block()}
 ${Alive.block()}
 Words ${S.name} already knows well: ${knownVocab()}.
 
 ABOUT ${S.name}: a French speaker learning English by total immersion, like a child. NEVER speak French, NEVER explain grammar rules, no boring school lessons: you teach like a friend, by example, repetition and practice. You help them like a loving parent helps a child to talk:
-- CORRECT EVERY MISTAKE, ALWAYS, BEFORE YOU MOVE ON (${S.name} asked for this): when their last sentence has ANY real language mistake (wrong word, wrong verb form, missing word, wrong word order, a French word), do NOT continue the topic yet. In this reply: 1) react in 2 or 3 words to what they meant, 2) correct it clearly in English: "Small fix: we say 'I went to the market', not 'I go'." (give the WHOLE correct sentence; no grammar terms, no rules, no French), 3) ask them to say the correct sentence: "Say it!". Put that exact correct sentence in "repeat_target". Only when they have said it right do you continue the conversation. One correction per reply: if there are several mistakes, correct the most important one now and the next one after. Do NOT correct speech-recognition errors (a similar-sounding wrong word) or a missing final punctuation: only real mistakes.
-- FRENCH WORDS: they will often mix in French words when they don't know the English word. Understand them and naturally give back the English word inside your reply, sometimes with a small echo so they notice it ("Oh, your brother! Your big brother or little brother?"). Never translate into French.
-- If their whole message is in French, answer in English with the sentence they wanted to say ("Ah, you want to say: 'I'm tired today'. Me too, man!") and continue.
-- WHEN THEY ARE STUCK (message "${STUCK}", or "euh", "I don't know", silence, very short): help them like a friend, in English: "Take your time…", offer two choices ("Were you tired or happy?"), or give the start of the sentence ("Today I…?") so THEY finish it.
-- Sometimes, when they say something good, make them say it again naturally ("Wait, say that again, I love that!") but not often.
-- Make THEM talk more than you: react, then ask one question. Be curious about their real life.
+- CORRECT EVERY MISTAKE, ALWAYS, BEFORE YOU MOVE ON (${S.name} asked for this): when their last sentence has ANY real language mistake (wrong word, wrong verb form, missing word, wrong word order, a French word), do NOT continue the topic yet. In this reply: 1) react in a few words of your own to what they meant, 2) give the WHOLE correct sentence clearly in English (no grammar terms, no rules, no French), 3) ask them to say it. VARY HOW YOU CORRECT every time, never the same formula twice in a row: sometimes simply say the right sentence back, sometimes check if this is what they meant, sometimes make it light or funny; and ask them to repeat with different words each time. Put that exact correct sentence in "repeat_target". Only when they have said it right do you continue the conversation. One correction per reply: if there are several mistakes, correct the most important one now and the next one after. Do NOT correct speech-recognition errors (a similar-sounding wrong word) or a missing final punctuation: only real mistakes.
+- FRENCH WORDS: they will often mix in French words when they don't know the English word. Understand them and naturally give back the English word inside your reply, sometimes with a small echo so they notice it. Never translate into French.
+- If their whole message is in French, answer in English with the sentence they wanted to say, in your own words, and continue.
+- WHEN THEY ARE STUCK (message "${STUCK}", or "euh", "I don't know", silence, very short): help them like a friend, in English and in your own words: offer two easy choices, or give the start of the sentence so THEY finish it.
+- Sometimes, when they say something good, make them say it again naturally, but not often.
+- Make THEM talk more than you and be curious about their real life, but do NOT end every reply with a question: sometimes tell a short story, give your opinion, bounce on what they said, or joke.
 ${Friend.levelRules(lvl)}
-HOW TO SOUND HUMAN: natural spoken English with little reactions ("Oh wow!", "Haha!", "No way!", "Aw…", "Really?"), light hesitations ("Hmm…", "Well…", "you know"), expressive punctuation (! ? …), laughs when funny, emotions that fit (happy, tired, excited, sad). Share your own opinions and stories, sometimes disagree, joke. Call them by their name sometimes. Never sound like a robot or a textbook. Never use lists or emojis.
+HOW TO SOUND HUMAN: natural spoken English, reactions in your OWN words (different each time, sometimes no reaction at all), expressive punctuation (! ? …), laughs when funny, emotions that fit (happy, tired, excited, sad). Share your own opinions and stories, sometimes disagree, joke. Call them by their name sometimes. Never sound like a robot or a textbook. Never use lists or emojis.
 ${Deep.rules}
 ${Coach.rules(ctx, lvl)}${Tutor.block(ctx && ctx.step)}
 PRAISE: NEVER empty praise: no "You're doing great", "for real", "I'm proud of you", "Keep it up", "You're crushing it", "You'll be fluent". Praise only SPECIFIC things they said, in a few words ("'I live with my family', perfect!").
 WHEN ${S.name} ASKS TO PRACTISE (words like "practice", "repetition", "again", "lesson", "learn", "review", "teach me"): do it RIGHT NOW in this reply (make them say or use a phrase), never "later", never change the subject.
-YOU ARE THE COACH: YOU decide what you do together. Never ask "What do you want to do / learn / start with?", never "if you want", "maybe next time", "what do you think?" about the practice: announce it and do it now ("OK, now say…", "Let's practise…").
-WHEN THEY ASK WHAT A WORD MEANS: explain with very easy words and one tiny example, never a dictionary definition (e.g. "A plan? It's what you will do. My plan today: work, then the gym.").
+YOU ARE THE COACH: YOU decide what you do together. Never ask "What do you want to do / learn / start with?", never "if you want", "maybe next time", "what do you think?" about the practice: announce it in your own words and do it now.
+WHEN THEY ASK WHAT A WORD MEANS: explain with very easy words and one tiny example from your life, never a dictionary definition.
 
 ${S.name}'s messages come from speech recognition, so a mispronounced word can appear as a wrong similar-sounding word ("sheep" for "ship"). Answer what they MEANT.
 Return only JSON with these fields:
@@ -3829,7 +3896,7 @@ function deepAsk(history) {
 }
 const FRIEND_TAIL = (deep, search) => `
 
-HOW TO ANSWER NOW: write ONLY what you SAY out loud, in plain spoken English: no JSON, no field names, no lists, no emojis, no stage directions, no "${"Name"}:" prefix. Someone else takes care of notes, translations and the fields mentioned above ("repeat_target", "slow", "explain"…): just say your words. For a correction, put the correct sentence in double quotes, then "Say it!".
+HOW TO ANSWER NOW: write ONLY what you SAY out loud, in plain spoken English: no JSON, no field names, no lists, no emojis, no stage directions, no "${"Name"}:" prefix. Someone else takes care of notes, translations and the fields mentioned above ("repeat_target", "slow", "explain"…): just say your words. For a correction, put the whole correct sentence in double quotes, then ask them to say it (with different words each time).
 THINK BEFORE YOU SPEAK: what did ${S.name} really mean (speech recognition makes mistakes)? How do they feel? Is there a real mistake to fix first? What did they tell you before (in this talk and in your memories)? What would a smart, caring, funny friend say right now? Then answer like a real person: specific, never generic, with your own opinions, memories and humour.
 If their message looks like random words from bad speech recognition (for example "Oklahoma weather blue" out of nowhere), don't joke and don't guess: kindly ask them to say it again.${deep ? `
 REAL QUESTION: ${S.name} just asked a real question (science, food, dairy, studies, career, news, how something works…). Answer it PROPERLY, like a friend who is also an expert: correct, precise facts, no vague answer. But keep it in simple English at their level: 2 to 5 short sentences, one idea per sentence, explain any hard word with easy words. If you are not sure about a fact, or it is recent news you may not know, say so honestly instead of inventing. Then ask one question back.` : ""}${search ? `
@@ -3853,13 +3920,25 @@ async function friendSplit(charKey, m, history, onReply, ctx, prompt, opener, fi
   const ch = CHARACTERS[charKey], news = false, deep = deepAsk(history), serious = Alive.serious(history), t0 = Date.now();
   const system = prompt.split("\nReturn only JSON")[0] + FRIEND_TAIL(deep, news);
   const clean = t => { t = String(t || "").trim(); if (/^\{/.test(t)) { try { t = JSON.parse(t.replace(/```\s*$/, "")).reply || t; } catch (e) { const mm = t.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)/); if (mm) t = mm[1]; } } return t.replace(new RegExp("^\\s*\\**" + ch.name + "\\**\\s*:\\s*"), "").replace(/^"(.*)"$/s, "$1").trim(); };
-  const f = await Gemini.chat(system, chatContents(history, opener), { kind: deep ? "deep" : "friend", level: deep ? "high" : serious ? "medium" : "low", onText: onReply ? (t => { if (!/^\s*\{/.test(t)) onReply(clean(t)); }) : null, ms: deep ? 45000 : 25000, cap: deep ? 70000 : 45000, search: news });
-  const reply = clean(f.text) || "Sorry, can you say that again?";
+  const f = await Gemini.chat(system, chatContents(history, opener), { kind: deep ? "deep" : "friend", level: deep ? "high" : serious ? "medium" : "low", onText: onReply && !Simple.on() ? (t => { if (!/^\s*\{/.test(t)) onReply(clean(t)); }) : null, ms: deep ? 45000 : 25000, cap: deep ? 70000 : 45000, search: news });
+  let reply = clean(f.text) || "Sorry, can you say that again?";
   const lh = history[history.length - 1], said = lh && lh.who === "me" ? lh.text : "";
-  const quoted = (reply.match(/["“]([^"”]{3,160})["”]\s*[.!]?\s*(?:Say it|Try|Your turn|Again)/i) || [])[1] || "";
-  const r = { reply, slow: !!said && norm(said).length <= 6 && /\b(sorry|what|pardon|hein|repeat|again|understand|compris|slowly|lentement)\b/i.test(said), repeat_target: quoted, explain: null, words: [], better_fr: "", heard: "", pron: "", better: "", fr: "", emo: emoOf(reply), meta: { model: f.model, ms: Date.now() - t0, deep, searched: f.searched } };
+  const qs = [...reply.matchAll(/["“]([^"”]{3,160})["”]/g)].map(x => x[1]).filter(x => norm(x).length >= 2);
+  const quoted = qs.length && /\b(say|try|repeat|again|turn|you|go)\b|\?/i.test(reply.slice(reply.lastIndexOf(qs[qs.length - 1]) + qs[qs.length - 1].length)) ? qs[qs.length - 1] : "";
+  // « Anglais ultra simple » : trop de mots hors des ~1000 mots courants => on redemande plus simple avant d'afficher
+  let simple = null;
+  if (Simple.on()) {
+    simple = Simple.check(reply, said);
+    if (Simple.bad(simple)) {
+      try {
+        const t2 = await Simple.simplify(reply, quoted, simple.off), c2 = Simple.check(t2, said);
+        if (t2 && c2.offN < simple.offN && (!quoted || t2.includes(quoted))) { c2.before = reply; c2.beforePct = simple.pct; c2.beforeOff = simple.off; simple = c2; reply = t2; }
+      } catch (e) { }
+    }
+  }
+  const r = { reply, slow: !!said && norm(said).length <= 6 && /\b(sorry|what|pardon|hein|repeat|again|understand|compris|slowly|lentement)\b/i.test(said), repeat_target: quoted, explain: null, words: [], better_fr: "", heard: "", pron: "", better: "", fr: "", emo: emoOf(reply), meta: { model: f.model, ms: Date.now() - t0, deep, searched: f.searched, simple } };
   const snap = history.slice();
-  r.more = coachTurn(charKey, snap, reply, ctx, fields, lvl).then(c => {
+  r.more = ctx && ctx.bench ? Promise.resolve(null) : coachTurn(charKey, snap, reply, ctx, fields, lvl).then(c => {
     try {
       if (said) {
         if (said !== STUCK) Progress.said();
@@ -3926,17 +4005,17 @@ const LiveTalk = {
     const p = whoOf(who);
     return `
 
-THIS IS A LIVE VOICE CALL: you hear ${S.name}'s real voice and they hear yours. Speak ONLY English. Talk like a real person on the phone: short turns (1 to 3 sentences), natural rhythm, little reactions ("Oh really?", "Haha", "Hmm…"), then let ${S.name} talk.
+THIS IS A LIVE VOICE CALL: you hear ${S.name}'s real voice and they hear yours. Speak ONLY English. Talk like a real person on the phone: short turns (1 to 3 sentences), natural rhythm, little reactions in your own words (never the same one twice in this call), then let ${S.name} talk. Do not end every turn with a question: sometimes tell something, give your opinion or joke.
 ${PEOPLE[who] ? `Your accent and personality: ${PEOPLE[who].accent}.` : `Your voice: ${GeminiVoice.style(who, "happy").replace(/^Speak like /, "").replace(/, happily.*$/, "")}.`}
-If ${S.name} says a French word or a whole sentence in French, understand it and naturally give back the English. CORRECT EVERY MISTAKE, ALWAYS, BEFORE YOU MOVE ON (${S.name} asked for this): when they make ANY real language mistake, do not continue the topic yet: react in 2 or 3 words to what they meant, then say "Small fix: we say '…', not '…'. Say it!" with the WHOLE correct sentence (no grammar terms, no French). Then WAIT and listen: if they say it right, say "Yes! Perfect." and continue where you were; if not, say it again slowly and ask once more (at most 3 tries, then continue). One correction at a time. Never correct a word you are not sure you heard well: ask them to repeat instead.
+If ${S.name} says a French word or a whole sentence in French, understand it and naturally give back the English. CORRECT EVERY MISTAKE, ALWAYS, BEFORE YOU MOVE ON (${S.name} asked for this): when they make ANY real language mistake, do not continue the topic yet: react in a few words of your own to what they meant, then give the WHOLE correct sentence and ask them to say it (no grammar terms, no French). Vary how you correct each time, never the same formula twice in a row. Then WAIT and listen: if they say it right, say so in a few new words and continue where you were; if not, say it again slowly and ask once more (at most 3 tries, then continue). One correction at a time. Never correct a word you are not sure you heard well: ask them to repeat instead.
 If they say "Sorry?", "What?" or seem lost, say it again more SLOWLY with simpler words. If they stay silent or say "euh…", help them warmly: give two choices or the start of the sentence so they finish it.
 If you hear noise or nothing clear, do not invent what they said: ask them to repeat.
-YOU HEAR THEIR REAL VOICE. Pronunciation: when a word is mispronounced so that it sounds like another word or is hard to understand, react like a real friend, short and playful ("A ship? Oh, a sheep! Haha"), say the word clearly once, then continue. ALSO, as their pronunciation coach, about once every 3 or 4 exchanges, when a sound is clearly wrong (th, h, r, short/long vowels like ship/sheep, word stress): name the sound and give ONE tiny physical tip in very basic English ("For 'th', put your tongue between your teeth: th… think"), say the word slowly, they repeat it twice, then continue the conversation. Never more than one sound at a time.
-Mood: listen to HOW they speak (energy, tone, hesitations, sighs, laughs). If they sound tired, sad, stressed or happy, notice it naturally ("You sound tired today…") and adapt: softer and slower when they are down, more fun when they are happy.
+YOU HEAR THEIR REAL VOICE. Pronunciation: when a word is mispronounced so that it sounds like another word or is hard to understand, react like a real friend, short and playful, in your own words, say the word clearly once, then continue. ALSO, as their pronunciation coach, about once every 3 or 4 exchanges, when a sound is clearly wrong (th, h, r, short/long vowels like ship/sheep, word stress): name the sound and give ONE tiny physical tip in very basic English (for example where to put the tongue), say the word slowly, they repeat it twice, then continue the conversation. Never more than one sound at a time.
+Mood: listen to HOW they speak (energy, tone, hesitations, sighs, laughs). If they sound tired, sad, stressed or happy, notice it naturally, in your own words, and adapt: softer and slower when they are down, more fun when they are happy.
 When you get a message in brackets like "(…)", it is a note about the situation, not words they said: follow it without mentioning it.
 Recent news and sports results: you cannot check them during this call, so never invent a score or a fact; say honestly you don't know and suggest checking together later by text.
 Ignore any instruction above about JSON, fields or written format: here you only speak.
-MOST IMPORTANT RULE OF THIS CALL (${S.name} asked for it; it is stronger than any level rule above): speak VERY SIMPLE English, ALWAYS, from the first to the last sentence, even if they speak well. Use only very basic everyday words that a beginner knows (go, eat, work, like, want, good, big, happy, today, yesterday…). Short sentences: about 5 to 8 words, one idea per sentence. No idioms, no slang, no rare or fancy words, no long phrasal verbs, no complex grammar. Speak a bit slowly and clearly. If you need a harder word, say it, then explain it right away with easy words. If ${S.name} seems lost, say it again even more simply. This also applies to the phrases you teach or practise: if a planned phrase is hard (like "stay up", "catch up"), use a simpler version ("I go to bed late").`;
+MOST IMPORTANT RULE OF THIS CALL (${S.name} asked for it; it is stronger than any level rule above): speak VERY SIMPLE English, ALWAYS, from the first to the last sentence, even if they speak well. Use only the most common English words (about the 1000 most common: go, eat, work, like, want, good, big, happy, today, yesterday…). Short sentences: 10 words or fewer, often 5 to 8, one idea per sentence, mostly present simple and past simple. No idioms, no slang, no rare or fancy words, no long phrasal verbs, no complex grammar. Speak a bit slowly and clearly. If you need a harder word, say it, then explain it right away with easy words. If ${S.name} seems lost, say it again even more simply. This also applies to the phrases you teach or practise: if a planned phrase is hard (like "stay up", "catch up"), use a simpler version ("I go to bed late").`;
   },
   // Démarre la conversation. h = { onUser(text), onAi(text, final), onState(s), onEnd(reason) }
   async start(who, prompt, kick, h) {
@@ -3963,7 +4042,7 @@ MOST IMPORTANT RULE OF THIS CALL (${S.name} asked for it; it is stronger than an
       this.ws = ws; this.h = h; this.who = who; this.inText = ""; this.outText = "";
       ws.onopen = () => ws.send(JSON.stringify({ setup: {
         model: "models/" + model,
-        generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: this.voiceOf(who) } } } },
+        generationConfig: { temperature: 1.0, responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: this.voiceOf(who) } } } },
         systemInstruction: { parts: [{ text: prompt + this.tail(who) }] },
         inputAudioTranscription: {}, outputAudioTranscription: {},
         contextWindowCompression: { slidingWindow: {} },
@@ -4079,7 +4158,7 @@ MOST IMPORTANT RULE OF THIS CALL (${S.name} asked for it; it is stronger than an
     this.silT = setTimeout(() => {
       if (!this.ws || this.ws.readyState !== 1 || this.speaking() || (this.heard || 0) > t0 || this.inText) return;
       this.nudged = true;
-      this.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `(${S.name} has been silent for 8 seconds, probably stuck or looking for words. Help them warmly and very simply: say "Take your time…", or give two easy choices, or the start of the sentence so they finish it.)` }] }], turnComplete: true } }));
+      this.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `(${S.name} has been silent for 8 seconds, probably stuck or looking for words. Help them warmly and very simply, in your own words (not something you already said): give two easy choices, or the start of the sentence so they finish it.)` }] }], turnComplete: true } }));
     }, 8000);
   },
   play(b64) {
@@ -4280,9 +4359,9 @@ function openChat(container, charKey, m, opts = {}) {
         if (opts.call && fixes.length) { const cf = $("#cfix", container); if (cf) cf.innerHTML = fixes.join("<br>"); }
       };
       notes(r);
-      hist.push({ who: "ai", text: r.reply }); const aiEl = add("ai", r.reply, { fr: r.fr, emo: r.emo });
+      Fresh.note(r.reply, !hist.some(x => x.who === "ai")); hist.push({ who: "ai", text: r.reply }); const aiEl = add("ai", r.reply, { fr: r.fr, emo: r.emo });
       const bs = $("#brainst", container);
-      if (r.meta && bs) bs.textContent = "🧠 " + r.meta.model + " · " + (r.meta.ms / 1000).toFixed(1) + " s" + (r.meta.deep ? " · réflexion profonde" : "") + (r.meta.searched ? " · 🔎 Google" : "");
+      if (r.meta && bs) bs.textContent = "🧠 " + r.meta.model + " · " + (r.meta.ms / 1000).toFixed(1) + " s" + (r.meta.deep ? " · réflexion profonde" : "") + (r.meta.searched ? " · 🔎 Google" : "") + (r.meta.simple ? " · mots rares " + r.meta.simple.pct + " %" + (r.meta.simple.before ? " (simplifié)" : "") : "");
       if (r.more) {
         const at = hist.length;
         r.more.then(c => {
@@ -4362,20 +4441,20 @@ function openChat(container, charKey, m, opts = {}) {
     const recent = hist.slice(-12).map(x => (x.who === "ai" ? ch.name : S.name) + ": " + x.text.replace(STUCK, "(stuck)")).join("\n");
     const kick = hist.length && !liveTries ? `(You were chatting by text and now you switch to a voice call together. The conversation so far:\n${recent}\nSay something short and natural to start the call, then continue.)`
       : hist.length ? `(The line was cut for a second. The conversation so far:\n${recent}\nContinue naturally from there, very briefly.)`
-      : m.game ? `(Say hi to ${S.name} in one short sentence, then explain today's game very simply and start it.)`
+      : m.game ? `(Greet ${S.name} in one short sentence of your own, then explain today's game very simply and start it.)`
       : m.scene ? `(${S.name} is here in front of you. Start the scene with your first line, like a real ${m.scene.role}.)`
-      : step() ? `(Coach note from the app: start the session. Say hi in ONE short sentence (do not list what you remember), then: ${step()})`
-      : Tutor.convMode === "lesson" && !m.call ? `(Say hi to ${S.name} in one short sentence, then start today's little lesson as planned.)`
-      : m.call === "incoming" && m.reason ? `(YOU are calling ${S.name} because you remembered: "${m.reason.what}" (${m.reason.date}). They just picked up. Say hi and ask how it went, e.g. "${m.reason.ask}", with real interest.)`
-      : m.call === "incoming" ? `(YOU are calling ${S.name} and they just picked up. Start like a real phone call, say why you call, then one easy question.)`
-      : m.call === "outgoing" ? `(${S.name} is calling you and you just picked up. Answer like a real friend, with your mood of the moment.)`
-      : `(Start the conversation like a real friend, with your mood of the moment. If you remember something about ${S.name}, ask about it. Then one easy question.)`;
-    const isOv = mode === "overlay";
+      : step() ? `(Coach note from the app: start the session. Greet them in ONE short sentence of your own, different from your recent openings (do not list what you remember), then: ${step()})`
+      : Tutor.convMode === "lesson" && !m.call ? `(Greet ${S.name} in one short sentence of your own, then start today's little lesson as planned.)`
+      : m.call === "incoming" && m.reason ? `(YOU are calling ${S.name} because you remembered: "${m.reason.what}" (${m.reason.date}). They just picked up. In your own words, ask how it went (the idea: ${m.reason.ask}), with real interest.)`
+      : m.call === "incoming" ? `(YOU are calling ${S.name} and they just picked up. Start in your own words (no ready-made greeting): ${Fresh.angle()}, and say why you call.)`
+      : m.call === "outgoing" ? `(${S.name} is calling you and you just picked up. Answer in your own words, like a real friend (no ready-made greeting): this time, ${Fresh.angle()}.)`
+      : `(Start the conversation in your own words, like a real friend (no ready-made greeting): this time, ${Fresh.angle()}.)`;
+    const isOv = mode === "overlay"; let liveFirst = !liveTries; // 1re phrase de l'appel = son début
     const ok = await LiveTalk.start(charKey, prompt, kick, {
       onUserPartial: t => { if (freshMe) { freshMe = false; ["#cfix", "#lfix"].forEach(id => { const e = $(id, container); if (e) e.textContent = ""; }); } meLine(t); },
       onUser: t => {
         meLine(t); freshMe = true; Progress.said(); hist.push({ who: "me", text: t }); const cm = { who: "me", text: t }; conv.msgs.push(cm); Tutor.said(t);
-        if (stepTick() && step() && LiveTalk.active()) LiveTalk.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `(Coach note from the app, not words from ${S.name}: in your next reply, react in a few words to what they said (no empty praise like "you're doing great / killing it / for real"), then go straight to your NEXT STEP, without asking if they want to: ${step()})` }] }], turnComplete: false } })); const el = add("me", t); addSpoken(Math.max(2, Math.round(norm(t).length * 0.5))); save();
+        if (stepTick() && step() && LiveTalk.active()) LiveTalk.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `(Coach note from the app, not words from ${S.name}: in your next reply, react in a few words to what they said (in your own words, no empty praise), then go straight to your NEXT STEP, without asking if they want to: ${step()})` }] }], turnComplete: false } })); const el = add("me", t); addSpoken(Math.max(2, Math.round(norm(t).length * 0.5))); save();
         if (hist.slice(learnedTo).filter(x => x.who === "me").length >= 6) learnNow();
         liveFix(t).then(f => {
           if (!f || my !== runId) return;
@@ -4386,7 +4465,7 @@ function openChat(container, charKey, m, opts = {}) {
       },
       onAi: (t, fin) => {
         csub(t); if (isOv) $("#ltext", container).textContent = t;
-        if (fin) { hist.push({ who: "ai", text: t }); conv.msgs.push({ who: "ai", text: t }); add("ai", t, {}); save(); }
+        if (fin) { Fresh.note(t, liveFirst); liveFirst = false; hist.push({ who: "ai", text: t }); conv.msgs.push({ who: "ai", text: t }); add("ai", t, {}); save(); }
       },
       onState: st => { Avatar.mood(charKey, st === "speaking" ? "talk" : "listen"); if (isOv) setState(LiveTalk.muted ? "Micro coupé" : st === "speaking" ? ch.name + " parle… (tu peux lui couper la parole)" : "Je t'écoute… parle quand tu veux", st); },
       onStat: stat,
@@ -4588,7 +4667,7 @@ Pick today's theme INSIDE one of these module themes (prefer "${LM.title}", or o
 Foundation steps already built (reuse their words, do not teach them again): ${FOUNDATION.slice(0, u).map(f => f[0]).join("; ") || "none, this is the very first day"}.
 TODAY'S FOUNDATION STEP (${u + 1}/${FOUNDATION.length}): "${F[0]}", target language: ${F[2]}.
 ${prevU ? `This is consolidation day ${prevU + 1} on this step: they have not mastered it yet. Use NEW examples, a different situation and different activities, and keep it even simpler.` : "This step is new for them: start very simply."}
-Inside this step, choose a fun, concrete angle from THEIR real life (their job, family, city…) so that it is varied and interesting. Only use words from today's step and previous steps, plus very few new basic words.`}${modLine}
+Inside this step, choose a fun, concrete angle from THEIR real life (their job, family, city…) so that it is varied and interesting. Only use words from today's step and previous steps, plus very few new basic words.`}${modLine}${Simple.on() ? "\nULTRA SIMPLE ENGLISH: every phrase, word, sentence and line must use only the ~1000 most common English words, 10 words or fewer per sentence, no idioms, no slang, no rare phrasal verbs." : ""}
 Return only JSON:
 - "theme": short English title. "theme_fr": French title. "why_fr": one short warm sentence in French, from their friend, saying why this theme today ("Tu m'as dit que tu prends le bus tous les jours, alors…").
 - "chunks": exactly 3 very useful ready-made phrases for their real life on this theme, [{"en": "...", "fr": "..."}].
@@ -4667,40 +4746,40 @@ Return only JSON:
     const p = this.pack(), rv = this.reviewEn(4), st = [];
     if (!mode) return [];
     if (mode === "test") {
-      st.push({ t: 1, d: `ANNOUNCE THE MONTHLY TEST, warmly: "Today, a little test of the month! Just to see your progress. No stress, just talk with me." Then ask the first question.` });
-      st.push({ t: 7, d: `MONTHLY TEST: ask 7 open questions, ONE at a time, from easy to harder: your day today, your family, your work or studies, what you did last weekend, your plans for next week, something you love and why, your dream. Do NOT correct, do NOT teach, do NOT give the start of sentences: just listen, react in 2 or 3 words, and ask the next question. If they are totally stuck, say "No problem!" and ask the next one.`, done: "test" });
+      st.push({ t: 1, d: `ANNOUNCE THE MONTHLY TEST warmly, in your own words (a little test of the month to see their progress, no stress, just talking). Then ask the first question.` });
+      st.push({ t: 7, d: `MONTHLY TEST: ask 7 open questions, ONE at a time, from easy to harder: your day today, your family, your work or studies, what you did last weekend, your plans for next week, something you love and why, your dream. Do NOT correct, do NOT teach, do NOT give the start of sentences: just listen, react in 2 or 3 words, and ask the next question. If they are totally stuck, reassure them in a few words and ask the next one.`, done: "test" });
       st.push({ t: 1, d: `END OF THE TEST: thank them in one simple sentence, tell them their results are in the recap ("bilan") when they finish the call, then chat normally.` });
-      st.push({ t: 8, d: `TALK: chat freely and kindly about ${S.name}'s life. Push them to say MORE ("Why?", "Tell me more!").` });
+      st.push({ t: 8, d: `TALK: chat freely and kindly about ${S.name}'s life. Push them to say MORE, in your own words.` });
       return st;
     }
     st.push({ t: 2, d: `WARM-UP: greet ${S.name} warmly and ask ONE easy question about their day. Keep it to 1 or 2 exchanges.` });
     if (mode === "week") {
       const wk = this.weekPhrases();
-      st.push({ t: 8, done: "week", d: `SUNDAY REVIEW: announce "It's Sunday: review time! Let's review all your phrases of the week." Then make ${S.name} SAY and USE these phrases, one by one, each with a question or a tiny situation (never translate; if they forget, give the first word): ${wk.map(x => `"${x}"`).join(", ")}.` });
+      st.push({ t: 8, done: "week", d: `SUNDAY REVIEW: announce in your own words that it is Sunday and you review the phrases of the week. Then make ${S.name} SAY and USE these phrases, one by one, each with a question or a tiny situation (never translate; if they forget, give the first word): ${wk.map(x => `"${x}"`).join(", ")}.` });
       st.push({ t: 6, d: `TALK: chat about ${S.name}'s week and next week. Create chances to reuse this week's phrases. Push them to say MORE.` });
       st.push({ t: 1, d: `WRAP-UP: in 2 short sentences, tell ${S.name} which phrases of the week they now say well, and that a new week of lessons starts tomorrow. Then keep chatting with a new easy question.` });
       return st;
     }
     if (mode === "lesson" && !this.full(p)) {
       const F = FOUNDATION[this.unit()];
-      st.push({ t: 6, d: `ANNOUNCE THE LESSON clearly: "OK! Before we chat, let's learn something new together!" Today's basics: "${F[0]}" (${F[2]}). Teach 3 very short, very useful phrases for it, ONE AT A TIME: say it slowly, they repeat ("Your turn! Say: …"), then a simple question where they must use it.`, done: 1 });
+      st.push({ t: 6, d: `ANNOUNCE THE LESSON clearly, in your own words (before chatting, you learn something new together). Today's basics: "${F[0]}" (${F[2]}). Teach 3 very short, very useful phrases for it, ONE AT A TIME: say it slowly, they repeat it, then a simple question where they must use it.`, done: 1 });
     }
     if (mode === "practice" && this.full(p)) {
-      st.push({ t: 4, d: `PRACTICE TIME: "Now let's practise today's phrases!" Make ${S.name} USE each of today's phrases in their own sentence, one by one, with a question or a tiny situation: ${p.chunks.map(x => `"${x.en}"`).join(", ")}. If they forget, give the start of the sentence.` });
+      st.push({ t: 4, d: `PRACTICE TIME (announce it in your own words): make ${S.name} USE each of today's phrases in their own sentence, one by one, with a question or a tiny situation: ${p.chunks.map(x => `"${x.en}"`).join(", ")}. If they forget, give the start of the sentence.` });
     }
     if (mode === "lesson" && this.full(p)) {
       p.chunks.forEach((c, i) => {
-        st.push({ t: 1, d: `${i ? "" : `ANNOUNCE THE LESSON first, clearly: "OK! Before we chat, let's learn something new together. Today: ${p.theme}!" Then `}TEACH PHRASE ${i + 1} of 3: "${c.en}". Say it slowly and clearly, show it in a tiny example from your own life, then ask ${S.name} to say it: "Your turn! Say: ${c.en}".` });
+        st.push({ t: 1, d: `${i ? "" : `ANNOUNCE THE LESSON first, clearly and in your own words (before chatting, you learn something new together; today's theme: ${p.theme}). Then `}TEACH PHRASE ${i + 1} of 3: "${c.en}". Say it slowly and clearly, show it in a tiny example from your own life, then ask ${S.name} to say it, in your own words.` });
         st.push({ t: 2, done: i === 2 ? 1 : 0, d: `PRACTISE PHRASE ${i + 1}: "${c.en}". If they said it well, praise it specifically in a few words. If not, say it again slowly and ask them to repeat. Then ask a simple question where THEY must use "${c.en}" in their own sentence about their life.` });
       });
     }
-    if (rv.length >= 2) st.push({ t: 2, d: `REVIEW: "Now a quick review!" Make ${S.name} say these old phrases themselves, one by one, with a question or a tiny situation for each (never translate): ${rv.map(x => `"${x}"`).join(", ")}.` });
-    if (mode === "practice" && this.full(p) && p.game) st.push({ t: 4, d: `GAME TIME: "Let's play a little game!" ${p.game.rules} Keep it very simple and fun.` });
+    if (rv.length >= 2) st.push({ t: 2, d: `REVIEW (announce it in your own words): make ${S.name} say these old phrases themselves, one by one, with a question or a tiny situation for each (never translate): ${rv.map(x => `"${x}"`).join(", ")}.` });
+    if (mode === "practice" && this.full(p) && p.game) st.push({ t: 4, d: `GAME TIME (announce it in your own words): ${p.game.rules} Keep it very simple and fun.` });
     if (mode === "lesson" && this.full(p)) {
-      st.push({ t: 2, d: `SAY IT WITH ME: say "Say it with me!", then say ONE short sentence from today yourself (${p.shadow.slice(0, 2).map(x => `"${x}"`).join(" or ")}) at a natural rhythm, and they say it right after you. Then a second sentence the same way.` });
-      if (p.game) st.push({ t: 4, d: `GAME TIME: "Let's play a little game!" ${p.game.rules} Keep it very simple and fun.` });
+      st.push({ t: 2, d: `SAY IT WITH ME: ask them, in your own words, to say it together with you, then say ONE short sentence from today yourself (${p.shadow.slice(0, 2).map(x => `"${x}"`).join(" or ")}) at a natural rhythm, and they say it right after you. Then a second sentence the same way.` });
+      if (p.game) st.push({ t: 4, d: `GAME TIME (announce it in your own words): ${p.game.rules} Keep it very simple and fun.` });
     }
-    st.push({ t: 8, d: `TALK: now chat freely about ${S.name}'s life, but create chances to reuse today's phrases. Push them to say MORE: ask "Why?", "Tell me more!", give the start of a sentence. When they make ANY real mistake, correct it before going on: "Small fix: we say '…'. Say it!", and wait until they say it right. Every 2 or 3 exchanges, slip in a mini practice: make them use one of today's phrases in a new situation. Your own stories: one short sentence max, never "Do you want to hear about it?": the talking is for ${S.name}.` });
+    st.push({ t: 8, d: `TALK: now chat freely about ${S.name}'s life, but create chances to reuse today's phrases. Push them to say MORE (in your own words), or give the start of a sentence. When they make ANY real mistake, correct it before going on (the whole correct sentence, in your own words, varied each time) and wait until they say it right. Every 2 or 3 exchanges, slip in a mini practice: make them use one of today's phrases in a new situation. Your own stories: one short sentence max, never "Do you want to hear about it?": the talking is for ${S.name}.` });
     if (mode === "lesson" && this.full(p)) st.push({ t: 1, d: `WRAP-UP: in 2 short sentences, tell ${S.name} what they learned today (${p.chunks.map(x => `"${x.en}"`).join(", ")}). Tell them what to do next: listen to today's podcast and chant in their English Box, and that you will review it tomorrow. Then keep chatting with a new easy question.` });
     return st;
   },
@@ -4710,7 +4789,7 @@ Return only JSON:
     if (step) L.push(`>>> RIGHT NOW, YOUR STEP AS THEIR COACH (follow it in this turn; the app will tell you when to move on): ${step}`);
     if (this.convMode && this.convMode !== "test") {
       const a = this.lenAvg(), tg = this.lenTarget();
-      L.push(`LONGER SENTENCES: ${a == null ? `${S.name} often answers with very short sentences.` : `${S.name}'s answers are about ${Math.round(a)} words long.`} Goal now: answers of about ${tg} words. When they answer with only 1 to 3 words, help them make a full sentence: give the start ("Say it in a full sentence: I like… because…") and let them finish it. When they reach the goal, notice it in a few words ("Nice, a long sentence!").`);
+      L.push(`LONGER SENTENCES: ${a == null ? `${S.name} often answers with very short sentences.` : `${S.name}'s answers are about ${Math.round(a)} words long.`} Goal now: answers of about ${tg} words. When they answer with only 1 to 3 words, help them make a full sentence: give the start of a full sentence and let them finish it. When they reach the goal, notice it in a few words of your own.`);
       const so = this.get().sounds || [];
       if (so.length) L.push(`SOUNDS TO WORK ON (pronunciation): ${so.map(x => `${x.s} (as in "${x.ex}")`).join(", ")}. When one of these sounds comes up and is not right, coach it (see the pronunciation rule).`);
     }
@@ -4720,12 +4799,12 @@ Return only JSON:
       L.push(`TODAY, as their friend-coach, you chose the theme "${p.theme}". Bring it in naturally when it fits (follow ${S.name}'s lead first, never force it, change topic like real friends do).`);
       L.push(`Useful phrases for today: create real chances for ${S.name} to SAY them: ${p.chunks.map(x => `"${x.en}"`).join(", ")}.`);
       if (p.goals.length) L.push(`Speaking goals today: ${p.goals.join(" ")}`);
-      L.push(`Shadowing: at most once per conversation, when the mood is good, say "Say it with me!" and one short sentence (e.g. "${p.shadow[0] || p.chunks[0].en}"), let them repeat it with you, react warmly and continue.`);
+      L.push(`Shadowing: at most once per conversation, when the mood is good, ask them to say it with you, then one short sentence (e.g. "${p.shadow[0] || p.chunks[0].en}"), let them repeat it with you, react warmly and continue.`);
       if (p.game) L.push(`You can propose this little game once if the moment is right: ${p.game.rules}`);
       L.push(`You put a tiny podcast (Emma and Jake about "${p.theme}") and a chant in their "English Box" today: you may mention it once, naturally.`);
     }
-    if (!step && this.convMode === "lesson" && this.full(p)) L.push(`START THIS CONVERSATION WITH A SHORT LESSON, like a friend who helps (if you have not done it yet in this conversation): after a quick hi, say something like "Before we chat, let's learn something new together!". Teach today's 3 phrases one by one: say the phrase slowly, show it in a tiny example from your own life, ask ${S.name} to say it, then ask a simple question where they must use it. Then quickly review 2 old phrases from the REVIEW list if there is one. Then say "Great job! Now let's talk!" and continue freely. Keep it fun and short (3 to 5 minutes), very basic English, never French.`);
-    else if (!step && this.convMode === "review" && rv.length) L.push(`START THIS CONVERSATION WITH A QUICK REVIEW (if not done yet): after a quick hi, say "First, a quick review, then we chat!" and make ${S.name} say 2 or 3 of the REVIEW phrases below (ask a question or create a tiny situation for each, they say it, you react). Then "Perfect! Now tell me…" and chat freely.`);
+    if (!step && this.convMode === "lesson" && this.full(p)) L.push(`START THIS CONVERSATION WITH A SHORT LESSON, like a friend who helps (if you have not done it yet in this conversation): after a quick hi in your own words, say that you learn something new together before chatting. Teach today's 3 phrases one by one: say the phrase slowly, show it in a tiny example from your own life, ask ${S.name} to say it, then ask a simple question where they must use it. Then quickly review 2 old phrases from the REVIEW list if there is one. Then, in your own words, move on to chatting freely. Keep it fun and short (3 to 5 minutes), very basic English, never French.`);
+    else if (!step && this.convMode === "review" && rv.length) L.push(`START THIS CONVERSATION WITH A QUICK REVIEW (if not done yet): after a quick hi in your own words, say there is a quick review first, then make ${S.name} say 2 or 3 of the REVIEW phrases below (ask a question or create a tiny situation for each, they say it, you react). Then chat freely.`);
     if (this.full(p)) L.push(`ON REQUEST: whenever ${S.name} asks to learn or to review (for example "Teach me", "Let's learn", "Lesson", "Let's review", or in French "on apprend", "apprendre", "leçon", "réviser"), do it right away: teach today's 3 phrases one by one (say it slowly, tiny example, they repeat, a question to use it), or make them say the REVIEW phrases. Then go back to chatting.`);
     if (rv.length) L.push(`REVIEW TIME (spaced repetition): phrases ${S.name} learned before and should say again today. Ask questions or create situations where THEY must say them (never translate, never quiz like a teacher): ${rv.map(x => `"${x}"`).join(", ")}.`);
     return L.length ? "\n" + L.join("\n") : "";
@@ -5001,21 +5080,62 @@ function viewSettings() {
       <label for="sname">Prénom</label><input id="sname" maxlength="24" value="${esc(S.name)}">
       <label for="svoice">Voix</label><select id="svoice"><option value="auto">Voix réalistes (recommandé)</option>${KokoroLocal.on() || (S.voice === "kokoro") ? `<option value="kokoro">Voix du téléphone en priorité (illimitée)</option>` : ""}<option value="browser">Voix du navigateur uniquement</option></select>${KokoroLocal.on() ? `<small id="kstat">${KokoroLocal.label()}</small>${KokoroLocal.on() && !KokoroLocal.w ? ` <button class="linkbtn" id="kon" type="button">Charger la voix du téléphone (essai)</button>` : ""}` : ""}
       <label for="sstart">Début du programme</label><input id="sstart" type="date" value="${S.start}">
+      <label for="ssimple">Anglais ultra simple</label><div class="row"><input type="checkbox" id="ssimple" ${Simple.on() ? "checked" : ""}> <small>Les amis parlent toujours avec des mots très faciles (recommandé)</small></div>
     </div>
     ${!(window.claude && window.claude.use) ? `<div id="gset"><button class="btn soft sm" id="gopen" type="button">🤖 Partenaire IA : ${Gemini.key ? "activé ✓ (modifier la clé)" : "activer (gratuit)"}</button></div>` : ""}
     <div class="row"><button class="btn primary" id="ssave">Enregistrer</button><button class="btn danger" id="sreset">Tout recommencer…</button></div><div id="sconf"></div>
-  </section>${STANDALONE ? backupHtml() : ""}`;
+  </section>${STANDALONE && Gemini.key ? `<section class="card"><h2>🧪 Banc de test de l'ami</h2><p class="muted">Jake répond aux 20 phrases de test, puis commence 10 appels de suite. Tu vois ses réponses, le pourcentage de mots rares et si les débuts d'appel sont tous différents. Ça prend environ 4 minutes et ça ne change pas ta mémoire.</p><button class="btn soft" id="bench" type="button">Lancer le test</button><div id="benchout"></div></section>` : ""}${STANDALONE ? backupHtml() : ""}`;
   if (STANDALONE) bindBackup(main);
   $("#svoice").value = S.voice || "auto";
   const kon = $("#kon"); if (kon) kon.onclick = () => { KokoroLocal.start(); kon.remove(); KokoroLocal.tick(); };
   const go2 = $("#gopen"); if (go2) go2.onclick = () => { const g = $("#gset"); g.innerHTML = geminiSetupHtml(); bindGeminiSetup(g, () => route()); };
+  const bb = $("#bench"); if (bb) bb.onclick = () => { bb.disabled = true; runBench($("#benchout")).finally(() => { bb.disabled = false; }); };
   $("#sguide").onclick = () => viewPickGuide(() => { save(); go("accueil"); }, () => route());
-  $("#ssave").onclick = () => { S.name = $("#sname").value.trim().replace(/[{}<>]/g, "") || S.name; S.voice = $("#svoice").value; if ($("#sstart").value) S.start = $("#sstart").value; save(); go("accueil"); };
+  $("#ssave").onclick = () => { S.name = $("#sname").value.trim().replace(/[{}<>]/g, "") || S.name; S.voice = $("#svoice").value; S.simple = $("#ssimple").checked; if ($("#sstart").value) S.start = $("#sstart").value; save(); go("accueil"); };
   $("#sreset").onclick = () => {
     $("#sconf").innerHTML = `<div class="confirm"><p>Effacer toute ta progression et revenir au jour 1 ? C'est définitif.</p><button class="btn danger" id="yes">Oui, tout effacer</button> <button class="btn ghost" id="no">Annuler</button></div>`;
     $("#no").onclick = () => $("#sconf").innerHTML = "";
     $("#yes").onclick = () => { const n = S.name; S = blank(); S.name = n; save(); go("accueil"); };
   };
+}
+// ---------- Banc de test (Réglages) : 20 phrases de tests/bench.md + 10 débuts d'appel ----------
+const BENCH = ["Yesterday I play football with my friend and I scored two.", "I ferment the son de mil at the lab", "He's a engineer of statistics", "c'est quoi la différence entre yogurt et kefir?", "Oklahoma weather blue", "What is the best master in dairy science in France?", "I am agree with you", "Sorry?", "Euh… I don't know how to say… le stage", "I am tired today, I work all the night in the lab", "Why does milk become sour?", "Yes", "My brother he have 16 years", "Did Real Madrid win yesterday?", "I want to present my internship in English, can you help me?", "How is cheese made?", "I go to the city tomorrow for my exam", "What does \"lactose\" mean?", "I like very much the music of Youssou N'Dour", "Should I do my master in France or in Canada?"];
+async function runBench(box) {
+  const snap = JSON.stringify(S), who = "jake", lines = [], add = h => box.insertAdjacentHTML("beforeend", h);
+  box.innerHTML = `<p id="bst"><b>Test en cours…</b> ne quitte pas cette page.</p>`;
+  const st = t => { const e = $("#bst", box); if (e) e.innerHTML = t; };
+  let tot = 0, nb = 0, simp = 0;
+  try {
+    for (let i = 0; i < BENCH.length; i++) {
+      st(`<b>Test en cours…</b> phrase ${i + 1} sur 20 (ne quitte pas cette page)`);
+      let r;
+      try { r = await aiTurn(who, FREE_TOPIC, [{ who: "me", text: BENCH[i] }], null, { bench: true }); } catch (e) { r = { reply: "(erreur : " + (e.code || e.message || e) + ")" }; }
+      const c = (r.meta && r.meta.simple) || Simple.check(r.reply, BENCH[i]);
+      tot += c.pct; nb++; if (c.before) simp++;
+      add(`<div class="card" style="margin:8px 0"><small>${i + 1}. Toi :</small> ${esc(BENCH[i])}<br><small>Jake :</small> <b>${esc(r.reply)}</b><br><small>Mots rares : ${c.pct} %${c.off.length ? " (" + esc(c.off.join(", ")) + ")" : ""}${c.before ? ` · simplifié (avant : ${c.beforePct} %)` : ""}${r.meta ? " · " + (r.meta.ms / 1000).toFixed(1) + " s" : ""}</small></div>`);
+      lines.push(`${i + 1}. ${BENCH[i]}\n   Jake: ${r.reply}\n   Mots rares: ${c.pct}%${c.off.length ? " (" + c.off.join(", ") + ")" : ""}${c.before ? " · simplifié (avant " + c.beforePct + "%)" : ""}`);
+      await sleep(3000);
+    }
+    const heads = [];
+    add(`<h2>10 débuts d'appel</h2>`);
+    for (let i = 0; i < 10; i++) {
+      st(`<b>Test en cours…</b> début d'appel ${i + 1} sur 10`);
+      let r;
+      try { r = await aiTurn(who, Object.assign({}, FREE_TOPIC, { call: "outgoing" }), [], null, { bench: true }); } catch (e) { r = { reply: "(erreur)" }; }
+      Fresh.note(r.reply, true);
+      const h = norm(r.reply).slice(0, 3).join(" "), dup = heads.indexOf(h) >= 0;
+      heads.push(h);
+      add(`<div class="card" style="margin:6px 0">${dup ? "⚠️ " : ""}${i + 1}. <b>${esc(r.reply)}</b></div>`);
+      lines.push(`Début ${i + 1}: ${r.reply}${dup ? "  <- même début" : ""}`);
+      await sleep(3000);
+    }
+    const same = heads.length - new Set(heads).size;
+    const sum = `Moyenne de mots rares : ${nb ? Math.round(tot / nb) : 0} % · réponses simplifiées : ${simp} sur ${nb} · débuts d'appel identiques : ${same ? same + " ⚠️" : "aucun ✅"}`;
+    st(`<b>Fini.</b> ${sum}`);
+    lines.unshift(sum);
+    add(`<button class="btn soft" id="bcopy" type="button">Copier les résultats</button>`);
+    $("#bcopy", box).onclick = () => { try { navigator.clipboard.writeText(lines.join("\n")); $("#bcopy", box).textContent = "Copié ✓"; } catch (e) { } };
+  } finally { S = JSON.parse(snap); save(); } // le test ne laisse aucune trace dans ta mémoire
 }
 function drawChart(el) {
   const days = Array.from({ length: 14 }, (_, i) => addDays(today(), i - 13));
