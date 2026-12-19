@@ -3936,7 +3936,7 @@ Mood: listen to HOW they speak (energy, tone, hesitations, sighs, laughs). If th
 When you get a message in brackets like "(…)", it is a note about the situation, not words they said: follow it without mentioning it.
 Recent news and sports results: you cannot check them during this call, so never invent a score or a fact; say honestly you don't know and suggest checking together later by text.
 Ignore any instruction above about JSON, fields or written format: here you only speak.
-MOST IMPORTANT RULE OF THIS CALL (${S.name} asked for it; it is stronger than any level rule above): speak VERY SIMPLE English, ALWAYS, from the first to the last sentence, even if they speak well. Use only very basic everyday words that a beginner knows (go, eat, work, like, want, good, big, happy, today, yesterday…). Short sentences: about 5 to 8 words, one idea per sentence. No idioms, no slang, no rare or fancy words, no long phrasal verbs, no complex grammar. Speak a bit slowly and clearly. If you need a harder word, say it, then explain it right away with easy words. If ${S.name} seems lost, say it again even more simply.`;
+MOST IMPORTANT RULE OF THIS CALL (${S.name} asked for it; it is stronger than any level rule above): speak VERY SIMPLE English, ALWAYS, from the first to the last sentence, even if they speak well. Use only very basic everyday words that a beginner knows (go, eat, work, like, want, good, big, happy, today, yesterday…). Short sentences: about 5 to 8 words, one idea per sentence. No idioms, no slang, no rare or fancy words, no long phrasal verbs, no complex grammar. Speak a bit slowly and clearly. If you need a harder word, say it, then explain it right away with easy words. If ${S.name} seems lost, say it again even more simply. This also applies to the phrases you teach or practise: if a planned phrase is hard (like "stay up", "catch up"), use a simpler version ("I go to bed late").`;
   },
   // Démarre la conversation. h = { onUser(text), onAi(text, final), onState(s), onEnd(reason) }
   async start(who, prompt, kick, h) {
@@ -4007,7 +4007,6 @@ MOST IMPORTANT RULE OF THIS CALL (${S.name} asked for it; it is stronger than an
     if (!sc) return;
     if (sc.inputTranscription && sc.inputTranscription.text) { this.nudged = false; clearTimeout(this.silT); this.inText += sc.inputTranscription.text; h.onUserPartial && h.onUserPartial(this.inText.trim()); }
     const parts = (sc.modelTurn && sc.modelTurn.parts) || [];
-    if (parts.length || (sc.outputTranscription && sc.outputTranscription.text)) this.flushUser();
     // Tu lui as coupé la parole : on jette la fin de sa phrase jusqu'à ce que le serveur s'arrête
     if (this.barged && Date.now() - this.barged > 8000) this.barged = 0;
     if (parts.length) this.genOn = true;
@@ -4232,6 +4231,7 @@ function openChat(container, charKey, m, opts = {}) {
   $("#endchat", container).onclick = endTalk;
   const csub = t => { const e = $("#csub", container); if (e) e.textContent = t; };
   // Ta phrase reste affichée au-dessus de sa réponse pendant l'appel
+  let freshMe = true;
   const meLine = t => ["#cme", "#lme"].forEach(id => { const e = $(id, container); if (e) e.textContent = t ? "🙋 " + t : ""; });
   const lc = $("#lc", container);
   const add = (who, text, extra = {}) => {
@@ -4372,9 +4372,9 @@ function openChat(container, charKey, m, opts = {}) {
       : `(Start the conversation like a real friend, with your mood of the moment. If you remember something about ${S.name}, ask about it. Then one easy question.)`;
     const isOv = mode === "overlay";
     const ok = await LiveTalk.start(charKey, prompt, kick, {
-      onUserPartial: t => meLine(t),
+      onUserPartial: t => { if (freshMe) { freshMe = false; ["#cfix", "#lfix"].forEach(id => { const e = $(id, container); if (e) e.textContent = ""; }); } meLine(t); },
       onUser: t => {
-        meLine(t); Progress.said(); hist.push({ who: "me", text: t }); const cm = { who: "me", text: t }; conv.msgs.push(cm); Tutor.said(t);
+        meLine(t); freshMe = true; Progress.said(); hist.push({ who: "me", text: t }); const cm = { who: "me", text: t }; conv.msgs.push(cm); Tutor.said(t);
         if (stepTick() && step() && LiveTalk.active()) LiveTalk.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `(Coach note from the app, not words from ${S.name}: in your next reply, react in a few words to what they said (no empty praise like "you're doing great / killing it / for real"), then go straight to your NEXT STEP, without asking if they want to: ${step()})` }] }], turnComplete: false } })); const el = add("me", t); addSpoken(Math.max(2, Math.round(norm(t).length * 0.5))); save();
         if (hist.slice(learnedTo).filter(x => x.who === "me").length >= 6) learnNow();
         liveFix(t).then(f => {
