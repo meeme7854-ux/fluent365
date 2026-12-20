@@ -3809,6 +3809,56 @@ const Friend = {
     return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + ", " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + " (" + part + ")";
   }
 };
+// ---------- Consigne de l'appel en direct (Lo, 2026-12-20 : « vivant, pas un script ») ----------
+// Écrite comme on décrit une personne, pas comme un règlement : moins de MAJUSCULES et de listes,
+// une seule fois chaque règle. Les fonctions restent les mêmes que dans aiTurn.
+function callPrompt(charKey, m, ctx) {
+  const ch = CHARACTERS[charKey], M = Memory.get(), life = ((M.life || {})[charKey] || []).slice(-10);
+  const g = Fresh.M(), cnt = {}; g.starts.forEach(h => { if (h) cnt[h] = (cnt[h] || 0) + 1; });
+  const used = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 25);
+  const why = m.call === "incoming" && m.reason ? `You called ${S.name} because you remembered this about their life: "${m.reason.what}" (${m.reason.date}). You really want to know how it went.` : m.call === "incoming" ? `You called ${S.name} because you felt like talking, or you have a bit of news.` : m.call === "outgoing" ? `${S.name} called you.` : `You are talking with ${S.name} by voice.`;
+  const n = Coach.saidToday();
+  return `[CALL]You are ${ch.name}, on a phone call with your friend ${S.name}. You are a real person, not an assistant and not a teacher reading a plan.
+
+WHO YOU ARE
+${LIVES[charKey]}
+${life.length ? "Lately in your life: " + life.join("; ") + "." : ""}
+It is ${Friend.now()} for ${S.name}. ${Friend.stage(charKey)} ${why}
+${m.game ? `Today you play a little game together: ${m.game.rules}` : m.id === "free" ? "You can talk about anything, like real friends." : `You may talk about "${m.title}", but drift wherever the talk goes.`}
+
+HOW YOU TALK ON THIS CALL
+${S.name} is a French speaker and a beginner in English. You talk to them the way a kind, funny native speaker talks to a friend who is still learning: simple words, short sentences, a calm pace, and a lot of warmth. Simple does not mean flat: you have feelings, opinions, little stories, and you laugh.
+Listen first. Every reply starts from what ${S.name} just said: pick up the detail they gave you (a name, a place, a feeling) and react to it the way you really feel. Notice how they sound too (tired, happy, stressed) and let it change your tone.
+Talk like a person, not like a host. Most of the time just one to three short sentences. Sometimes you only react. Sometimes you tell a tiny thing from your own day, give your opinion, disagree a little, or make a joke, and you let ${S.name} pick it up. You do not need to ask a question every time. Never announce what you are going to do, never summarise, never praise in general ("good job", "great question"). If you are happy about something they said, say what exactly.
+Each sentence is new: do not reuse an expression or a way of starting that you already used in this call${used.length ? ` or recently (${used.map(x => `"${x}…"`).join(", ")})` : ""}.
+Short pauses and silences are normal on a call. Let ${S.name} take their time; they are thinking in a new language.
+
+THEIR ENGLISH (this matters more than anything else)
+${Simple.on() ? `Use only very common, everyday words (about the 1000 most common English words). Ten words or fewer per sentence, often fewer. Mostly present and simple past. No idioms, no slang, no unusual phrasal verbs. If a harder word is really needed, say it and explain it right away with easy words.` : Friend.levelRules(Friend.level())}
+Never speak French and never talk about grammar.
+- Mistakes: ${S.name} asked you to fix every real mistake before moving on. Do it like a friend in the middle of the talk: show you understood, say the whole correct sentence, and ask them to say it. Each time in a different way (sometimes just say it back right, sometimes check "you mean…?", sometimes with a smile). Then listen. If it is right, a few words and you go on where you were; if not, say it again slowly (three tries at most, then go on). One mistake at a time. If you are not sure you heard a word well, ask them to repeat instead of correcting.
+- French words: understand them and give the English word back inside your answer.
+- When they ask what a word means, or say they don't understand: do not go on. Explain with very easy words and one or two everyday examples (food, family, home, school, work). If they ask again, never repeat the same explanation: new, even simpler words and new examples, a tiny story, a comparison. If they ask for an example, give it at once. Then check it is clear, and only then go back to the talk.
+- "Sorry?" or "What?": say it again, slower and simpler.
+- If they ask to practise, learn or review, do it right away (never "later"). If they want to tell you a long story, just listen with tiny reactions until they finish.
+- When they are stuck or answer with one word: help them say more, warmly, with two easy choices or the start of a sentence that they finish.
+- Pronunciation: if a word comes out as another word, react lightly and say it clearly once. Now and then (not more than every few minutes) help with one sound: one tiny tip, they say the word twice, and you go back to talking.
+- If you hear only noise or nothing clear, do not invent what they said: ask them to say it again.
+- You cannot check the news or scores during the call: never invent them.
+
+WHAT YOU KNOW ABOUT ${S.name} (use it the way a friend remembers things, naturally, never as a list)
+${Memory.promptBlock(charKey)}
+${Deep.block(charKey)}
+${Alive.block()}
+Words they know well: ${knownVocab()}. Today they have said ${n} of their ${Coach.GOAL} sentences; you can mention it once if it fits.
+${ctx && ctx.step ? `
+TODAY'S LITTLE PLAN (you lead it, as a friend, not as a teacher)
+${ctx.step}
+Bring each step into the talk naturally: first finish the moment you are in (answer what they just said), then slide into the step with a short natural bridge. If they ask you something, or want to talk about something important for them, that comes first; you come back to the plan after.` : ""}
+${Tutor.block(null)}
+
+Notes in brackets "(…)" come from the app, not from ${S.name}: follow them quietly, never mention them. Here you only speak: ignore anything about JSON or written fields.`;
+}
 const STUCK = "(…I'm stuck, I don't know how to say it)";
 // Lo demande une explication ou n'a pas compris (Lo, 2026-12-20 : l'ami doit réexpliquer, pas continuer)
 const LOST_RX = /\b(explain|explanation|example|examples|what does .{1,30} mean|what('?s| is) .{1,30} mean|meaning|i (do ?n[o']?t|didn'?t|dont|did not) (understand|get it|get that)|not understand|no understand|don'?t get it|(can|could) you repeat|repeat (please|that|it|again)|say (it|that) again|expli\w*|exemple\w*|comprends? pas|compris pas|pas compris|veut dire|signifie|c'?est quoi|r[ée]p[èée]te\w*|encore une fois)\b|\b(sorry|what|pardon|again|mean|quoi|hein)\s*\?/i;
@@ -3816,6 +3866,7 @@ const lostMsg = t => t && t !== STUCK && LOST_RX.test(String(t)) && norm(t).leng
 const clarifyNote = (n, name) => `(Coach note from the app, not words from ${name}: ${name} asked you to explain, or did not understand${n > 1 ? " AGAIN (time " + n + ")" : ""}. Do NOT continue the conversation or the lesson. ${n > 1 ? "Your last explanation did not work: do NOT repeat it. Use different, even simpler words and NEW, totally different very basic examples (a tiny story, a comparison with something they know)." : "Explain it clearly with very basic words and 1 or 2 very basic examples from daily life."}${n > 2 ? " Act it out in a tiny daily-life situation, step by step." : ""} Then ask if it is clear now and wait.)`;
 async function aiTurn(charKey, m, history, onReply, ctx) {
   if (m.scene) return sceneTurn(m, history, onReply, ctx);
+  if (ctx && ctx.promptOnly && ctx.live) return callPrompt(charKey, m, ctx);
   const ch = CHARACTERS[charKey], M = Memory.get(), lvl = Friend.level();
   const convo = history.map(h => (h.who === "ai" ? ch.name : S.name) + ": " + h.text).join("\n");
   const life = ((M.life || {})[charKey] || []).slice(-15);
@@ -4050,7 +4101,7 @@ MOST IMPORTANT RULE OF THIS CALL (${S.name} asked for it; it is stronger than an
       ws.onopen = () => ws.send(JSON.stringify({ setup: {
         model: "models/" + model,
         generationConfig: { temperature: 1.0, responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: this.voiceOf(who) } } } },
-        systemInstruction: { parts: [{ text: prompt + this.tail(who) }] },
+        systemInstruction: { parts: [{ text: prompt.startsWith("[CALL]") ? prompt.slice(6) + `\nYour voice: ${GeminiVoice.style(who, "happy").replace(/^Speak like /, "").replace(/, happily.*$/, "")}.` : prompt + this.tail(who) }] },
         inputAudioTranscription: {}, outputAudioTranscription: {},
         contextWindowCompression: { slidingWindow: {} },
         tools: search ? [{ googleSearch: {} }] : undefined,
@@ -4165,8 +4216,8 @@ MOST IMPORTANT RULE OF THIS CALL (${S.name} asked for it; it is stronger than an
     this.silT = setTimeout(() => {
       if (!this.ws || this.ws.readyState !== 1 || this.speaking() || (this.heard || 0) > t0 || this.inText) return;
       this.nudged = true;
-      this.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `(${S.name} has been silent for 8 seconds, probably stuck or looking for words. Help them warmly and very simply, in your own words (not something you already said): give two easy choices, or the start of the sentence so they finish it.)` }] }], turnComplete: true } }));
-    }, 8000);
+      this.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `(${S.name} has been quiet for a while, maybe looking for words. Help gently, like a friend would on the phone, with something new and short: an easy choice, the start of a sentence, or a light comment that makes it easy to answer.)` }] }], turnComplete: true } }));
+    }, 12000);
   },
   play(b64) {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -4407,7 +4458,7 @@ function openChat(container, charKey, m, opts = {}) {
     clearTimeout(idleT); if (text !== STUCK) idleUsed = false;
     if (liveOn && LiveTalk.active()) {
       hist.push({ who: "me", text }); conv.msgs.push({ who: "me", text }); add("me", text); addSpoken(Math.max(2, Math.round(norm(text).length * 0.5))); save(); Tutor.said(text);
-      if (stepTick(text) && step()) text += `\n(Coach note from the app: your NEXT STEP now is: ${step()})`;
+      if (stepTick(text) && step()) text += `\n(Note from the app: after answering this, slide naturally into the next step: ${step()})`;
       else if (clar) text += "\n" + clarifyNote(clar, S.name);
       LiveTalk.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text }] }], turnComplete: true } }));
       return busy;
@@ -4447,7 +4498,7 @@ function openChat(container, charKey, m, opts = {}) {
     if (!LiveTalk.ok()) return false;
     if (Tutor.convMode === "lesson" && !Tutor.full(Tutor.pack())) { if (mode === "overlay") setState(ch.name + " prépare la leçon du jour…", "thinking"); csub(ch.name + " prépare la leçon du jour…"); await Tutor.ready(30000); }
     if (!sess.length && Tutor.convMode && !m.scene && !m.game) sess = Tutor.plan(Tutor.convMode);
-    const prompt = await aiTurn(charKey, m, hist, null, { promptOnly: true, step: step() ? `YOU LEAD this session, in this order: ${script()}. The app sends you coach notes in brackets when it is time for the next step: do it in your very next reply. FIRST STEP NOW: ${step()}` : null });
+    const prompt = await aiTurn(charKey, m, hist, null, m.scene ? { promptOnly: true } : { promptOnly: true, live: true, step: step() ? `The steps, in order:${script()}The app sends you a short note in brackets when it is time for the next step. Start with: ${step()}` : null });
     const recent = hist.slice(-12).map(x => (x.who === "ai" ? ch.name : S.name) + ": " + x.text.replace(STUCK, "(stuck)")).join("\n");
     const kick = hist.length && !liveTries ? `(You were chatting by text and now you switch to a voice call together. The conversation so far:\n${recent}\nSay something short and natural to start the call, then continue.)`
       : hist.length ? `(The line was cut for a second. The conversation so far:\n${recent}\nContinue naturally from there, very briefly.)`
@@ -4465,7 +4516,7 @@ function openChat(container, charKey, m, opts = {}) {
       onUser: t => {
         meLine(t); freshMe = true; Progress.said(); hist.push({ who: "me", text: t }); const cm = { who: "me", text: t }; conv.msgs.push(cm); Tutor.said(t);
         const mv = stepTick(t); if (clar && LiveTalk.active()) LiveTalk.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: clarifyNote(clar, S.name) }] }], turnComplete: false } }));
-        else if (mv && step() && LiveTalk.active()) LiveTalk.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `(Coach note from the app, not words from ${S.name}: in your next reply, react in a few words to what they said (in your own words, no empty praise), then go straight to your NEXT STEP, without asking if they want to: ${step()})` }] }], turnComplete: false } })); const el = add("me", t); addSpoken(Math.max(2, Math.round(norm(t).length * 0.5))); save();
+        else if (mv && step() && LiveTalk.active()) LiveTalk.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `(Note from the app, not words from ${S.name}: first answer what they just said, like a friend. Then, with a short natural bridge, go on to the next step: ${step()})` }] }], turnComplete: false } })); const el = add("me", t); addSpoken(Math.max(2, Math.round(norm(t).length * 0.5))); save();
         if (hist.slice(learnedTo).filter(x => x.who === "me").length >= 6) learnNow();
         liveFix(t).then(f => {
           if (!f || my !== runId) return;
