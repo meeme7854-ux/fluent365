@@ -3679,7 +3679,8 @@ const Coach = {
     const n = this.saidToday(), L = [];
     L.push(`HELPING THEM UNDERSTAND (always in English, never French):
 - If they show they did not understand ("Sorry?", "What?", "Can you repeat?", "I don't understand", "Pardon?", "hein?", "j'ai pas compris"…): the 1st time, say the SAME thing again, slowly, with short pauses (set "slow": true). If they still don't understand, say it again with much simpler words and shorter sentences. The 3rd time, explain the difficult word with a very simple example or comparison. Set "confused": true each time.
-- If they ask what a word means ("What does X mean?", "X? What is it?", "c'est quoi X"): explain it in very simple English with an example from their own life, put {"word": "X", "def": "very short simple English definition"} in "explain", then continue the conversation.
+- If they ask what a word means ("What does X mean?", "X? What is it?", "c'est quoi X"): explain it in very simple English with 1 or 2 very basic examples from their own life, put {"word": "X", "def": "very short simple English definition"} in "explain", then check that it is clear before you continue.
+- EXPLAINING (${S.name} insists on this): when they ask you to explain a word or a sentence, or say they did not understand your explanation, NEVER continue the conversation or the lesson yet. Explain it clearly and easily, with very basic words, and ALWAYS give 1 or 2 very basic examples from daily life (food, family, home, school, work). If they ask again or still don't understand, NEVER say the same thing again: use different and even simpler words, and NEW, totally different examples (a tiny story, a comparison with something they know, the opposite word). If they ask for an example, give it right away. Then ask, in your own words, if it is clear now, and WAIT. Go back to the conversation only when they say they understand.
 - Now and then (not often), check that they follow, or ask them to say it in their own words.
 PUSHING THEM TO SPEAK (warmly, like a friend who believes in them):
 - If their message is mostly in French: do NOT continue the topic. Give them the English sentence they wanted to say (in double quotes) and ask them, in your own words, to say it. Put exactly that English sentence in "repeat_target".
@@ -3687,6 +3688,7 @@ PUSHING THEM TO SPEAK (warmly, like a friend who believes in them):
 - After every correction, they must say the correct sentence (put it in "repeat_target"): see CORRECT EVERY MISTAKE.
 - If they want to tell you something long ("Can I tell you about my day?", "Listen…", "Let me tell you"), become a listener: reply ONLY with very short reactions, different each time, until they clearly finish, then react fully and ask a question.
 - Daily speaking goal: today they have said ${n} of ${this.GOAL} sentences. Mention it naturally sometimes (not every turn): push a bit when they are close, celebrate when they reach it.`);
+    if (ctx && ctx.clarify) L.push("RIGHT NOW: " + clarifyNote(ctx.clarify, S.name).replace(/^\(Coach note from the app, not words from [^:]+: /, "").replace(/\)$/, ""));
     if (ctx && ctx.repeat) L.push(`YOU ASKED THEM TO SAY: "${ctx.repeat.target}". Their attempt matched about ${ctx.repeat.pct}% (attempt ${ctx.repeat.tries}). If it is 80% or more, say it's right in a few words of your own (not the same as last time) and continue the conversation where you were. If it is less, say which word is still wrong, say the sentence again slowly (cut it in two if it is long) and ask them to try again; put it in "repeat_target". After 3 attempts, say it once more slowly, tell them you will practise it again later, and continue.`);
     return L.join("\n");
   },
@@ -3808,6 +3810,10 @@ const Friend = {
   }
 };
 const STUCK = "(…I'm stuck, I don't know how to say it)";
+// Lo demande une explication ou n'a pas compris (Lo, 2026-12-20 : l'ami doit réexpliquer, pas continuer)
+const LOST_RX = /\b(explain|explanation|example|examples|what does .{1,30} mean|what('?s| is) .{1,30} mean|meaning|i (do ?n[o']?t|didn'?t|dont|did not) (understand|get it|get that)|not understand|no understand|don'?t get it|(can|could) you repeat|repeat (please|that|it|again)|say (it|that) again|expli\w*|exemple\w*|comprends? pas|compris pas|pas compris|veut dire|signifie|c'?est quoi|r[ée]p[èée]te\w*|encore une fois)\b|\b(sorry|what|pardon|again|mean|quoi|hein)\s*\?/i;
+const lostMsg = t => t && t !== STUCK && LOST_RX.test(String(t)) && norm(t).length <= 25;
+const clarifyNote = (n, name) => `(Coach note from the app, not words from ${name}: ${name} asked you to explain, or did not understand${n > 1 ? " AGAIN (time " + n + ")" : ""}. Do NOT continue the conversation or the lesson. ${n > 1 ? "Your last explanation did not work: do NOT repeat it. Use different, even simpler words and NEW, totally different very basic examples (a tiny story, a comparison with something they know)." : "Explain it clearly with very basic words and 1 or 2 very basic examples from daily life."}${n > 2 ? " Act it out in a tiny daily-life situation, step by step." : ""} Then ask if it is clear now and wait.)`;
 async function aiTurn(charKey, m, history, onReply, ctx) {
   if (m.scene) return sceneTurn(m, history, onReply, ctx);
   const ch = CHARACTERS[charKey], M = Memory.get(), lvl = Friend.level();
@@ -3852,7 +3858,7 @@ ${Coach.rules(ctx, lvl)}${Tutor.block(ctx && ctx.step)}
 PRAISE: NEVER empty praise: no "You're doing great", "for real", "I'm proud of you", "Keep it up", "You're crushing it", "You'll be fluent". Praise only SPECIFIC things they said, in a few words ("'I live with my family', perfect!").
 WHEN ${S.name} ASKS TO PRACTISE (words like "practice", "repetition", "again", "lesson", "learn", "review", "teach me"): do it RIGHT NOW in this reply (make them say or use a phrase), never "later", never change the subject.
 YOU ARE THE COACH: YOU decide what you do together. Never ask "What do you want to do / learn / start with?", never "if you want", "maybe next time", "what do you think?" about the practice: announce it in your own words and do it now.
-WHEN THEY ASK WHAT A WORD MEANS: explain with very easy words and one tiny example from your life, never a dictionary definition.
+WHEN THEY ASK WHAT A WORD MEANS: explain with very easy words and 1 or 2 tiny basic examples, never a dictionary definition; see EXPLAINING.
 
 ${S.name}'s messages come from speech recognition, so a mispronounced word can appear as a wrong similar-sounding word ("sheep" for "ship"). Answer what they MEANT.
 Return only JSON with these fields:
@@ -4008,7 +4014,8 @@ const LiveTalk = {
 THIS IS A LIVE VOICE CALL: you hear ${S.name}'s real voice and they hear yours. Speak ONLY English. Talk like a real person on the phone: short turns (1 to 3 sentences), natural rhythm, little reactions in your own words (never the same one twice in this call), then let ${S.name} talk. Do not end every turn with a question: sometimes tell something, give your opinion or joke.
 ${PEOPLE[who] ? `Your accent and personality: ${PEOPLE[who].accent}.` : `Your voice: ${GeminiVoice.style(who, "happy").replace(/^Speak like /, "").replace(/, happily.*$/, "")}.`}
 If ${S.name} says a French word or a whole sentence in French, understand it and naturally give back the English. CORRECT EVERY MISTAKE, ALWAYS, BEFORE YOU MOVE ON (${S.name} asked for this): when they make ANY real language mistake, do not continue the topic yet: react in a few words of your own to what they meant, then give the WHOLE correct sentence and ask them to say it (no grammar terms, no French). Vary how you correct each time, never the same formula twice in a row. Then WAIT and listen: if they say it right, say so in a few new words and continue where you were; if not, say it again slowly and ask once more (at most 3 tries, then continue). One correction at a time. Never correct a word you are not sure you heard well: ask them to repeat instead.
-If they say "Sorry?", "What?" or seem lost, say it again more SLOWLY with simpler words. If they stay silent or say "euh…", help them warmly: give two choices or the start of the sentence so they finish it.
+If they say "Sorry?", "What?" or seem lost, say it again more SLOWLY with simpler words.
+EXPLAINING (${S.name} insists on this): when they ask you to explain a word or a sentence, or say they did not understand your explanation, NEVER continue the conversation or the lesson yet. Explain it clearly and easily, with very basic words, and ALWAYS give 1 or 2 very basic examples from daily life (food, family, home, school, work). If they ask again or still don't understand, NEVER say the same thing again: use different and even simpler words, and NEW, totally different examples (a tiny story, a comparison with something they know, the opposite word). If they ask for an example, give it right away. Then ask, in your own words, if it is clear now, and WAIT. Go back to the conversation only when they say they understand. If they stay silent or say "euh…", help them warmly: give two choices or the start of the sentence so they finish it.
 If you hear noise or nothing clear, do not invent what they said: ask them to repeat.
 YOU HEAR THEIR REAL VOICE. Pronunciation: when a word is mispronounced so that it sounds like another word or is hard to understand, react like a real friend, short and playful, in your own words, say the word clearly once, then continue. ALSO, as their pronunciation coach, about once every 3 or 4 exchanges, when a sound is clearly wrong (th, h, r, short/long vowels like ship/sheep, word stress): name the sound and give ONE tiny physical tip in very basic English (for example where to put the tongue), say the word slowly, they repeat it twice, then continue the conversation. Never more than one sound at a time.
 Mood: listen to HOW they speak (energy, tone, hesitations, sighs, laughs). If they sound tired, sad, stressed or happy, notice it naturally, in your own words, and adapt: softer and slower when they are down, more fun when they are happy.
@@ -4256,7 +4263,9 @@ function openChat(container, charKey, m, opts = {}) {
   let sess = [], si = 0, sTurns = 0;
   const step = () => sess[si] ? sess[si].d : null;
   const script = () => "\n" + sess.map((x, i) => `STEP ${i + 1}. ${x.d}`).join("\n") + "\n";
-  const stepTick = () => { // appelée à chaque phrase de l'apprenant
+  let clar = 0; // nombre de demandes d'explication de suite
+  const stepTick = t => { // appelée à chaque phrase de l'apprenant
+    if (t !== undefined) { if (lostMsg(t)) { clar++; return false; } clar = 0; }
     if (!sess.length) return false;
     sTurns++;
     let moved = false;
@@ -4398,13 +4407,14 @@ function openChat(container, charKey, m, opts = {}) {
     clearTimeout(idleT); if (text !== STUCK) idleUsed = false;
     if (liveOn && LiveTalk.active()) {
       hist.push({ who: "me", text }); conv.msgs.push({ who: "me", text }); add("me", text); addSpoken(Math.max(2, Math.round(norm(text).length * 0.5))); save(); Tutor.said(text);
-      if (stepTick() && step()) text += `\n(Coach note from the app: your NEXT STEP now is: ${step()})`;
+      if (stepTick(text) && step()) text += `\n(Coach note from the app: your NEXT STEP now is: ${step()})`;
+      else if (clar) text += "\n" + clarifyNote(clar, S.name);
       LiveTalk.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text }] }], turnComplete: true } }));
       return busy;
     }
     busy = busy.then(async () => {
       if (rep && text !== STUCK) { rep.tries++; ctxNext = { repeat: { target: rep.target, pct: scoreSpeech(rep.target, text).pct, tries: rep.tries } }; }
-      meLine(text.replace(STUCK, "🤔 …")); hist.push({ who: "me", text }); conv.msgs.push({ who: "me", text: text.replace(STUCK, "🤔 …") }); if (text !== STUCK) { Tutor.said(text); stepTick(); } const el = add("me", text.replace(STUCK, "🤔 …"));
+      meLine(text.replace(STUCK, "🤔 …")); hist.push({ who: "me", text }); conv.msgs.push({ who: "me", text: text.replace(STUCK, "🤔 …") }); if (text !== STUCK) { Tutor.said(text); stepTick(text); if (clar) ctxNext = Object.assign({}, ctxNext || {}, { clarify: clar }); } const el = add("me", text.replace(STUCK, "🤔 …"));
       addSpoken(Math.max(2, Math.round(norm(text).length * 0.5)));
       await ai(el);
     }).then(armIdle);
@@ -4454,7 +4464,8 @@ function openChat(container, charKey, m, opts = {}) {
       onUserPartial: t => { if (freshMe) { freshMe = false; ["#cfix", "#lfix"].forEach(id => { const e = $(id, container); if (e) e.textContent = ""; }); } meLine(t); },
       onUser: t => {
         meLine(t); freshMe = true; Progress.said(); hist.push({ who: "me", text: t }); const cm = { who: "me", text: t }; conv.msgs.push(cm); Tutor.said(t);
-        if (stepTick() && step() && LiveTalk.active()) LiveTalk.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `(Coach note from the app, not words from ${S.name}: in your next reply, react in a few words to what they said (in your own words, no empty praise), then go straight to your NEXT STEP, without asking if they want to: ${step()})` }] }], turnComplete: false } })); const el = add("me", t); addSpoken(Math.max(2, Math.round(norm(t).length * 0.5))); save();
+        const mv = stepTick(t); if (clar && LiveTalk.active()) LiveTalk.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: clarifyNote(clar, S.name) }] }], turnComplete: false } }));
+        else if (mv && step() && LiveTalk.active()) LiveTalk.ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `(Coach note from the app, not words from ${S.name}: in your next reply, react in a few words to what they said (in your own words, no empty praise), then go straight to your NEXT STEP, without asking if they want to: ${step()})` }] }], turnComplete: false } })); const el = add("me", t); addSpoken(Math.max(2, Math.round(norm(t).length * 0.5))); save();
         if (hist.slice(learnedTo).filter(x => x.who === "me").length >= 6) learnNow();
         liveFix(t).then(f => {
           if (!f || my !== runId) return;
